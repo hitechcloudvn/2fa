@@ -44,7 +44,10 @@ void main() {
   test('dọn bản cũ: giữ đúng số bản đã chọn, và luôn giữ bản đầy đủ nhất trong 90 ngày', () async {
     await v.setLocal(BackupService.passwordKey, pw);
     await v.add([acc('A'), acc('B', 2), acc('C', 3)]);
-    settings.backupKeep = 5;
+    settings
+      ..backupKeep = 5
+      // Lịch tự động không chen vào giữa các bước dưới đây khi máy chạy chậm.
+      ..backupDays = 7;
     await backup.run();
     final mark = v.localValue('backupMark')! as String;
     // Bản 40 ngày trước có 3 tài khoản, sau đó người dùng lỡ xoá còn 1.
