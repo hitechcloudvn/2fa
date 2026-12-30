@@ -22,7 +22,7 @@ Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa 
 - Mỗi nhãn có **màu và biểu tượng** riêng. Lọc nhiều nhãn cùng lúc, thêm mục **Vừa dùng**. Nhóm gập lại được.
 - Thêm sáu màu nhấn, **màu tự chọn** và **tương phản cao**. Đếm giờ kiểu vòng, thanh hoặc chỉ số.
 - Mã sắp hết hạn thì **tự chép mã kế tiếp**, nếu bạn bật. Rung nhẹ khi chép, trên điện thoại.
-- Cài đặt chia nhóm, có ô tìm và thẻ mẫu đổi ngay theo lựa chọn.
+- **Cài đặt** và **Khoá ngay** luôn nằm cuối trình đơn, không phải cuộn. Cài đặt chia nhóm, có ô tìm và thẻ mẫu đổi ngay theo lựa chọn.
 - **Hình minh hoạ mới** theo màu nhấn và nền sáng tối.
 
 ### Thêm và quản lý tài khoản
@@ -67,6 +67,8 @@ Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa 
 - WebDAV trên máy chủ Apache có nén báo xung đột mỗi lần ghi.
 - Máy tính tự khoá trong lúc bạn đang gõ hoặc cuộn.
 - Tìm kiếm bỏ sót chữ có dấu nhập từ máy Apple.
+- Gõ sai khoá rồi sửa lại cho đúng mà ô khoá vẫn báo sai.
+- Đọc nhầm thẻ NFC khi trên thẻ có bản ghi của ứng dụng khác.
 - Màn hình hẹp với chữ phóng to không còn bị tràn. Danh sách hàng nghìn tài khoản mượt hơn nhiều.
 
 ### Bảo mật

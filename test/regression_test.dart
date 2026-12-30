@@ -234,6 +234,21 @@ void main() {
       await finish(t);
     });
 
+    testWidgets('sửa khoá gõ sai cho đúng thì hết báo sai ngay', (t) async {
+      await start(t, []);
+      unawaited(t.element(find.byType(HomePage)).push<void>(const EditPage()));
+      await settle(t);
+      final secret = find.byType(TextFormField).at(2);
+      await t.enterText(secret, 'sai!');
+      await t.tap(find.widgetWithText(TextButton, 'Lưu'));
+      await settle(t);
+      expect(find.textContaining('Khoá không đúng'), findsOneWidget);
+      await t.enterText(secret, 'JBSWY3DPEHPK3PXP');
+      await settle(t);
+      expect(find.textContaining('Khoá không đúng'), findsNothing);
+      await finish(t);
+    });
+
     testWidgets('khoá thì thông báo kèm nút Hoàn tác biến mất', (t) async {
       await start(t, [acc('GitHub')], lock: true);
       t.element(find.byType(HomePage)).toast('Đã xoá GitHub', action: SnackBarAction(label: 'Hoàn tác', onPressed: () {}));

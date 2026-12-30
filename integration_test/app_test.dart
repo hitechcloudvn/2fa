@@ -102,7 +102,8 @@ void main() {
   /// Bấm khi [f] đã đứng yên và không bị che, vì trang và bảng chọn trượt vào mất một lúc.
   Future<void> tap(WidgetTester t, Finder f) async {
     await until(t, f);
-    await t.ensureVisible(f.last);
+    // Thấy rồi thì không cuộn: cuộn đưa nó lên đầu trang, đẩy các nút phía trên ra khỏi cây.
+    if (f.hitTestable().evaluate().isEmpty) await t.ensureVisible(f.last);
     Offset? last;
     for (var i = 0; i < 50; i++) {
       await t.pump(const Duration(milliseconds: 50));
@@ -151,6 +152,7 @@ void main() {
     await tap(t, find.text('Lưu'));
     expect(find.textContaining('Khoá không đúng'), findsOneWidget);
     await type(t, 'Khoá bí mật', 'jbsw y3dp ehpk 3pxp');
+    expect(find.textContaining('Khoá không đúng'), findsNothing);
     await shot(t, '04-nhap-khoa');
     await tap(t, find.text('Lưu'));
     await until(t, find.byType(AccountCard));
@@ -298,8 +300,8 @@ void main() {
     await until(t, find.textContaining('Mở tệp HiTechCloud'));
     await type(t, 'Mật khẩu', 'mật khẩu sao lưu');
     await tap(t, find.text('Đồng ý'));
-    await until(t, find.text('Khôi phục bản sao lưu'));
-    await tap(t, find.widgetWithText(FilledButton, 'Khôi phục'));
+    await until(t, find.text('Nội dung bản sao lưu'));
+    await tap(t, find.textContaining(RegExp(r'^Khôi phục \d+ mục')));
     await until(t, find.byType(AccountCard));
     expect(vault.accounts, hasLength(5));
   });
@@ -440,8 +442,9 @@ void main() {
     await vault.deleteForever(vault.accounts.take(2).toList());
     await tap(t, find.text('Các bản sao lưu trên máy'));
     await shot(t, '70-ban-sao-luu');
-    await tap(t, find.byIcon(Icons.restore).last);
-    await tap(t, find.widgetWithText(FilledButton, 'Khôi phục'));
+    await tap(t, find.byIcon(Icons.calendar_today_outlined));
+    await until(t, find.text('Nội dung bản sao lưu'));
+    await tap(t, find.textContaining(RegExp(r'^Khôi phục \d+ mục')));
     await until(t, find.byType(AccountCard));
     expect(vault.accounts, hasLength(sample.length));
 
@@ -454,7 +457,7 @@ void main() {
     await tap(t, find.byType(BackButton));
     await tap(t, find.text('Cài đặt'));
     await tap(t, find.text('Nhật ký bảo mật'));
-    expect(find.text('Khôi phục 6 tài khoản từ bản sao lưu'), findsOneWidget);
+    expect(find.text('Khôi phục 2 tài khoản từ bản sao lưu'), findsOneWidget);
     expect(find.text('Xuất 6 tài khoản không mã hoá'), findsOneWidget);
     await shot(t, '71-nhat-ky');
   });
@@ -659,10 +662,12 @@ void main() {
     await tap(t, find.text('Cho mượn mã'));
     await tap(t, find.text('15 phút'));
     await shot(t, '93-cho-muon');
+    final before = DateTime.now();
     await tap(t, find.text('Chép danh sách mã'));
     final lines = (await Clipboard.getData(Clipboard.kTextPlain))!.text!.split('\n');
     expect(lines.length, inInclusiveRange(32, 33));
-    expect(lines.last, endsWith(generateCode(sample.first, DateTime.now().add(const Duration(minutes: 15)))));
+    // Mã có thể vừa đổi giữa lúc chép và lúc xét.
+    expect(lines.last, anyOf([for (final at in [before, DateTime.now()]) endsWith(generateCode(sample.first, at.add(const Duration(minutes: 15))))]));
     await tap(t, find.byType(BackButton));
 
     await tap(t, find.byTooltip('Trình đơn'));

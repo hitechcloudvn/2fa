@@ -246,6 +246,7 @@ class _EditPageState extends State<EditPage> {
         if (_type == OtpType.totp)
           TextFormField(
               controller: _period,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               validator: (s) => positive(s, 86400),
@@ -253,6 +254,7 @@ class _EditPageState extends State<EditPage> {
         else
           TextFormField(
               controller: _counter,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               validator: (s) => int.tryParse(s ?? '') == null ? l.numberInvalid : null,
@@ -281,6 +283,7 @@ class _EditPageState extends State<EditPage> {
       ),
       body: Form(
         key: _form,
+        // Rời ô mới báo sai, còn đang sửa ô sai thì hết sai là hết báo ngay.
         autovalidateMode: AutovalidateMode.onUnfocus,
         child: PageBody(children: [
           Center(
@@ -299,6 +302,7 @@ class _EditPageState extends State<EditPage> {
           ),
           TextFormField(
               controller: _issuer,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: l.issuer, hintText: 'HiTechCloud, Google, GitHub…'),
               validator: (s) =>
@@ -313,6 +317,7 @@ class _EditPageState extends State<EditPage> {
             const SizedBox(height: 14),
             TextFormField(
                 controller: _secret,
+                autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                 autocorrect: false,
                 enableSuggestions: false,
                 validator: _checkSecret,
@@ -370,6 +375,7 @@ class _EditPageState extends State<EditPage> {
             const SizedBox(height: 14),
             TextFormField(
                 controller: _secret,
+                autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                 autocorrect: false,
                 enableSuggestions: false,
                 validator: _checkSecret,
