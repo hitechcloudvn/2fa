@@ -164,6 +164,10 @@ class Settings extends ChangeNotifier {
   String? get relayUrl => _get<String?>('relayUrl', null);
   set relayUrl(String? v) => _set('relayUrl', v);
 
+  /// Tên máy này khi ghép với máy khác. Null là tên hệ điều hành đặt.
+  String? get deviceName => _get<String?>('deviceName', null);
+  set deviceName(String? v) => _set('deviceName', v);
+
   bool get hideBackupHint => _get('hideBackupHint', false);
   set hideBackupHint(bool v) => _set('hideBackupHint', v);
 }
