@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Eşleşen hesap yok"
+  },
+  "addFromPage": {
+    "message": "Bu sayfadaki QR kodundan hesap ekle"
+  },
+  "added": {
+    "message": "Uygulamaya gönderildi. Orada gözden geçirip ekleyin."
+  },
+  "noQr": {
+    "message": "Bu sayfada 2FA QR kodu bulunamadı. Kodun tamamı görünene kadar kaydırıp yeniden deneyin."
+  },
+  "unsupported": {
+    "message": "Bu bilgisayardaki uygulama çok eski. HiTechCloud 2FA’yı güncelleyip yeniden deneyin."
   }
 }

@@ -7,6 +7,9 @@ final isOhos = Platform.operatingSystem == 'ohos';
 final isMobile = Platform.isAndroid || Platform.isIOS || isOhos;
 final isDesktop = !isMobile;
 
+/// Chạy nền được: biểu tượng ở khay của Windows hoặc trên thanh menu của Mac.
+final hasTray = Platform.isWindows || Platform.isMacOS;
+
 /// Phím bổ trợ của phím tắt: Cmd trên máy Mac, Ctrl ở nơi khác.
 final useMeta = Platform.isMacOS;
 
@@ -14,7 +17,7 @@ final useMeta = Platform.isMacOS;
 final canScanCamera = isMobile || Platform.isMacOS;
 
 /// Kênh gọi mã gốc tự viết. HarmonyOS dùng gần hết vì phần lớn plugin Flutter chưa có bản cho hệ
-/// điều hành này (xem `ohos/`); các hệ khác chỉ dùng [setSecure], [copySecret], [excludeFromBackup].
+/// điều hành này (xem `ohos/`); các hệ khác chỉ dùng [setSecure], [copySecret], [excludeFromBackup] và phần cho máy tính ở cuối.
 class Bridge {
   static const _channel = MethodChannel('vn.hitechcloud.authenticator/platform');
 
@@ -38,7 +41,7 @@ class Bridge {
     await Clipboard.setData(ClipboardData(text: text));
   }
 
-  /// Đưa ứng dụng xuống nền, trở lại ứng dụng trước đó. Chỉ có trên Android.
+  /// Đưa ứng dụng xuống nền, trở lại ứng dụng trước đó. Android, Windows và macOS.
   static Future<void> minimize() => _channel.invokeMethod('minimize');
 
   static Future<void> excludeFromBackup(String path) => _channel.invokeMethod('excludeFromBackup', path);
@@ -57,4 +60,37 @@ class Bridge {
   static Future<bool> saveFile(String name, Uint8List bytes) async =>
       await _channel.invokeMethod<bool>('saveFile', {'name': name, 'bytes': bytes}) ?? false;
   static Future<void> openUrl(String url) => _channel.invokeMethod('openUrl', url);
+
+  // Phần dưới đây chỉ có trên máy tính có [hasTray].
+
+  /// Nghe phần gốc: `search` (phím tắt toàn máy), `lock` (bảng chọn ở khay), `away` (máy bị khoá hoặc ngủ),
+  /// `link` kèm địa chỉ `otpauth://` mở từ ứng dụng khác.
+  static void listen(void Function(String event, String text) on) =>
+      _channel.setMethodCallHandler((c) async => on(c.method, c.arguments as String? ?? ''));
+
+  /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Ba chuỗi là chữ trong bảng chọn.
+  static Future<void> setTray(bool on, {required String show, required String lock, required String quit}) =>
+      _quiet('setTray', {'on': on, 'show': show, 'lock': lock, 'quit': quit});
+  static Future<void> showWindow() => _quiet('showWindow');
+  static Future<void> quit() => _channel.invokeMethod('quit');
+
+  // Các hàm còn lại chỉ có trên Windows.
+
+  /// Ảnh BMP của mọi màn hình, trừ cửa sổ ứng dụng. Null khi không chụp được.
+  static Future<Uint8List?> captureScreen() async {
+    final b = await _channel.invokeMethod<Uint8List>('captureScreen');
+    return b == null || b.isEmpty ? null : b;
+  }
+
+  static Future<bool> autostart() async => await _channel.invokeMethod<bool>('autostart') ?? false;
+  static Future<bool> setAutostart(bool on) async => await _channel.invokeMethod<bool>('setAutostart', on) ?? false;
+
+  static Future<void> _quiet(String method, [Object? args]) async {
+    if (!hasTray) return;
+    try {
+      await _channel.invokeMethod<void>(method, args);
+    } on MissingPluginException {
+      // Môi trường kiểm thử không có phần mã gốc.
+    }
+  }
 }

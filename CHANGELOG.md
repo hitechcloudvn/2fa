@@ -1,5 +1,35 @@
 # Các phiên bản
 
+## 1.4.0
+
+### Mỗi hệ điều hành một tệp cài
+
+- **Windows:** `hitechcloud-2fa-windows-setup.exe`. Bấm đúp là cài, có lối tắt và mục gỡ cài đặt, không cần quyền quản trị. Không còn tệp ZIP nhiều tệp lẻ.
+- **macOS:** `hitechcloud-2fa-macos.dmg`, kéo vào Applications.
+- **Linux:** `hitechcloud-2fa-linux-x64.deb`.
+- **Android:** `hitechcloud-2fa-android.apk`, một tệp cho mọi máy, cài đè lên bản cũ được.
+- Bản Windows và Linux kèm sẵn tiện ích trình duyệt, không phải tải riêng.
+
+### Mới
+
+- **Chạy nền** ở khay hệ thống của Windows và trên thanh menu của Mac: đóng cửa sổ mà tiện ích trình duyệt vẫn lấy được mã. Windows có thêm **Ctrl Shift F2** để mở từ bất cứ đâu và **khởi động cùng máy**.
+- **Cập nhật ngay trong ứng dụng** trên Windows: tải, đối chiếu mã kiểm tra, cài rồi tự mở lại. Hệ điều hành khác thì mở thẳng tới tệp cài.
+- **Quét mã trên màn hình** (Windows): tìm mã QR đang hiện trong trình duyệt hoặc cửa sổ khác.
+- **Thêm tài khoản từ tiện ích trình duyệt:** trang đang hiện mã QR thì bấm một lần là sang ứng dụng.
+- **Kéo thả** ảnh mã QR hoặc tệp sao lưu vào cửa sổ trên máy tính.
+- **Đối chiếu mã:** gõ một mã để biết nó thuộc tài khoản nào và đồng hồ hai máy lệch nhau bao nhiêu.
+- **Cụm từ dễ gõ** trong trang Tạo mật khẩu.
+- **Biểu tượng từ ảnh của bạn**, đồng bộ và sao lưu cùng tài khoản.
+- Windows mở được liên kết `otpauth://`. Mở ứng dụng lần hai thì cửa sổ đang có hiện lên.
+
+### Bảo mật
+
+- **Khoá cùng máy tính:** Windows và Mac khoá ứng dụng ngay khi bạn khoá màn hình hoặc máy ngủ. Bật sẵn.
+
+### Đã sửa
+
+- Bản Windows không mở được trên máy chưa có thư viện Visual C++. Bộ cài mới đã kèm đủ.
+
 ## 1.3.0
 
 ### Mới

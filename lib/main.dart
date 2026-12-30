@@ -11,7 +11,7 @@ import 'src/data/vault.dart';
 import 'src/platform/bridge.dart';
 import 'src/platform/device.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Be Vietnam Pro'], await rootBundle.loadString('assets/fonts/OFL.txt'));
@@ -25,7 +25,7 @@ Future<void> main() async {
     return;
   }
   final vault = Vault(device, dir);
-  runApp(AuthenticatorApp(device: device, vault: vault, settings: settings, links: AuthenticatorApp.systemLinks()));
+  runApp(AuthenticatorApp(device: device, vault: vault, settings: settings, links: AuthenticatorApp.systemLinks(args)));
   await vault.init();
 }
 

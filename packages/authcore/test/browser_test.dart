@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:authcore/authcore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -36,6 +38,12 @@ class Host implements BrowserLinkHost {
   DateTime time = DateTime.now();
   @override
   DateTime now() => time;
+  final images = <Uint8List>[];
+  @override
+  Future<bool> addFromPage(LinkedBrowser b, Uint8List image) async {
+    images.add(image);
+    return image.isNotEmpty;
+  }
 }
 
 /// Đóng vai tiện ích trình duyệt.
@@ -128,6 +136,14 @@ void main() {
     expect((await link.handle('/v1/ask', await chrome.question({'op': 'list'}))).$1, 401);
   });
 
+  test('thêm tài khoản từ ảnh trang web: ảnh tới nơi nguyên vẹn, không có mã thì báo', () async {
+    final image = randomBytes(300000);
+    expect(await chrome.ask({'op': 'add', 'image': base64.encode(image)}), isEmpty);
+    expect(host.images.single, image);
+    expect(await chrome.ask({'op': 'add', 'image': ''}), {'error': 'noQr'});
+    expect(await chrome.ask({'op': 'lạ'}), {'error': 'unsupported'});
+  });
+
   test('gói tin phát lại, quá cũ, sai khoá hoặc hỏng đều bị bỏ', () async {
     final q = await chrome.question({'op': 'list', 'host': ''});
     expect((await link.handle('/v1/ask', q)).$1, 200);
@@ -198,5 +214,47 @@ void main() {
     expect(await ask('{"tag_name":"v1.3.0","html_url":"https://evil.example"}'), ('1.3.0', 'https://github.com/hitechcloudvn/2fa/releases/tag/v1.3.0'));
     await expectLater(ask('{"tag_name":"v1/../x"}'), throwsFormatException);
     await expectLater(ask('{}', 403), throwsA(isA<http.ClientException>()));
+  });
+
+  test('tải bản cập nhật: đúng mã kiểm tra mới giữ lại', () async {
+    final dir = await Directory.systemTemp.createTemp(), to = File('${dir.path}/cai.exe');
+    addTearDown(() => dir.delete(recursive: true));
+    final body = randomBytes(200000), file = installers['windows']!;
+    Future<void> get(String sums, {int status = 200}) => downloadInstaller(
+        MockClient((r) async {
+          expect('${r.url}', startsWith('https://github.com/hitechcloudvn/2fa/releases/download/v1.4.0/'));
+          return r.url.path.endsWith('SHA256SUMS') ? http.Response(sums, 200) : http.Response.bytes(body, status);
+        }),
+        '1.4.0',
+        file,
+        to);
+    await get('${'0' * 64}  khac.exe\n${sha256.convert(body)}  $file\n');
+    expect(await to.readAsBytes(), body);
+    await expectLater(get('${'0' * 64}  $file\n'), throwsFormatException);
+    expect(to.existsSync(), isFalse, reason: 'tệp sai không được nằm lại');
+    await expectLater(get('${sha256.convert(body)}  $file.bak\n'), throwsFormatException);
+    await expectLater(get('${sha256.convert(body)}  $file\n', status: 404), throwsA(isA<http.ClientException>()));
+  });
+
+  test('đối chiếu mã: tìm đúng tài khoản và độ lệch giờ', () {
+    final now = DateTime.fromMillisecondsSinceEpoch(1800000000000), github = acc('GitHub', 1);
+    final all = [
+      github,
+      acc('Google', 2),
+      Account(issuer: 'Steam', name: '', secret: Uint8List.fromList(List.filled(20, 3)), type: OtpType.steam),
+      Account(issuer: 'Ngân hàng', name: '', secret: Uint8List.fromList(List.filled(20, 4)), type: OtpType.hotp, counter: 5),
+    ];
+    CodeMatch at(Account a, Duration shift) => findCode(all, generateCode(a, now.add(shift)), now).single;
+    expect((at(github, Duration.zero).account.issuer, at(github, Duration.zero).onTime), ('GitHub', true));
+    final late = at(github, const Duration(minutes: -3));
+    expect((late.shift, late.onTime), (const Duration(minutes: -3), false));
+    expect(at(all[1], const Duration(minutes: 4)).shift, const Duration(minutes: 4));
+    expect(at(github, const Duration(seconds: -30)).onTime, isTrue);
+    final code = generateCode(github, now);
+    expect(findCode(all, ' ${code.substring(0, 3)} ${code.substring(3)}', now).single.account.issuer, 'GitHub');
+    expect(findCode(all, generateCode(all[2], now).toLowerCase(), now).single.account.issuer, 'Steam');
+    expect(findCode(all, generateCode(all[3].copyWith(counter: 8), now), now).single.account.issuer, 'Ngân hàng');
+    expect(findCode(all, generateCode(github, now.add(const Duration(minutes: 20))), now), isEmpty);
+    expect(findCode(all, '', now), isEmpty);
   });
 }

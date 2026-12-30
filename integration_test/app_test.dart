@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:authcore/authcore.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import 'package:hitechcloud_2fa/src/data/vault.dart';
 import 'package:hitechcloud_2fa/src/ui/account_card.dart';
 import 'package:hitechcloud_2fa/src/ui/activity_page.dart';
 import 'package:hitechcloud_2fa/src/ui/browser_page.dart';
+import 'package:hitechcloud_2fa/src/ui/check_page.dart';
 import 'package:hitechcloud_2fa/src/ui/devices_page.dart';
 import 'package:hitechcloud_2fa/src/ui/directory_page.dart';
 import 'package:hitechcloud_2fa/src/ui/edit_page.dart';
@@ -31,9 +33,11 @@ import 'package:hitechcloud_2fa/src/ui/settings_page.dart';
 import 'package:hitechcloud_2fa/src/ui/shares_page.dart';
 import 'package:hitechcloud_2fa/src/ui/sync_page.dart';
 import 'package:hitechcloud_2fa/src/ui/tags_page.dart';
+import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:relay/relay.dart';
 
+import '../test/browser_test.dart' show qrPng;
 import '../test/fake_device.dart';
 
 /// Đi trọn các luồng chính trên ứng dụng thật: giao diện, mã hoá và tệp đều thật, chỉ thay kho khoá và
@@ -537,6 +541,10 @@ void main() {
     await shot(t, '87-mat-khau');
     await tap(t, find.text('Chép'));
     expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, hasLength(20));
+    await tap(t, find.text('Cụm từ dễ gõ'));
+    await shot(t, '87-cum-tu');
+    await tap(t, find.text('Chép'));
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, matches(r'^[a-z]+(-[a-z]+){3}$'));
     await tap(t, find.byType(BackButton));
 
     await tap(t, find.byTooltip('Trình đơn'));
@@ -683,6 +691,64 @@ void main() {
     await until(t, find.text('Chưa kết nối trình duyệt nào'));
   });
 
+  testWidgets('đối chiếu mã, biểu tượng từ ảnh, thả tệp vào cửa sổ, phím tắt mở ô tìm', (t) async {
+    await start(t);
+    await vault.create();
+    await vault.add(sample);
+    settings.hideBackupHint = true;
+    await wait(t);
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Đối chiếu mã'));
+    final github = sample[3];
+    await type(t, 'Mã cần đối chiếu', generateCode(github, DateTime.now().subtract(const Duration(minutes: 3))));
+    await until(t, find.textContaining('GitHub'));
+    expect(find.textContaining('Khớp với mã của 3:00 trước'), findsOneWidget);
+    await shot(t, '100-doi-chieu');
+    await type(t, 'Mã cần đối chiếu', generateCode(github, DateTime.now()));
+    expect(find.textContaining('Khớp, đồng hồ'), findsOneWidget);
+    await tap(t, find.byType(BackButton));
+
+    final photo = img.Image(width: 640, height: 480);
+    img.fill(photo, color: img.ColorRgb8(255, 196, 0));
+    img.fillCircle(photo, x: 320, y: 240, radius: 150, color: img.ColorRgb8(20, 30, 70));
+    device.nextFile = img.encodePng(photo);
+    await tap(t, find.byTooltip('Thao tác khác').first);
+    await tap(t, find.text('Sửa'));
+    await tap(t, find.text('Đổi biểu tượng'));
+    await shot(t, '101-bieu-tuong');
+    await tap(t, find.text('Chọn ảnh'));
+    await until(t, find.byWidgetPredicate((w) => w is Image && w.image is MemoryImage));
+    await tap(t, find.text('Lưu'));
+    expect(vault.accounts.where((a) => a.icon?.startsWith('png:') ?? false), hasLength(1));
+    await shot(t, '102-bieu-tuong-moi');
+
+    Future<void> drop(String name, Uint8List bytes) async {
+      t.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
+          DropDoneDetails(files: [DropItemFile.fromData(bytes, name: name, path: '')], localPosition: Offset.zero, globalPosition: Offset.zero));
+      await wait(t);
+    }
+
+    t.widget<DropTarget>(find.byType(DropTarget)).onDragEntered!(DropEventDetails(localPosition: Offset.zero, globalPosition: Offset.zero));
+    await until(t, find.textContaining('Thả ảnh mã QR'));
+    await shot(t, '103-tha-tep');
+    await drop('ma.png', await qrPng(toOtpAuth(Account(issuer: 'Kho hàng', name: 'an', secret: base32Decode('KRSXG5CTMVRXEZLU')))));
+    await until(t, find.text('Kho hàng'));
+    await shot(t, '104-xem-lai');
+    await tap(t, find.textContaining(RegExp(r'^Thêm')).hitTestable());
+    await until(t, find.byType(DropTarget));
+    for (var i = 0; i < 50 && vault.accounts.length < 7; i++) {
+      await wait(t, 100);
+    }
+    expect(vault.accounts.map((a) => a.issuer), contains('Kho hàng'));
+
+    searchRequests.value++;
+    await wait(t);
+    await t.enterText(find.byType(TextField).first, 'kho h');
+    await wait(t);
+    expect(find.byType(AccountCard), findsOneWidget);
+  });
+
   testWidgets('mọi ngôn ngữ hiện đủ, không tràn trên màn hình hẹp', (t) async {
     await start(t, size: const Size(340, 720));
     await vault.create();
@@ -692,7 +758,7 @@ void main() {
       await wait(t);
       await shot(t, 'lang-$key');
       final context = t.element(find.byType(HomePage));
-      for (final page in [const SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage(), DevicesPage(), PasswordPage(), const JoinSharesPage(), const BrowserPage(), const DirectoryPage(), LendPage(account: vault.accounts.first)]) {
+      for (final page in [const SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage(), DevicesPage(), PasswordPage(), const JoinSharesPage(), const BrowserPage(), const DirectoryPage(), const CheckPage(), LendPage(account: vault.accounts.first)]) {
         // Bỏ hiệu ứng chuyển trang và nhảy từng khung nhìn, cho kịp đi hết mọi ngôn ngữ.
         unawaited(Navigator.of(context).push(PageRouteBuilder<void>(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, _, _) => page)));
         await wait(t, 120);

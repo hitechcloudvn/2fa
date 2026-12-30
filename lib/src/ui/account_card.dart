@@ -283,7 +283,7 @@ Future<void> copyAccountCode(BuildContext context, Account a) async {
     context.toast(s.settings.clearClipboard == 0 ? l.copied : l.copiedClears(s.settings.clearClipboard));
   }
   await s.vault.markUsed(a);
-  if (s.settings.minimizeOnCopy && Platform.isAndroid) {
+  if (s.settings.minimizeOnCopy && (Platform.isAndroid || (hasTray && s.settings.tray))) {
     await Bridge.minimize().catchError((Object e) => debugPrint('minimize: $e'));
   }
 }

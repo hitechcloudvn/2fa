@@ -33,8 +33,11 @@ class AuthenticatorApp extends StatefulWidget {
   /// Liên kết `otpauth://` mở từ ứng dụng khác.
   final Stream<Uri>? links;
 
-  static Stream<Uri>? systemLinks() =>
-      Platform.isAndroid || Platform.isIOS || Platform.isMacOS ? AppLinks().uriLinkStream : null;
+  /// Windows đưa liên kết vào tham số dòng lệnh [args]; ứng dụng đang chạy sẵn thì nhận qua [Bridge.listen].
+  static Stream<Uri>? systemLinks(List<String> args) {
+    if (Platform.isWindows) return Stream.fromIterable([for (final a in args) if (a.startsWith('otpauth')) ?Uri.tryParse(a)]);
+    return Platform.isAndroid || Platform.isIOS || Platform.isMacOS ? AppLinks().uriLinkStream : null;
+  }
 
   @override
   State<AuthenticatorApp> createState() => _AuthenticatorAppState();
@@ -45,10 +48,17 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   late final SyncService _sync = SyncService(widget.vault);
   late final BackupService _backup = BackupService(widget.vault, widget.settings);
   late final BrowserService _browser = BrowserService(widget.vault, widget.settings)
-    ..onUsed = (() => _lastInput = Elapsed())
+    ..onUsed = _used
+    ..onFound = ((text) {
+      _pendingLink = Uri.tryParse(text);
+      unawaited(Bridge.showWindow());
+      _openPendingLink();
+    })
     ..onAsk = (browser, account, site) async {
+      // Đang nằm ở khay thì phải hiện lên, không ai thấy câu hỏi là coi như từ chối.
+      await Bridge.showWindow();
       final context = _navigator.currentContext;
-      return context != null && await askToSend(context, browser, account, site);
+      return context != null && context.mounted && await askToSend(context, browser, account, site);
     };
   StreamSubscription<Uri>? _links;
   Uri? _pendingLink;
@@ -58,6 +68,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   Elapsed _lastInput = Elapsed();
   bool _covered = false;
   bool? _secure;
+  Object? _tray;
   VaultStatus? _status;
 
   Vault get _vault => widget.vault;
@@ -78,6 +89,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
       _pendingLink = u;
       _openPendingLink();
     });
+    if (hasTray) Bridge.listen(_onSystem);
     if (isDesktop) _idle = Timer.periodic(const Duration(seconds: 5), (_) => _checkIdle());
   }
 
@@ -93,6 +105,39 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _backup.dispose();
     _sync.dispose();
     super.dispose();
+  }
+
+  /// Việc phần gốc của Windows và macOS báo sang, xem [Bridge.listen].
+  void _onSystem(String event, String text) {
+    switch (event) {
+      case 'search':
+        if (_vault.status != VaultStatus.unlocked) return;
+        _navigator.currentState?.popUntil((r) => r.isFirst);
+        searchRequests.value++;
+      case 'lock':
+        unawaited(_vault.lock());
+      case 'away':
+        if (widget.settings.lockWithSystem) unawaited(_vault.lock());
+      case 'link':
+        _pendingLink = Uri.tryParse(text);
+        _openPendingLink();
+    }
+  }
+
+  /// Trình duyệt vừa lấy mã: người dùng vẫn ngồi ở máy, tính lại giờ khoá kể cả khi cửa sổ đang ẩn.
+  void _used() {
+    _lastInput = Elapsed();
+    if (!(_awayTimer?.isActive ?? false)) return;
+    _awayTimer!.cancel();
+    _away = Elapsed();
+    _awayTimer = Timer(_lockAfter, () => unawaited(_vault.lock()));
+  }
+
+  void _syncTray(AppLocalizations l) {
+    final wanted = (widget.settings.tray, l.localeName);
+    if (!hasTray || _tray == wanted) return;
+    _tray = wanted;
+    unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, lock: l.lockNow, quit: l.trayQuit));
   }
 
   void _applySettings() {
@@ -195,6 +240,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
               localeListResolutionCallback: (wanted, _) => resolveLocale(wanted),
               builder: (context, child) {
                 messageCatalog = coreMessages[localeKey(Localizations.localeOf(context))];
+                _syncTray(AppLocalizations.of(context));
                 return Stack(children: [
                   child!,
                   if (_covered)

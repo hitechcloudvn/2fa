@@ -39,6 +39,9 @@ void main() {
       }
     }
     expect(generatePassword(12, {CharSet.digits}), matches(r'^[2-9]{12}$'));
+    expect(generatePassphrase(5), matches(r'^[a-z]{2,12}(-[a-z]{2,12}){4}$'));
+    expect({for (var i = 0; i < 200; i++) generatePassphrase(4)}, hasLength(200));
+    expect(passphraseBits(4), 72);
     expect(passwordBits(20, CharSet.values.toSet()), greaterThan(120));
   });
 }

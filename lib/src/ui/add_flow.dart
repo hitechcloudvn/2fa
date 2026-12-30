@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,6 +40,7 @@ Future<void> showAddSheet(BuildContext context) {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (canScanCamera) item(Icons.qr_code_scanner, l.scanQr, l.scanQrHint, () => scanAndAdd(context)),
             item(Icons.keyboard_outlined, l.enterKey, l.enterKeyHint, () => context.push(const EditPage())),
+            if (Platform.isWindows) item(Icons.screenshot_monitor, l.fromScreen, l.fromScreenHint, () => screenAndAdd(context)),
             item(Icons.image_outlined, l.fromImage, l.fromImageHint, () => imageAndAdd(context)),
             item(Icons.content_paste, l.fromClipboard, l.fromClipboardHint, () => pasteAndAdd(context)),
             item(Icons.devices_outlined, l.pairTitle, l.pairHint, () => context.push(const DevicesPage())),
@@ -77,6 +80,28 @@ Future<void> imageAndAdd(BuildContext context) async {
   final bytes = await s.vault.withoutAutoLock(() => s.device.pickFile(image: true));
   if (bytes == null || !context.mounted) return;
   await _addFromImage(context, bytes);
+}
+
+/// Tìm mã QR đang hiện ở bất cứ đâu trên màn hình. Cửa sổ ứng dụng tự ẩn đi trong lúc chụp.
+Future<void> screenAndAdd(BuildContext context) async {
+  final image = await context.services.vault.withoutAutoLock(Bridge.captureScreen);
+  if (!context.mounted) return;
+  final text = image == null ? null : await decodeQrImage(image);
+  if (!context.mounted) return;
+  text == null ? context.toast(context.l10n.noQrOnScreen) : await addFromText(context, text);
+}
+
+/// Một tệp được thả vào cửa sổ: ảnh thì tìm mã QR, còn lại coi là tệp sao lưu.
+Future<void> addFromFile(BuildContext context, Uint8List bytes) =>
+    _isImage(bytes) ? _addFromImage(context, bytes) : importFile(context, bytes);
+
+bool _isImage(Uint8List b) {
+  bool starts(List<int> magic) => b.length > magic.length && [for (final (i, m) in magic.indexed) b[i] == m].every((x) => x);
+  return starts(const [0x89, 0x50, 0x4E, 0x47]) ||
+      starts(const [0xFF, 0xD8, 0xFF]) ||
+      starts('GIF8'.codeUnits) ||
+      starts('BM'.codeUnits) ||
+      (starts('RIFF'.codeUnits) && b.length > 12 && String.fromCharCodes(b, 8, 12) == 'WEBP');
 }
 
 Future<void> _addFromImage(BuildContext context, Uint8List bytes) async {

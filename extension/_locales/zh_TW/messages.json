@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "沒有符合的帳號"
+  },
+  "addFromPage": {
+    "message": "從此頁面的 QR 碼新增帳戶"
+  },
+  "added": {
+    "message": "已傳送到應用程式。請在應用程式中核對並新增。"
+  },
+  "noQr": {
+    "message": "此頁面上找不到 2FA QR 碼。請捲動頁面使 QR 碼完整顯示後再試一次。"
+  },
+  "unsupported": {
+    "message": "此電腦上的應用程式版本過舊。請更新 HiTechCloud 2FA 後再試一次。"
   }
 }

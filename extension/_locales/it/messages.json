@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Nessun account corrispondente"
+  },
+  "addFromPage": {
+    "message": "Aggiungi un account dal codice QR di questa pagina"
+  },
+  "added": {
+    "message": "Inviato all’app. Controllalo e aggiungilo da lì."
+  },
+  "noQr": {
+    "message": "Nessun codice QR 2FA in questa pagina. Scorri finché il codice è tutto visibile e riprova."
+  },
+  "unsupported": {
+    "message": "L’app su questo computer è troppo vecchia. Aggiorna HiTechCloud 2FA e riprova."
   }
 }

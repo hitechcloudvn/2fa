@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "没有匹配的账号"
+  },
+  "addFromPage": {
+    "message": "从此页面的二维码添加账户"
+  },
+  "added": {
+    "message": "已发送到应用。请在应用中核对并添加。"
+  },
+  "noQr": {
+    "message": "此页面上未找到 2FA 二维码。请滚动页面使二维码完整显示后重试。"
+  },
+  "unsupported": {
+    "message": "此电脑上的应用版本过旧。请更新 HiTechCloud 2FA 后重试。"
   }
 }

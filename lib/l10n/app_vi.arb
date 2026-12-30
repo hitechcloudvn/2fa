@@ -1112,5 +1112,73 @@
   "mergeTwins": "Gộp các mục trùng",
   "mergeTwinsBody": "Mỗi nhóm trùng giữ lại một mục, gồm nhãn, ghi chú và mã dự phòng của cả nhóm. Các mục thừa vào thùng rác.",
   "mergedTwins": "Đã gộp các mục trùng",
-  "copyNth": "Chép mã thứ 1 đến 9 trong danh sách"
+  "copyNth": "Chép mã thứ 1 đến 9 trong danh sách",
+  "tray": "Chạy nền khi đóng cửa sổ",
+  "trayBody": "Ứng dụng nằm trên thanh menu, tiện ích trình duyệt vẫn lấy được mã",
+  "trayBodyWindows": "Ứng dụng nằm ở khay hệ thống, tiện ích trình duyệt vẫn lấy được mã. Nhấn Ctrl Shift F2 ở bất cứ đâu để mở.",
+  "autostart": "Khởi động cùng Windows",
+  "autostartBody": "Chạy sẵn ở khay, không bật cửa sổ",
+  "autostartFailed": "Không đổi được. Windows đã từ chối.",
+  "trayOpen": "Mở HiTechCloud 2FA",
+  "trayQuit": "Thoát",
+  "lockWithSystem": "Khoá cùng máy tính",
+  "lockWithSystemBody": "Khoá ứng dụng ngay khi bạn khoá màn hình hoặc máy ngủ",
+  "hotkeyOpen": "Mở ứng dụng từ bất cứ đâu",
+  "fromScreen": "Quét mã trên màn hình",
+  "fromScreenHint": "Tìm mã QR đang hiện trong trình duyệt hoặc cửa sổ khác",
+  "noQrOnScreen": "Không thấy mã QR nào trên màn hình. Hãy phóng to mã rồi thử lại.",
+  "iconImage": "Chọn ảnh",
+  "iconBad": "Không đọc được ảnh này",
+  "dropHere": "Thả ảnh mã QR hoặc tệp sao lưu vào đây",
+  "dropBad": "Không đọc được {name}",
+  "@dropBad": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkCode": "Đối chiếu mã",
+  "checkHelp": "Gõ một mã đang hiện ở máy khác hoặc ứng dụng khác. Bạn sẽ biết nó thuộc tài khoản nào và đồng hồ hai máy có lệch nhau không.",
+  "checkLabel": "Mã cần đối chiếu",
+  "checkNone": "Không tài khoản nào có mã này trong 10 phút trước và sau.",
+  "checkOk": "Khớp, đồng hồ hai máy như nhau",
+  "checkPast": "Khớp với mã của {time} trước. Đồng hồ máy kia chạy chậm, hoặc đồng hồ máy này chạy nhanh.",
+  "@checkPast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkFuture": "Khớp với mã của {time} sau. Đồng hồ máy kia chạy nhanh, hoặc đồng hồ máy này chạy chậm.",
+  "@checkFuture": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "passRandom": "Ký tự ngẫu nhiên",
+  "passPhrase": "Cụm từ dễ gõ",
+  "passPhraseHelp": "Các từ ghép từ âm tiết ngẫu nhiên, dễ đọc và gõ được trên mọi bàn phím. Hợp với mật khẩu phải tự gõ, như mật khẩu máy tính hay mật khẩu sao lưu. Không lưu lại ở đâu.",
+  "passWords": "Số từ: {n}",
+  "@passWords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "updateInstall": "Cập nhật ngay",
+  "updateInstallBody": "Ứng dụng tải bản mới từ GitHub, kiểm tra tệp, cài rồi tự mở lại. Mã xác thực của bạn vẫn còn nguyên.",
+  "updateDownloading": "Đang tải bản {version}",
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "browsersFolder": "Mở thư mục tiện ích"
 }
