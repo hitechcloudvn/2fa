@@ -806,22 +806,19 @@ void main() {
     await until(t, find.text('Mở khoá'));
 
     // Bấm ở màn hình chính lúc đang khoá: phải mở khoá xong mới chép.
-    String? copied;
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
-      if (c.method == 'Clipboard.setData') copied = (c.arguments as Map)['text'] as String;
-      return null;
-    });
-    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    Future<String?> clip() async => (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    await Clipboard.setData(const ClipboardData(text: 'chưa có mã'));
     links.add(Uri.parse('hitechcloud-2fa://copy/$id'));
     await wait(t);
-    expect(copied, isNull);
+    expect(await clip(), 'chưa có mã');
     await type(t, 'Mật khẩu', 'mậtkhẩu1');
     await tap(t, find.text('Mở khoá'));
     await until(t, find.byType(HomePage));
-    for (var i = 0; i < 50 && copied == null; i++) {
+    for (var i = 0; i < 50 && await clip() == 'chưa có mã'; i++) {
       await wait(t, 100);
     }
-    expect(copied, matches(RegExp(r'^\d{6}$')));
+    expect(await clip(), matches(RegExp(r'^\d{6}$')));
+    await wait(t);
     expect(vault.accounts.firstWhere((a) => a.id == id).usageCount, 1);
     expect(find.byType(AccountCard).evaluate().length, shown, reason: 'vẫn ở nhãn đang chọn');
     links.add(Uri.parse('hitechcloud-2fa://copy/khong-co'));
