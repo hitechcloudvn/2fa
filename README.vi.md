@@ -6,16 +6,17 @@
 
 HiTechCloud 2FA là ứng dụng xác thực hai lớp cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trong kho mã hoá trên máy, không cần tài khoản. Muốn dùng nhiều máy thì quét một mã QR; các máy tự đồng bộ qua Wi-Fi, qua máy chủ kết nối bạn tự dựng, hoặc qua kho lưu trữ của bạn. Giao diện có 16 ngôn ngữ.
 
-**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/2fa-vi.pptx), [PDF](docs/presentation/2fa-vi.pdf)
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/2fa-vi.pptx), [PDF](docs/presentation/2fa-vi.pdf) · **Catalog**: [PDF](docs/presentation/2fa-catalog-vi.pdf)
 
 <p align="center"><img src="docs/presentation/images/features-vi.png" alt="Dùng được những gì: Năm loại mã; Ghép máy bằng QR; Ba cách đồng bộ; Tự sao lưu; Chia mảnh khôi phục; Khoá ứng dụng"></p>
 
 <p align="center">
 <img src="docs/images/danh-sach.png" width="32%" alt="Danh sách mã, kèm mã kế tiếp">
+<img src="docs/images/luoi.png" width="32%" alt="Kiểu lưới ô, nền tối">
 <img src="docs/images/ket-noi.png" width="32%" alt="Kết nối thiết bị bằng QR hoặc mã gõ tay">
 <img src="docs/images/so-ma.png" width="32%" alt="So sáu chữ số trước khi đồng ý">
 <img src="docs/images/kiem-tra.png" width="32%" alt="Kiểm tra bảo mật kho mã">
-<img src="docs/images/may-tinh.png" width="32%" alt="Bản máy tính, giao diện tối">
+<img src="docs/images/may-tinh-sang.png" width="32%" alt="Bản máy tính, danh sách kiểu lưới ô">
 </p>
 
 ## Cách hoạt động
@@ -90,13 +91,14 @@ Phiên bản hiện tại: 1.6.0. Bluetooth và NFC mới kiểm thử bằng th
 
 ## Tài liệu
 
+- [Bộ tài liệu 1.6.0](docs/vi/README.md): giới thiệu, hướng dẫn sử dụng, tài liệu kỹ thuật, bản in [sổ tay](docs/presentation/2fa-so-tay-ky-thuat-vi.pdf)
 - [Hướng dẫn sử dụng](docs/HUONG-DAN.md)
 - [Tiện ích trình duyệt](docs/TIEN-ICH-TRINH-DUYET.md)
 - [Thiết kế bảo mật và giới hạn](docs/BAO-MAT.md)
 - [Máy chủ kết nối](docs/MAY-CHU-KET-NOI.md)
 - [Đăng ký với nhà cung cấp kho đám mây](docs/OAUTH.md)
 - [Dựng và phát hành](docs/PHAT-HANH.md), [HarmonyOS](docs/HARMONYOS.md)
-- Bản trình bày chi tiết: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [trang giới thiệu](docs/showcase.html)
+- Bản trình bày chi tiết: [PowerPoint](docs/presentation/2fa-day-du-vi.pptx), [PDF](docs/presentation/2fa-day-du-vi.pdf), bản cũ [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [trang giới thiệu](docs/showcase.html)
 
 ## Giấy phép
 

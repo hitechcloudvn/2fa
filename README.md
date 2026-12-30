@@ -6,16 +6,17 @@
 
 HiTechCloud 2FA is an authenticator app for Android, iOS, HarmonyOS, Windows, macOS and Linux. Codes stay on your device in an encrypted vault and no account is needed. To use several devices, scan one QR code and they keep each other in sync over Wi-Fi, through a relay you host, or through your own cloud storage. The interface comes in 16 languages.
 
-**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/2fa-en.pptx), [PDF](docs/presentation/2fa-en.pdf)
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/2fa-en.pptx), [PDF](docs/presentation/2fa-en.pdf) · **Catalogue** (Vietnamese): [PDF](docs/presentation/2fa-catalog-vi.pdf)
 
 <p align="center"><img src="docs/presentation/images/features-en.png" alt="What you can do with it: Five code types; Pair by QR; Three ways to sync; Automatic backups; Recovery shares; App protection"></p>
 
 <p align="center">
 <img src="docs/images/danh-sach.png" width="32%" alt="Account list with current and next code">
+<img src="docs/images/luoi.png" width="32%" alt="Grid layout, dark theme">
 <img src="docs/images/ket-noi.png" width="32%" alt="Pair a device by QR or typed code">
 <img src="docs/images/so-ma.png" width="32%" alt="Compare six digits before approving">
 <img src="docs/images/kiem-tra.png" width="32%" alt="Security check of the vault">
-<img src="docs/images/may-tinh.png" width="32%" alt="Desktop app, dark theme">
+<img src="docs/images/may-tinh-sang.png" width="32%" alt="Desktop app, grid layout">
 </p>
 
 ## How it works
@@ -83,13 +84,14 @@ flutter run
 
 These documents are in Vietnamese.
 
+- [Document set for 1.6.0](docs/vi/README.md): introduction, user guide, technical guide, printable [handbook](docs/presentation/2fa-so-tay-ky-thuat-vi.pdf)
 - [User guide](docs/HUONG-DAN.md)
 - [Browser extension](docs/TIEN-ICH-TRINH-DUYET.md)
 - [Security design and limits](docs/BAO-MAT.md)
 - [Relay server](docs/MAY-CHU-KET-NOI.md)
 - [Registering cloud storage providers](docs/OAUTH.md)
 - [Build and release](docs/PHAT-HANH.md), [HarmonyOS](docs/HARMONYOS.md)
-- Detailed Vietnamese presentation: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [showcase page](docs/showcase.html)
+- Detailed Vietnamese presentation: [PowerPoint](docs/presentation/2fa-day-du-vi.pptx), [PDF](docs/presentation/2fa-day-du-vi.pdf), older version [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [showcase page](docs/showcase.html)
 
 ## Status
 

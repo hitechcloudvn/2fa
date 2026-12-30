@@ -82,7 +82,7 @@ footer a{color:#fff}
 <main>
 <section class="band" id="ket-noi"><div class="in">
 <h2>Máy đã cài đưa mã sang máy chưa cài</h2>
-<p class="lead">Chung Wi-Fi thì hai máy nối thẳng với nhau. Khác mạng thì đi qua máy chủ kết nối do bạn tự dựng, máy chủ này không đọc được dữ liệu.</p>
+<p class="lead">Chung Wi-Fi thì hai máy nối thẳng với nhau. Khác mạng thì đi qua máy chủ kết nối do bạn tự dựng, máy chủ này không đọc được dữ liệu. Không có mạng thì dùng Bluetooth, hai điện thoại Android còn chạm NFC được. Bluetooth và NFC mới kiểm thử bằng thiết bị giả lập, chưa thử hết trên máy thật.</p>
 <div class="steps">
 <div><div class="ph"><img src="images/ket-noi.png" alt="Máy đã cài hiện mã QR và mã chữ"></div><h3>Máy cũ hiện mã</h3><p>Một mã QR kèm mã 14 ký tự, hết hạn sau 5 phút.</p></div>
 <div><div class="ph"><img src="images/nhap-ma.png" alt="Máy mới nhập mã"></div><h3>Máy mới quét hoặc gõ</h3><p>Máy không có camera thì gõ mã chữ.</p></div>
@@ -90,17 +90,18 @@ footer a{color:#fff}
 <div><div class="ph"><img src="images/danh-sach.png" alt="Tài khoản đã có trên máy mới"></div><h3>Đồng bộ từ đó</h3><p>Sửa ở máy này, máy kia đổi theo ngay.</p></div>
 </div></div></section>
 <section class="band tint"><div class="in desk">
-<img src="images/may-tinh.png" alt="Bản máy tính, giao diện tối">
+<img src="images/may-tinh-sang.png" alt="Bản máy tính, danh sách kiểu lưới ô">
 <div><h2>Một ứng dụng cho mọi máy</h2>
-<ul class="lead"><li>Android, iOS, Windows, macOS, Linux. Bản HarmonyOS đã có mã, chưa dựng thử.</li><li>Máy tính có thể tự làm trạm đồng bộ cho cả nhà hoặc văn phòng, không cần máy chủ.</li><li>16 ngôn ngữ, giao diện sáng, tối và đen tuyền.</li><li>Gõ vài chữ, nhấn Enter là chép xong mã.</li><li>Tiện ích màn hình chính trên Android, chạm vào tên là có mã.</li></ul></div>
+<ul class="lead"><li>Android, iOS, Windows, macOS, Linux. Bản HarmonyOS đã có mã, chưa dựng thử.</li><li>Máy tính có thể tự làm trạm đồng bộ cho cả nhà hoặc văn phòng, không cần máy chủ.</li><li>16 ngôn ngữ, giao diện sáng, tối và đen tuyền, màu nhấn tự chọn.</li><li>Ba kiểu danh sách: thẻ, danh sách gọn, lưới ô.</li><li>Gõ vài chữ không cần dấu, nhấn Enter là chép xong mã.</li><li>Tiện ích màn hình chính trên Android, chạm vào tên là có mã.</li></ul></div>
 </div></section>
 <section class="band" id="may-tinh"><div class="in">
 <h2>Nằm gọn một góc, cần là có ngay</h2>
-<p class="lead">Đóng cửa sổ thì ứng dụng nằm ở khay của Windows hoặc thanh menu của Mac, trình duyệt vẫn lấy được mã.</p>
+<p class="lead">Đóng cửa sổ thì ứng dụng nằm ở khay của Windows, Linux hoặc thanh menu của Mac, trình duyệt vẫn lấy được mã.</p>
 <div class="def">
 <div><h3>Mở từ bất cứ đâu</h3><p>Ctrl Shift F2 trên Windows, ⌥⌘2 trên Mac. Con trỏ nằm sẵn trong ô tìm, chép xong thì cửa sổ tự ẩn.</p></div>
+<div><h3>Tìm nhanh bằng Ctrl K</h3><p>Một ô tìm được tài khoản, trang và cài đặt. Trên Mac là ⌘K.</p></div>
 <div><h3>Chép mã từ khay</h3><p>Tài khoản ghim và hay dùng nằm ngay trong bảng chọn ở khay hoặc thanh menu. Đang khoá thì không hiện tên nào.</p></div>
-<div><h3>Quét mã ngay trên màn hình</h3><p>Trang web đang hiện mã QR thì không cần điện thoại. Quét màn hình trên Windows, hoặc kéo ảnh vào cửa sổ.</p></div>
+<div><h3>Quét mã ngay trên màn hình</h3><p>Trang web đang hiện mã QR thì không cần điện thoại. Quét màn hình trên Windows, macOS, Linux, hoặc kéo ảnh vào cửa sổ.</p></div>
 <div><h3>Khoá cùng máy tính</h3><p>Bạn khoá màn hình hoặc máy ngủ là ứng dụng khoá theo.</p></div>
 <div><h3>Tự cập nhật</h3><p>Trên Windows, ứng dụng tải bản mới, đối chiếu mã kiểm tra, cài rồi mở lại.</p></div>
 </div></div></section>
@@ -115,18 +116,20 @@ footer a{color:#fff}
 <section class="band" id="tinh-nang"><div class="in">
 <h2>Chuyển đến dễ, rời đi cũng dễ</h2>
 <div class="cards">
-<div><h3>Nhập từ ứng dụng khác</h3><p>Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords. Microsoft Authenticator và Authy không cho xuất mã, ứng dụng hướng dẫn thiết lập lại từng tài khoản.</p></div>
+<div><h3>Nhập từ ứng dụng khác</h3><p>Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Stratum, andOTP, Proton, LastPass, 1Password, KeePass, Enpass, Keeper, Dashlane, Apple Passwords. Đọc được cả tệp KeePass có mật khẩu. Microsoft Authenticator và Authy không cho xuất mã, ứng dụng hướng dẫn thiết lập lại từng tài khoản.</p></div>
+<div><h3>Xuất sang ứng dụng khác</h3><p>Google Authenticator, Aegis, 2FAS, Bitwarden, Stratum, andOTP, tệp CSV, ảnh mã QR hoặc trang in. Chọn được từng tài khoản cần xuất.</p></div>
 <div><h3>Năm loại mã</h3><p>TOTP, HOTP, Steam Guard, mOTP và Yandex Key. Có mã kế tiếp và chỉnh giờ khi đồng hồ máy sai.</p></div>
 <div><h3>Kho đám mây bạn chọn</h3><p>Nextcloud và WebDAV, S3, thư mục Syncthing. Google Drive, OneDrive, Dropbox khi bản dựng có mã đăng ký.</p></div>
-<div><h3>Sao lưu nhiều lớp</h3><p>Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, hoặc in ra giấy.</p></div>
+<div><h3>Sao lưu nhiều lớp</h3><p>Tự ghi bản sao lưu có mật khẩu, giữ 10 bản gần nhất, đổi được từ 5 đến 60. Xem bên trong rồi chọn từng mục để khôi phục.</p></div>
 <div><h3>Mảnh khôi phục</h3><p>Chia mật khẩu sao lưu cho ba người, hai người ghép lại là mở được. Một mảnh lẻ không cho biết gì.</p></div>
+<div><h3>Phiếu khôi phục khẩn cấp</h3><p>Trang in ra giấy, ghi cách lấy lại mã khi mất máy.</p></div>
 <div><h3>Kiểm tra bảo mật</h3><p>Chỉ ra khoá yếu, tài khoản trùng và chỗ chưa sao lưu. Có mã dự phòng, tài khoản ẩn và tạo mật khẩu.</p></div>
 <div><h3>Cho mượn mã</h3><p>Đưa cho người khác các mã của 5 đến 60 phút để họ đăng nhập giúp. Bạn vẫn giữ khoá.</p></div>
-<div><h3>Biết chỗ mà bật</h3><p>Danh bạ 65 dịch vụ mở thẳng trang cài đặt 2FA, đánh dấu dịch vụ bạn đã có.</p></div>
-<div><h3>Danh sách dễ đọc</h3><p>Gom theo nhãn hoặc dịch vụ, ba cỡ mã, ghim và ẩn cả nhóm, gộp mục trùng.</p></div>
+<div><h3>Biết chỗ mà bật</h3><p>Danh bạ 205 dịch vụ mở thẳng trang cài đặt 2FA, đánh dấu dịch vụ bạn đã có.</p></div>
+<div><h3>Danh sách dễ đọc</h3><p>Gom theo nhãn hoặc dịch vụ, nhãn có màu, ba cỡ mã, ghim và ẩn cả nhóm, gộp mục trùng.</p></div>
 <div><h3>Đối chiếu mã</h3><p>Gõ một mã đang hiện ở máy khác để biết nó thuộc tài khoản nào và đồng hồ hai máy lệch bao nhiêu.</p></div>
 <div><h3>Cụm từ dễ gõ</h3><p>Mật khẩu ghép từ âm tiết ngẫu nhiên, đọc được và gõ được trên mọi bàn phím.</p></div>
-<div><h3>Biểu tượng của bạn</h3><p>Chọn ảnh làm biểu tượng cho từng tài khoản, đồng bộ và sao lưu cùng.</p></div>
+<div><h3>Biểu tượng của bạn</h3><p>634 dịch vụ có sẵn biểu tượng. Bạn cũng chọn được ảnh riêng cho từng tài khoản.</p></div>
 </div>
 <div class="gal" id="gal" tabindex="0" aria-label="Ảnh màn hình"></div>
 <div class="bar"><button id="prev" aria-label="Ảnh trước">←</button><button id="next" aria-label="Ảnh sau">→</button></div>
@@ -135,9 +138,9 @@ footer a{color:#fff}
 <h2>Máy chủ không có gì để lộ</h2>
 <div class="def">
 <div><h3>Trên máy</h3><p>Kho mã hoá AES-256-GCM. Mật khẩu ứng dụng đi qua Argon2id, khoá trong máy bị gỡ khi bạn đặt mật khẩu.</p></div>
-<div><h3>Giữa hai máy</h3><p>Khoá X25519 dùng một lần, mã hoá đầu cuối, so sáu chữ số để loại người đứng giữa.</p></div>
+<div><h3>Giữa hai máy</h3><p>Khoá X25519 và ML-KEM-768 dùng một lần, mã hoá đầu cuối, so sáu chữ số để loại người đứng giữa. ML-KEM-768 chống máy tính lượng tử, cần cả hai máy dùng bản 1.6.0.</p></div>
 <div><h3>Ở nơi đồng bộ</h3><p>Dữ liệu mã hoá trước khi rời máy. Máy chủ kết nối còn thêm lớp khoá nhóm 256 bit mà nó không có.</p></div>
-<div><h3>Nói thẳng về giới hạn</h3><p>Không chống được máy đã nhiễm mã độc hoặc trang web giả. Mã nguồn do nhóm tự rà soát, chưa có bên thứ ba kiểm định.</p></div>
+<div><h3>Nói thẳng về giới hạn</h3><p>Không chống được máy đã nhiễm mã độc hoặc trang web giả. Mã nguồn do nhóm tự rà soát, chưa có bên thứ ba kiểm định, kể cả phần ML-KEM.</p></div>
 </div></div></section>
 <section class="band" id="tai-ve"><div class="in">
 <h2>Tải về</h2>
@@ -149,7 +152,7 @@ footer a{color:#fff}
 <script>
 {
 const g=document.getElementById('gal');
-g.innerHTML=[['doi-chieu','Đối chiếu mã'],['cum-tu','Cụm từ dễ gõ'],['bieu-tuong','Biểu tượng từ ảnh'],['cho-muon','Cho mượn mã'],['danh-ba','Bật 2FA ở đâu'],['gom-nhom','Gom nhóm theo nhãn'],['co-ma','Cỡ mã rất lớn'],['phong-to','Phóng to mã'],['chon-nhieu','Chọn nhiều tài khoản'],['kiem-tra','Kiểm tra bảo mật'],['chia-manh','Mảnh khôi phục'],['mat-khau','Tạo mật khẩu'],['thiet-bi','Thiết bị của bạn'],['nhap','Nhập từ ứng dụng khác'],['xuat','Xuất và chuyển mã'],['gon','Danh sách gọn, nền đen'],['tieng-nhat','Tiếng Nhật'],['cai-dat','Cài đặt']].map(([f,t])=>`<figure><div class="ph"><img src="images/${f}.png" alt="${t}"></div><figcaption>${t}</figcaption></figure>`).join('');
+g.innerHTML=[['luoi','Lưới ô, nền tối'],['vuot','Vuốt để chép mã kế tiếp'],['che-ma','Che mọi mã và tên'],['mau-nhan','Màu và biểu tượng của nhãn'],['hien-thi','Nền và màu nhấn'],['xem-truoc','Xem trước khi đổi kiểu danh sách'],['doi-chieu','Đối chiếu mã'],['cum-tu','Cụm từ dễ gõ'],['bieu-tuong','Biểu tượng từ ảnh'],['cho-muon','Cho mượn mã'],['danh-ba','Bật 2FA ở đâu'],['gom-nhom','Gom nhóm theo nhãn'],['co-ma','Cỡ mã rất lớn'],['phong-to','Phóng to mã'],['chon-nhieu','Chọn nhiều tài khoản'],['kiem-tra','Kiểm tra bảo mật'],['chia-manh','Mảnh khôi phục'],['mat-khau','Tạo mật khẩu'],['thiet-bi','Thiết bị của bạn'],['nhap','Nhập từ ứng dụng khác'],['xuat','Xuất và chuyển mã'],['gon','Danh sách gọn, nền đen'],['tieng-nhat','Tiếng Nhật'],['cai-dat','Cài đặt']].map(([f,t])=>`<figure><div class="ph"><img src="images/${f}.png" alt="${t}"></div><figcaption>${t}</figcaption></figure>`).join('');
 const go=d=>g.scrollBy({left:d*g.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
 g.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}};
