@@ -33,10 +33,10 @@ void main() {
   for (final (f, locked) in [('aegis_plain.json', false), ('aegis_encrypted.json', true)]) {
     check(f, 'Aegis', locked: locked, (r) {
       github(r, tags: ['Công việc']);
-      final [a, b, c] = r.accounts;
+      final [a, b, c, d] = r.accounts;
       expect([a.algorithm, a.digits, a.period, a.pinned, a.note], [OtpAlgorithm.sha256, 8, 60, true, 'ghi chú']);
       expect([b.type, b.counter, c.type], [OtpType.hotp, 7, OtpType.steam]);
-      expect(r.errors.single, contains('yandex'));
+      expect([d.type, r.errors], [OtpType.yandex, isEmpty]);
     });
   }
   for (final (f, locked) in [('2fas_plain.2fas', false), ('2fas_encrypted.2fas', true)]) {

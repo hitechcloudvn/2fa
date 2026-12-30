@@ -12,15 +12,19 @@ import '../messages.dart';
 import 'secretstream.dart';
 
 Future<Uint8List> _pbkdf2(String password, List<int> salt, int iterations, {bool sha1 = false}) {
-  if (iterations < 1 || iterations > 10000000) throw FormatException(tr('Số vòng lặp không hợp lệ', 'Invalid iteration count'));
+  if (iterations < 1 || iterations > 2000000) throw FormatException(tr('Số vòng lặp không hợp lệ', 'Invalid iteration count'));
   return Isolate.run(() async => Uint8List.fromList(await (await Pbkdf2(
               macAlgorithm: sha1 ? Hmac.sha1() : Hmac.sha256(), iterations: iterations, bits: 256)
           .deriveKey(secretKey: SecretKey(utf8.encode(password)), nonce: salt))
       .extractBytes()));
 }
 
-void _checkMemory(int bytes) {
-  if (bytes < 0 || bytes > 1 << 30) throw FormatException(tr('Tệp đòi quá nhiều bộ nhớ để mở', 'The file needs too much memory to open'));
+/// Chặn tệp cố ý khai báo tham số quá lớn để treo máy. Kiểm tra từng số trước khi nhân, vì tích có
+/// thể tràn số. Mức trần vừa đủ cho cấu hình cao nhất mà Ente và Bitwarden cho đặt.
+void _checkCost({required int mib, required int passes, required int lanes}) {
+  if (mib < 0 || mib > 1024 || passes < 1 || passes > 64 || lanes < 1 || lanes > 16 || mib * passes > 10240) {
+    throw FormatException(tr('Tệp đòi quá nhiều tài nguyên để mở', 'The file needs too many resources to open'));
+  }
 }
 
 /// Aegis: scrypt bọc khoá chính, khoá chính mã hoá cơ sở dữ liệu bằng AES-GCM.
@@ -31,7 +35,10 @@ Future<Map> openAegis(Map j, String password) async {
     slot as Map;
     if (slot['type'] != 1) continue; // Loại 1 là mật khẩu, các loại khác gắn với vân tay của máy cũ.
     final n = slot['n'] as int, r = slot['r'] as int, p = slot['p'] as int;
-    _checkMemory(128 * n * r);
+    if (n < 2 || n > 1 << 20 || n & (n - 1) != 0 || r < 1 || r > 32) {
+      throw FormatException(tr('Tệp Aegis bị hỏng', 'The Aegis file is corrupted'));
+    }
+    _checkCost(mib: (128 * n * r) >> 20, passes: p, lanes: 1);
     final salt = hexDecode(slot['salt'] as String);
     final key = await Isolate.run(() => (Scrypt()..init(ScryptParameters(n, r, p, 32, salt)))
         .process(utf8.encode(password)));
@@ -75,10 +82,11 @@ Future<String> openAndOtp(Uint8List b, String password) async {
 /// Ente Auth: Argon2id rồi XChaCha20-Poly1305 dạng luồng của libsodium.
 Future<String> openEnte(Map j, String password) async {
   final k = j['kdfParams'] as Map;
-  final mem = k['memLimit'] as int;
-  _checkMemory(mem);
+  final mem = k['memLimit'] as int, passes = k['opsLimit'] as int;
+  if (mem < 8192) throw FormatException(tr('Tệp Ente bị hỏng', 'The Ente file is corrupted'));
+  _checkCost(mib: mem >> 20, passes: passes, lanes: 1);
   final key = await argon2id(utf8.encode(password), base64.decode(k['salt'] as String),
-      memory: mem ~/ 1024, iterations: k['opsLimit'] as int, lanes: 1);
+      memory: mem ~/ 1024, iterations: passes, lanes: 1);
   return utf8.decode(await secretStreamOpen(key, base64.decode(j['encryptionNonce'] as String),
       base64.decode(j['encryptedData'] as String)));
 }
@@ -89,10 +97,10 @@ Future<String> openBitwarden(Map j, String password) async {
   final salt = utf8.encode(j['salt'] as String);
   final Uint8List base;
   if (j['kdfType'] == 1) {
-    final mib = j['kdfMemory'] as int;
-    _checkMemory(mib << 20);
+    final mib = j['kdfMemory'] as int, passes = j['kdfIterations'] as int, lanes = j['kdfParallelism'] as int;
+    _checkCost(mib: mib, passes: passes, lanes: lanes);
     base = await argon2id(utf8.encode(password), Uint8List.fromList(c.sha256.convert(salt).bytes),
-        memory: mib * 1024, iterations: j['kdfIterations'] as int, lanes: j['kdfParallelism'] as int);
+        memory: mib * 1024, iterations: passes, lanes: lanes);
   } else {
     base = await _pbkdf2(password, salt, j['kdfIterations'] as int);
   }

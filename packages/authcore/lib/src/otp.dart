@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart' as c;
 import 'account.dart';
 import 'base32.dart';
 
-enum OtpType { totp, hotp, steam, motp }
+enum OtpType { totp, hotp, steam, motp, yandex }
 
 enum OtpAlgorithm {
   sha1('SHA1'),
@@ -79,7 +79,30 @@ String generateCode(Account account, DateTime now) {
     case OtpType.motp:
       final text = '${seconds ~/ 10}${hexEncode(account.secret)}${account.pin}';
       return c.md5.convert(utf8.encode(text)).toString().substring(0, 6);
+    case OtpType.yandex:
+      return _yandex(account.secret, account.pin, seconds ~/ account.period);
   }
+}
+
+/// Yandex Key: khoá trộn với PIN, ra 8 chữ cái.
+String _yandex(Uint8List secret, String pin, int counter) {
+  // 16 byte đầu là khoá, phần sau chỉ để kiểm tra gõ nhầm.
+  final seed = secret.length > 16 ? secret.sublist(0, 16) : secret;
+  var key = c.sha256.convert([...utf8.encode(pin), ...seed]).bytes;
+  if (key.first == 0) key = key.sublist(1);
+  final h = c.Hmac(c.sha256, key).convert(Uint8List(8)..buffer.asByteData().setUint64(0, counter)).bytes;
+  final o = h.last & 0xF;
+  // BigInt để chạy đúng cả khi biên dịch sang JavaScript.
+  var v = BigInt.from(h[o] & 0x7F);
+  for (var i = 1; i < 8; i++) {
+    v = (v << 8) | BigInt.from(h[o + i]);
+  }
+  final base = BigInt.from(26), out = List.filled(8, 0);
+  for (var i = 7; i >= 0; i--) {
+    out[i] = 97 + (v % base).toInt();
+    v ~/= base;
+  }
+  return String.fromCharCodes(out);
 }
 
 /// Thời gian còn lại của mã hiện tại.

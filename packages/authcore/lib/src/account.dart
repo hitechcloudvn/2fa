@@ -12,6 +12,24 @@ Uint8List randomBytes(int n) =>
 
 String newId() => randomBytes(16).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
+/// Mã dự phòng dùng một lần mà dịch vụ cấp khi bật 2FA.
+class RecoveryCode {
+  const RecoveryCode(this.code, {this.used = false});
+  final String code;
+  final bool used;
+
+  /// Tách từ đoạn văn bản người dùng dán vào: mỗi dòng một mã, bỏ số thứ tự và dấu đầu dòng.
+  static List<RecoveryCode> parse(String text) {
+    final seen = <String>{};
+    return [
+      for (final line in text.split(RegExp(r'[\n\r,;\t]+')))
+        if (line.trim().replaceFirst(RegExp(r'^(\d{1,2}[.)]|[-*•])\s+'), '').trim() case final c
+            when c.isNotEmpty && seen.add(c))
+          RecoveryCode(c),
+    ];
+  }
+}
+
 /// Một tài khoản 2FA. Bất biến: mọi thay đổi tạo bản mới qua [copyWith] hoặc [edited].
 class Account {
   Account({
@@ -20,13 +38,14 @@ class Account {
     required this.name,
     required this.secret,
     this.type = OtpType.totp,
-    this.algorithm = OtpAlgorithm.sha1,
+    OtpAlgorithm algorithm = OtpAlgorithm.sha1,
     int? digits,
     int? period,
     this.counter = 0,
     this.pin = '',
     this.note = '',
     this.tags = const [],
+    this.recovery = const [],
     this.pinned = false,
     this.icon,
     this.order = 0,
@@ -36,7 +55,8 @@ class Account {
     this.deletedAt,
     this.purged = false,
   })  : id = id ?? newId(),
-        digits = type == OtpType.steam ? 5 : (type == OtpType.motp ? 6 : (digits ?? 6)),
+        algorithm = type == OtpType.yandex ? OtpAlgorithm.sha256 : algorithm,
+        digits = switch (type) { OtpType.steam => 5, OtpType.motp => 6, OtpType.yandex => 8, _ => digits ?? 6 },
         period = type == OtpType.motp ? 10 : (period ?? 30),
         updatedAt = updatedAt ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -46,6 +66,7 @@ class Account {
   final OtpAlgorithm algorithm;
   final int digits, period, counter;
   final List<String> tags;
+  final List<RecoveryCode> recovery;
   final bool pinned;
 
   /// Tên biểu tượng người dùng chọn. Null nghĩa là tự đoán theo [issuer].
@@ -93,6 +114,7 @@ class Account {
     String? pin,
     String? note,
     List<String>? tags,
+    List<RecoveryCode>? recovery,
     bool? pinned,
     String? Function()? icon,
     int? order,
@@ -115,6 +137,7 @@ class Account {
         pin: pin ?? this.pin,
         note: note ?? this.note,
         tags: tags ?? this.tags,
+        recovery: recovery ?? this.recovery,
         pinned: pinned ?? this.pinned,
         icon: icon != null ? icon() : this.icon,
         order: order ?? this.order,
@@ -146,6 +169,8 @@ class Account {
         if (pin.isNotEmpty) 'pin': pin,
         if (note.isNotEmpty) 'note': note,
         if (tags.isNotEmpty) 'tags': tags,
+        if (recovery.isNotEmpty)
+          'recovery': [for (final r in recovery) {'code': r.code, if (r.used) 'used': true}],
         if (pinned) 'pinned': true,
         'icon': ?icon,
         'order': order,
@@ -160,7 +185,7 @@ class Account {
     final algorithm = OtpAlgorithm.tryParse(j['algorithm'] as String? ?? 'SHA1');
     final type = OtpType.values.asNameMap()[j['type']];
     if (algorithm == null || type == null) {
-      throw FormatException(tr('Loại mã không được hỗ trợ: ${j['type']} ${j['algorithm']}', 'Unsupported code type: ${j['type']} ${j['algorithm']}'));
+      throw FormatException(tr('Loại mã không được hỗ trợ: {0} {1}', 'Unsupported code type: {0} {1}', [j['type'], j['algorithm']]));
     }
     return Account(
       id: j['id'] as String,
@@ -175,6 +200,10 @@ class Account {
       pin: j['pin'] as String? ?? '',
       note: j['note'] as String? ?? '',
       tags: (j['tags'] as List? ?? const []).cast<String>(),
+      recovery: [
+        for (final r in j['recovery'] as List? ?? const [])
+          RecoveryCode((r as Map)['code'] as String, used: r['used'] as bool? ?? false),
+      ],
       pinned: j['pinned'] as bool? ?? false,
       icon: j['icon'] as String?,
       order: j['order'] as int? ?? 0,
@@ -188,7 +217,7 @@ class Account {
 }
 
 int checkDigits(int d) =>
-    d >= 4 && d <= 10 ? d : throw FormatException(tr('Số chữ số không hợp lệ: $d', 'Invalid number of digits: $d'));
+    d >= 4 && d <= 10 ? d : throw FormatException(tr('Số chữ số không hợp lệ: {0}', 'Invalid number of digits: {0}', [d]));
 
 int checkPeriod(int p) =>
-    p >= 1 && p <= 86400 ? p : throw FormatException(tr('Chu kỳ không hợp lệ: $p', 'Invalid period: $p'));
+    p >= 1 && p <= 86400 ? p : throw FormatException(tr('Chu kỳ không hợp lệ: {0}', 'Invalid period: {0}', [p]));

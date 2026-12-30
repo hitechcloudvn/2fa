@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'account.dart';
@@ -18,6 +19,7 @@ Account parseOtpAuth(String text) {
         issuer: _decode(colon < 0 ? label : label.substring(0, colon)),
         name: colon < 0 ? '' : _decode(label.substring(colon + 1)),
         secret: hexDecode(secret),
+        pin: _decode(RegExp('(?:^|&)pin=([^&]*)').firstMatch(rest.join('?'))?[1] ?? ''),
         type: OtpType.motp);
   }
   final uri = Uri.tryParse(text);
@@ -28,14 +30,15 @@ Account parseOtpAuth(String text) {
         issuer: 'Steam', name: '', secret: _secret(uri.host), type: OtpType.steam);
   }
   if (uri.scheme != 'otpauth') {
-    throw FormatException(tr('Không phải mã xác thực hai lớp: ${uri.scheme}', 'Not a two-factor code: ${uri.scheme}'));
+    throw FormatException(tr('Không phải mã xác thực hai lớp: {0}', 'Not a two-factor code: {0}', [uri.scheme]));
   }
   final q = {for (final e in _query(uri).entries) e.key.toLowerCase(): e.value};
   var type = switch (uri.host.toLowerCase()) {
     'totp' => OtpType.totp,
     'hotp' => OtpType.hotp,
     'steam' => OtpType.steam,
-    final t => throw FormatException(tr('Loại mã không được hỗ trợ: $t', 'Unsupported code type: $t')),
+    'yaotp' => OtpType.yandex,
+    final t => throw FormatException(tr('Loại mã không được hỗ trợ: {0}', 'Unsupported code type: {0}', [t])),
   };
   final label = _decode(uri.path.startsWith('/') ? uri.path.substring(1) : uri.path);
   final colon = label.indexOf(':');
@@ -44,7 +47,7 @@ Account parseOtpAuth(String text) {
   final issuer = (q['issuer'] ?? '').trim();
   final algorithm = OtpAlgorithm.tryParse(q['algorithm'] ?? 'SHA1');
   if (algorithm == null) {
-    throw FormatException(tr('Thuật toán không được hỗ trợ: ${q['algorithm']}', 'Unsupported algorithm: ${q['algorithm']}'));
+    throw FormatException(tr('Thuật toán không được hỗ trợ: {0}', 'Unsupported algorithm: {0}', [q['algorithm']]));
   }
   if (q['encoder']?.toLowerCase() == 'steam') type = OtpType.steam;
   return Account(
@@ -56,6 +59,8 @@ Account parseOtpAuth(String text) {
     digits: checkDigits(_int(q['digits'], 6)),
     period: checkPeriod(_int(q['period'], 30)),
     counter: _int(q['counter'], 0),
+    // Aegis ghi PIN của Yandex ở dạng Base32.
+    pin: type == OtpType.yandex ? utf8.decode(base32Decode(q['pin'] ?? ''), allowMalformed: true) : '',
   );
 }
 
@@ -86,7 +91,8 @@ Map<String, String> _query(Uri uri) => {
 /// Tạo địa chỉ `otpauth://` mà các ứng dụng khác đọc được.
 String toOtpAuth(Account a) {
   if (a.type == OtpType.motp) {
-    return 'motp://${Uri.encodeComponent(a.issuer)}:${Uri.encodeComponent(a.name)}?secret=${hexEncode(a.secret)}';
+    return 'motp://${Uri.encodeComponent(a.issuer)}:${Uri.encodeComponent(a.name)}?secret=${hexEncode(a.secret)}'
+        '${a.pin.isEmpty ? '' : '&pin=${Uri.encodeComponent(a.pin)}'}';
   }
   final label = a.issuer.isEmpty
       ? Uri.encodeComponent(a.name)
@@ -95,11 +101,12 @@ String toOtpAuth(Account a) {
     'secret': base32Encode(a.secret),
     if (a.issuer.isNotEmpty) 'issuer': a.issuer,
     if (a.type == OtpType.steam) 'encoder': 'steam',
+    if (a.type == OtpType.yandex) 'pin': base32Encode(utf8.encode(a.pin)),
     if (a.algorithm != OtpAlgorithm.sha1) 'algorithm': a.algorithm.label,
     if (a.digits != 6) 'digits': '${a.digits}',
     if (a.type == OtpType.hotp) 'counter': '${a.counter}',
     if (a.type != OtpType.hotp && a.period != 30) 'period': '${a.period}',
   };
   final query = q.entries.map((e) => '${e.key}=${Uri.encodeComponent(e.value)}').join('&');
-  return 'otpauth://${a.type == OtpType.hotp ? 'hotp' : 'totp'}/$label?$query';
+  return 'otpauth://${switch (a.type) { OtpType.hotp => 'hotp', OtpType.yandex => 'yaotp', _ => 'totp' }}/$label?$query';
 }

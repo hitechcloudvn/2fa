@@ -6,6 +6,7 @@ export 'src/base32.dart';
 export 'src/envelope.dart';
 export 'src/exporters.dart';
 export 'src/google_migration.dart';
+export 'src/health.dart';
 export 'src/importers/importer.dart';
 export 'src/merge.dart';
 export 'src/messages.dart';

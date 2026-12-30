@@ -77,7 +77,7 @@ class OAuthRequest {
     final q = callback.queryParameters;
     if (q['state'] != state) throw RemoteException(tr('Phản hồi đăng nhập không khớp, hãy thử lại', 'The sign-in response does not match, please try again'));
     final code = q['code'];
-    if (code == null) throw RemoteException(tr('Đăng nhập bị từ chối: ${q['error'] ?? 'không rõ lý do'}', 'Sign-in was refused: ${q['error'] ?? 'unknown reason'}'));
+    if (code == null) throw RemoteException(tr('Đăng nhập bị từ chối: {0}', 'Sign-in was refused: {0}', [q['error'] ?? '?']));
     return OAuthToken._request(client ?? http.Client(), config, {
       'grant_type': 'authorization_code',
       'code': code,

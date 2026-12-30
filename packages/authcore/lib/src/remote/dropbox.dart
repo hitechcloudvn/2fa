@@ -16,7 +16,7 @@ class DropboxStore implements RemoteStore {
         headers: {'dropbox-api-arg': jsonEncode({'path': '/$remoteFileName'})}, accept: {409});
     if (r.statusCode == 409) {
       if (r.body.contains('not_found')) return null;
-      throw RemoteException(tr('Dropbox báo lỗi: ${r.body}', 'Dropbox returned an error: ${r.body}'), status: 409);
+      throw RemoteException(tr('Dropbox báo lỗi: {0}', 'Dropbox returned an error: {0}', [r.body]), status: 409);
     }
     final meta = jsonDecode(r.headers['dropbox-api-result']!) as Map;
     return RemoteBlob(r.bodyBytes, revision: meta['rev'] as String);

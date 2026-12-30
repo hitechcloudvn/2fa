@@ -10,16 +10,16 @@ String _s(Object? v) => v?.toString().trim() ?? '';
 int _i(Object? v, int fallback) => switch (v) {
       null || '' => fallback,
       final num n => n.toInt(),
-      _ => int.tryParse('$v') ?? (throw FormatException(tr('Không phải số: $v', 'Not a number: $v'))),
+      _ => int.tryParse('$v') ?? (throw FormatException(tr('Không phải số: {0}', 'Not a number: {0}', [v]))),
     };
 
 OtpAlgorithm _alg(Object? v) => _s(v).isEmpty
     ? OtpAlgorithm.sha1
-    : OtpAlgorithm.tryParse(_s(v)) ?? (throw FormatException(tr('Thuật toán không được hỗ trợ: $v', 'Unsupported algorithm: $v')));
+    : OtpAlgorithm.tryParse(_s(v)) ?? (throw FormatException(tr('Thuật toán không được hỗ trợ: {0}', 'Unsupported algorithm: {0}', [v])));
 
 OtpType _type(Object? v) =>
     OtpType.values.asNameMap()[_s(v).toLowerCase()] ??
-    (throw FormatException(tr('Loại mã không được hỗ trợ: $v', 'Unsupported code type: $v')));
+    (throw FormatException(tr('Loại mã không được hỗ trợ: {0}', 'Unsupported code type: {0}', [v])));
 
 Account _make({
   required Object? issuer,
