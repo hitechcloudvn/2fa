@@ -7,7 +7,9 @@ import 'package:hitechcloud_2fa/src/platform/device.dart';
 class FakeDevice implements Device {
   FakeDevice(this.dir);
   final Directory dir;
-  StoredKey? key;
+  Uint8List? key;
+  bool deleteWorks = true;
+  int reads = 0;
   bool keystoreWorks = true, authResult = true, canAuth = true;
   int authCalls = 0;
   Uint8List? nextFile;
@@ -17,11 +19,11 @@ class FakeDevice implements Device {
   @override
   Future<Directory> filesDir() async => dir;
   @override
-  Future<StoredKey?> readKey() async => keystoreWorks ? key : throw Exception('không có kho khoá');
+  Future<Uint8List?> readKey() async => ++reads > 0 && keystoreWorks ? key : throw Exception('không có kho khoá');
   @override
-  Future<void> writeKey(StoredKey k) async => keystoreWorks ? key = k : throw Exception('không có kho khoá');
+  Future<void> writeKey(Uint8List k) async => keystoreWorks ? key = k : throw Exception('không có kho khoá');
   @override
-  Future<void> deleteKey() async => key = null;
+  Future<void> deleteKey() async => deleteWorks ? key = null : throw Exception('không xoá được');
   @override
   Future<bool> canAuthenticate() async => canAuth;
   @override
@@ -42,4 +44,6 @@ class FakeDevice implements Device {
   Future<String?> pickFolder() async => nextFolder;
   @override
   Future<void> openUrl(String url) async {}
+  @override
+  Future<void> excludeFromBackup(File file) async {}
 }

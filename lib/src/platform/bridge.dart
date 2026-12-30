@@ -13,8 +13,8 @@ final useMeta = Platform.isMacOS;
 /// Máy có camera mà ứng dụng quét trực tiếp được.
 final canScanCamera = isMobile || Platform.isMacOS;
 
-/// Kênh gọi mã gốc tự viết. Android chỉ dùng [setSecure]; HarmonyOS dùng tất cả vì phần lớn
-/// plugin Flutter chưa có bản cho hệ điều hành này (xem `ohos/`).
+/// Kênh gọi mã gốc tự viết. HarmonyOS dùng gần hết vì phần lớn plugin Flutter chưa có bản cho hệ
+/// điều hành này (xem `ohos/`); các hệ khác chỉ dùng [setSecure], [copySecret], [excludeFromBackup].
 class Bridge {
   static const _channel = MethodChannel('vn.hitechcloud.authenticator/platform');
 
@@ -22,6 +22,26 @@ class Bridge {
   static Future<void> setSecure(bool on) async {
     if (Platform.isAndroid || isOhos) await _channel.invokeMethod('setSecure', on);
   }
+
+  /// Chép [text] và báo hệ điều hành đây là dữ liệu nhạy cảm: không hiện nội dung, không lưu vào lịch
+  /// sử, không đồng bộ sang máy khác. iOS tự xoá sau [seconds] giây kể cả khi ứng dụng đang ngủ.
+  static Future<void> copySecret(String text, int seconds) async {
+    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS || Platform.isWindows) {
+      try {
+        return await _channel.invokeMethod('copySecret', {'text': text, 'seconds': seconds});
+      } on PlatformException {
+        // Bộ nhớ tạm đang bị ứng dụng khác giữ: thử cách thường.
+      } on MissingPluginException {
+        // Môi trường kiểm thử không có phần mã gốc.
+      }
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+  }
+
+  /// Đưa ứng dụng xuống nền, trở lại ứng dụng trước đó. Chỉ có trên Android.
+  static Future<void> minimize() => _channel.invokeMethod('minimize');
+
+  static Future<void> excludeFromBackup(String path) => _channel.invokeMethod('excludeFromBackup', path);
 
   static Future<String> filesDir() async => (await _channel.invokeMethod<String>('filesDir'))!;
   static Future<String?> keyRead() => _channel.invokeMethod('keyRead');

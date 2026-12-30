@@ -62,7 +62,8 @@ Future<OAuthToken> _loopback(OAuthConfig config, Device device, String donePage)
     final request = OAuthRequest(config, 'http://$host:${server.port}/');
     await device.openUrl('${request.url}');
     await for (final r in server.timeout(const Duration(minutes: 5))) {
-      final ok = r.uri.queryParameters.containsKey('state');
+      // Trang web nào cũng gọi được cổng này, nên yêu cầu không mang đúng mã thì bỏ qua và chờ tiếp.
+      final ok = r.uri.queryParameters['state'] == request.state;
       r.response
         ..statusCode = ok ? 200 : 404
         ..headers.contentType = ContentType.html;
@@ -75,7 +76,7 @@ Future<OAuthToken> _loopback(OAuthConfig config, Device device, String donePage)
     }
     throw RemoteException('cancelled');
   } on TimeoutException {
-    throw RemoteException(messagesInEnglish ? 'Sign-in timed out' : 'Hết thời gian chờ đăng nhập');
+    throw RemoteException(tr('Hết thời gian chờ đăng nhập', 'Sign-in timed out'));
   } finally {
     await server.close(force: true);
   }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:authcore/authcore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show PlatformException, MissingPluginException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as fss;
@@ -11,22 +12,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'bridge.dart';
 
-/// Khoá kho cất trong kho khoá của hệ điều hành.
-class StoredKey {
-  StoredKey(this.key, {required this.requireAuth});
-  final Uint8List key;
-
-  /// Phải qua vân tay, khuôn mặt hoặc khoá màn hình trước khi dùng.
-  final bool requireAuth;
-}
-
 /// Mọi thứ ứng dụng cần từ thiết bị. Kiểm thử thay bằng bản giả.
 abstract interface class Device {
   Future<Directory> filesDir();
 
   /// Null khi chưa lưu. Ném lỗi khi kho khoá của máy không dùng được.
-  Future<StoredKey?> readKey();
-  Future<void> writeKey(StoredKey key);
+  Future<Uint8List?> readKey();
+  Future<void> writeKey(Uint8List key);
   Future<void> deleteKey();
   Future<bool> canAuthenticate();
   Future<bool> authenticate(String reason);
@@ -36,6 +28,9 @@ abstract interface class Device {
   Future<bool> saveFile(String name, Uint8List bytes);
   Future<String?> pickFolder();
   Future<void> openUrl(String url);
+
+  /// Không cho bản sao lưu của hệ điều hành mang theo [file].
+  Future<void> excludeFromBackup(File file);
 }
 
 class RealDevice implements Device {
@@ -53,16 +48,21 @@ class RealDevice implements Device {
       isOhos ? Directory(await Bridge.filesDir()) : getApplicationSupportDirectory();
 
   @override
-  Future<StoredKey?> readKey() async {
+  Future<Uint8List?> readKey() async {
     final text = isOhos ? await Bridge.keyRead() : await _storage.read(key: _name);
     if (text == null) return null;
+    if (!text.startsWith('{')) return base64.decode(text);
+    // Bản 1.0 cất yêu cầu xác thực cạnh khoá, chưa ghi trong tệp kho.
     final j = jsonDecode(text) as Map;
-    return StoredKey(base64.decode(j['key'] as String), requireAuth: j['auth'] as bool);
+    if (j['auth'] == true && !await authenticate(tr('Mở mã xác thực của bạn', 'Unlock your codes'))) {
+      throw FormatException(tr('Chưa xác nhận được là bạn', 'Could not confirm it is you'));
+    }
+    return base64.decode(j['key'] as String);
   }
 
   @override
-  Future<void> writeKey(StoredKey k) async {
-    final text = jsonEncode({'key': base64.encode(k.key), 'auth': k.requireAuth});
+  Future<void> writeKey(Uint8List key) async {
+    final text = base64.encode(key);
     await (isOhos ? Bridge.keyWrite(text) : _storage.write(key: _name, value: text));
   }
 
@@ -117,5 +117,10 @@ class RealDevice implements Device {
   Future<void> openUrl(String url) async {
     if (isOhos) return Bridge.openUrl(url);
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Future<void> excludeFromBackup(File file) async {
+    if (Platform.isIOS) await Bridge.excludeFromBackup(file.path);
   }
 }

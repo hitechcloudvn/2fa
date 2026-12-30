@@ -20,7 +20,7 @@ class FolderStore implements RemoteStore {
   @override
   Future<RemoteBlob?> read() async {
     if (!await _file.parent.exists()) {
-      throw RemoteException(tr('Không thấy thư mục ${_file.parent.path}', 'Folder not found: ${_file.parent.path}'));
+      throw RemoteException(tr('Không thấy thư mục {0}', 'Folder not found: {0}', [_file.parent.path]));
     }
     if (!await _file.exists()) return null;
     final b = await _file.readAsBytes();
@@ -44,7 +44,7 @@ class SyncService extends ChangeNotifier {
     vault.addListener(_onVault);
   }
 
-  static const _configKey = 'sync';
+  static const _configKey = 'sync', _pendingKey = 'pendingBackupPassword';
   final Vault vault;
 
   SyncState state = SyncState.idle;
@@ -85,7 +85,7 @@ class SyncService extends ChangeNotifier {
     final provider = s('provider');
     OAuthSession session() => OAuthSession(
           oauthConfig(provider) ??
-              (throw RemoteException(tr('Bản dựng này chưa hỗ trợ $provider', '$provider is not available in this build'))),
+              (throw RemoteException(tr('Bản dựng này chưa hỗ trợ {0}', '{0} is not available in this build', [provider]))),
           OAuthToken.fromJson((c['token'] as Map).cast()),
           onRefresh: (t) async {
             c['token'] = t.toJson();
@@ -112,10 +112,18 @@ class SyncService extends ChangeNotifier {
   /// Thử đồng bộ với cấu hình mới, thành công mới lưu. Ném [WrongPasswordException] nếu trên đó đã
   /// có dữ liệu khoá bằng mật khẩu khác.
   Future<void> connect(Map<String, Object?> c, String password) async {
+    _checkUnlocked();
     final r = await syncOnce(store: _open(c), local: vault.everything, password: password);
+    _checkUnlocked();
     await vault.setLocal(BackupService.passwordKey, password);
     await vault.setLocal(_configKey, c);
     await _done(r);
+  }
+
+  void _checkUnlocked() {
+    if (vault.status != VaultStatus.unlocked) {
+      throw RemoteException(tr('Ứng dụng đã khoá giữa chừng, hãy thử lại', 'The app was locked midway, please try again'));
+    }
   }
 
   /// Ngắt kết nối. Bản trên đám mây vẫn còn.
@@ -138,7 +146,7 @@ class SyncService extends ChangeNotifier {
     state = SyncState.running;
     notifyListeners();
     try {
-      await _done(await syncOnce(store: _open(c), local: vault.everything, password: password, cached: _key));
+      await _done(await _syncOrRecover(c, password));
     } on Object catch (e) {
       error = e;
       state = SyncState.failed;
@@ -150,7 +158,27 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  /// Lần đổi mật khẩu trước có thể đã đẩy bản mới lên mà chưa kịp lưu xuống máy.
+  Future<SyncResult> _syncOrRecover(Map<String, Object?> c, String password) async {
+    try {
+      return await syncOnce(store: _open(c), local: vault.everything, password: password, cached: _key);
+    } on WrongPasswordException {
+      final pending = vault.localValue(_pendingKey) as String?;
+      if (pending == null) rethrow;
+      final r = await syncOnce(store: _open(c), local: vault.everything, password: pending);
+      _checkUnlocked();
+      await vault.setLocal(BackupService.passwordKey, pending);
+      await vault.setLocal(_pendingKey, null);
+      return r;
+    }
+  }
+
   Future<void> _done(SyncResult r) async {
+    if (vault.status != VaultStatus.unlocked) {
+      state = SyncState.idle;
+      notifyListeners();
+      return;
+    }
     _key = r.key;
     await vault.applySync(r.accounts);
     lastSync = DateTime.now();
@@ -164,9 +192,12 @@ class SyncService extends ChangeNotifier {
     final c = config;
     final old = vault.localValue(BackupService.passwordKey) as String?;
     if (c != null && old != null && old != password) {
+      await vault.setLocal(_pendingKey, password);
       final r = await syncOnce(
           store: _open(c), local: vault.everything, password: old, cached: _key, newPassword: password);
+      _checkUnlocked();
       await vault.setLocal(BackupService.passwordKey, password);
+      await vault.setLocal(_pendingKey, null);
       await _done(r);
     } else {
       await vault.setLocal(BackupService.passwordKey, password);

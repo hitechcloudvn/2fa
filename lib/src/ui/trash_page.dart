@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
+import '../data/activity.dart';
 import 'common.dart';
 import 'service_icon.dart';
 
@@ -14,8 +15,11 @@ class TrashPage extends StatelessWidget {
     final v = context.services.vault, l = context.l10n;
     Future<void> purge(List<Account> items) async {
       if (await confirm(context,
-          title: l.deleteForever, body: l.deleteForeverBody(items.length), action: l.deleteForever, danger: true)) {
+          title: l.deleteForever, body: l.deleteForeverBody(items.length), action: l.deleteForever, danger: true) &&
+          context.mounted &&
+          await reauthenticate(context)) {
         await v.deleteForever(items);
+        await v.record(Event.deleted, items.length);
       }
     }
 
@@ -47,7 +51,7 @@ class TrashPage extends StatelessWidget {
                           IconButton(
                               tooltip: l.restore,
                               icon: const Icon(Icons.restore),
-                              onPressed: () => unawaited(v.restoreFromTrash(a))),
+                              onPressed: () => unawaited(v.restoreFromTrash([a]))),
                           IconButton(
                               tooltip: l.deleteForever,
                               icon: Icon(Icons.delete_forever_outlined, color: context.colors.error),

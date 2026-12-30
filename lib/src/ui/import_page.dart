@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../platform/bridge.dart';
 import 'add_flow.dart';
+import '../data/activity.dart';
 import 'common.dart';
 import 'review_page.dart';
 import 'service_icon.dart';
@@ -18,7 +19,7 @@ Future<void> importFile(BuildContext context, Uint8List bytes) async {
       result = await importBytes(bytes);
     } on PasswordRequired catch (e) {
       if (!context.mounted) return;
-      final password = await askPassword(context, title: l.unlockFile(e.source), body: l.unlockFileBody, check: (p) async {
+      final password = await askPassword(context, title: l.unlockFile(e.source), body: l.unlockFileBody, abandonable: true, check: (p) async {
         try {
           result = await importBytes(bytes, password: p);
           return null;
@@ -30,8 +31,8 @@ Future<void> importFile(BuildContext context, Uint8List bytes) async {
       });
       if (password == null) return;
     }
-  } on FormatException catch (e) {
-    if (context.mounted) context.toast(e.message);
+  } on Object catch (e) {
+    if (context.mounted) context.toast(describeError(context, e));
     return;
   }
   final r = result!;
@@ -40,6 +41,7 @@ Future<void> importFile(BuildContext context, Uint8List bytes) async {
     // Bản sao lưu của chính ứng dụng mang mã định danh nên gộp thẳng, không sợ nhân đôi.
     if (!await confirm(context, title: l.restoreTitle, body: l.restoreBody(r.accounts.length), action: l.restore)) return;
     await v.restore(r.accounts);
+    await v.record(Event.restored, r.accounts.length);
     if (!context.mounted) return;
     context.toast(l.restored(r.accounts.length));
     Navigator.of(context).popUntil((r) => r.isFirst);

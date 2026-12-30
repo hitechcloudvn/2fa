@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'common.dart';
 import 'service_icon.dart';
+import 'tags_page.dart';
 
 /// Nhập khoá thủ công hoặc sửa tài khoản có sẵn.
 class EditPage extends StatefulWidget {
@@ -83,7 +84,7 @@ class _EditPageState extends State<EditPage> {
       issuer: issuer.isEmpty && uri != null ? null : issuer,
       name: name.isEmpty && uri != null ? null : name,
       note: _note.text.trim(),
-      tags: {for (final t in _tags.text.split(',')) if (t.trim().isNotEmpty) t.trim()}.toList(),
+      tags: parseTags(_tags.text),
       icon: () => _icon,
     );
     if (_old == null) {
@@ -163,6 +164,24 @@ class _EditPageState extends State<EditPage> {
           ],
           const SizedBox(height: 14),
           TextFormField(controller: _tags, decoration: InputDecoration(labelText: l.tags, helperText: l.tagsHelp)),
+          // Nhãn đã có: chạm để thêm hoặc bỏ, đỡ phải gõ lại.
+          if (context.services.vault.tags.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: ListenableBuilder(
+                listenable: _tags,
+                builder: (context, _) {
+                  final chosen = parseTags(_tags.text);
+                  return Wrap(spacing: 8, runSpacing: 4, children: [
+                    for (final t in context.services.vault.tags)
+                      FilterChip(
+                          label: Text(t),
+                          selected: chosen.contains(t),
+                          onSelected: (on) => _tags.text = (on ? [...chosen, t] : (chosen..remove(t))).join(', ')),
+                  ]);
+                },
+              ),
+            ),
           const SizedBox(height: 14),
           TextFormField(
               controller: _note, minLines: 1, maxLines: 5, decoration: InputDecoration(labelText: l.note)),
@@ -183,6 +202,7 @@ class _EditPageState extends State<EditPage> {
                       DropdownMenuItem(value: OtpType.hotp, child: Text(l.typeHotp)),
                       const DropdownMenuItem(value: OtpType.steam, child: Text('Steam Guard')),
                       const DropdownMenuItem(value: OtpType.motp, child: Text('mOTP')),
+                      const DropdownMenuItem(value: OtpType.yandex, child: Text('Yandex Key')),
                     ],
                     onChanged: (v) => setState(() => _type = v!)),
                 if (custom) ...[
@@ -221,9 +241,13 @@ class _EditPageState extends State<EditPage> {
                         validator: (s) => int.tryParse(s ?? '') == null ? l.numberInvalid : null,
                         decoration: InputDecoration(labelText: l.counter)),
                 ],
-                if (_type == OtpType.motp) ...[
+                if (_type == OtpType.motp || _type == OtpType.yandex) ...[
                   const SizedBox(height: 14),
-                  TextFormField(controller: _pin, decoration: const InputDecoration(labelText: 'PIN')),
+                  TextFormField(
+                      controller: _pin,
+                      obscureText: true,
+                      decoration:
+                          InputDecoration(labelText: 'PIN', helperText: _type == OtpType.yandex ? l.yandexPinHelp : null)),
                 ],
               ],
             ),

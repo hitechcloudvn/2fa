@@ -1,6 +1,7 @@
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
+import '../data/activity.dart';
 import 'common.dart';
 import 'service_icon.dart';
 
@@ -32,7 +33,9 @@ class _ReviewPageState extends State<ReviewPage> {
   Future<void> _add() async {
     final l = context.l10n;
     final items = [for (final i in _selected.toList()..sort()) widget.accounts[i]];
-    await context.services.vault.add(items);
+    final v = context.services.vault;
+    await v.add(items);
+    await v.record(Event.imported, items.length);
     if (!mounted) return;
     context.toast(l.addedCount(items.length));
     Navigator.of(context).popUntil((r) => r.isFirst);

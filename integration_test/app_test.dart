@@ -12,6 +12,16 @@ import 'package:hitechcloud_2fa/src/app.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
 import 'package:hitechcloud_2fa/src/ui/account_card.dart';
+import 'package:hitechcloud_2fa/src/ui/activity_page.dart';
+import 'package:hitechcloud_2fa/src/ui/edit_page.dart';
+import 'package:hitechcloud_2fa/src/ui/export_page.dart';
+import 'package:hitechcloud_2fa/src/ui/health_page.dart';
+import 'package:hitechcloud_2fa/src/ui/home_page.dart';
+import 'package:hitechcloud_2fa/src/ui/import_page.dart';
+import 'package:hitechcloud_2fa/src/ui/languages.dart';
+import 'package:hitechcloud_2fa/src/ui/settings_page.dart';
+import 'package:hitechcloud_2fa/src/ui/sync_page.dart';
+import 'package:hitechcloud_2fa/src/ui/tags_page.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/fake_device.dart';
@@ -193,7 +203,7 @@ void main() {
     await tap(t, find.text('Mật khẩu ứng dụng'));
     await type(t, 'Mật khẩu', 'abc');
     await tap(t, find.text('Đồng ý'));
-    expect(find.textContaining('ít nhất 6'), findsOneWidget);
+    expect(find.textContaining('ít nhất 8'), findsOneWidget);
     await type(t, 'Mật khẩu', 'mậtkhẩu1');
     await type(t, 'Nhập lại mật khẩu', 'mậtkhẩu1');
     await tap(t, find.text('Đồng ý'));
@@ -231,7 +241,7 @@ void main() {
     await shot(t, '31-xem-lai');
     await tap(t, find.textContaining(RegExp(r'^Thêm \d+ tài khoản')));
     await until(t, find.byType(AccountCard));
-    expect(vault.accounts, hasLength(4));
+    expect(vault.accounts, hasLength(5));
 
     await tap(t, find.byTooltip('Trình đơn'));
     await tap(t, find.text('Xuất và chuyển mã'));
@@ -242,7 +252,7 @@ void main() {
     await tap(t, find.text('Đồng ý'));
     await until(t, find.text('Đã lưu tệp'));
     final (accounts, _) = await BackupEnvelope.decrypt(device.saved.values.single, 'mật khẩu sao lưu');
-    expect(accounts, hasLength(4));
+    expect(accounts, hasLength(5));
 
     await tap(t, find.text('Chuyển bằng mã QR'));
     await tap(t, find.textContaining('Tạo mã QR cho'));
@@ -259,7 +269,7 @@ void main() {
     await until(t, find.text('Khôi phục bản sao lưu'));
     await tap(t, find.widgetWithText(FilledButton, 'Khôi phục'));
     await until(t, find.byType(AccountCard));
-    expect(vault.accounts, hasLength(4));
+    expect(vault.accounts, hasLength(5));
   });
 
   testWidgets('bật sao lưu và đồng bộ qua thư mục', (t) async {
@@ -299,5 +309,136 @@ void main() {
     await tap(t, find.text('Import accounts'));
     await tap(t, find.text('Choose a file to import'));
     await until(t, find.text('This file format is not recognised'));
+  });
+
+  testWidgets('chọn nhiều, mã dự phòng, phóng to, kiểm tra bảo mật, nhật ký, nhãn', (t) async {
+    await start(t);
+    await vault.create();
+    await vault.add(sample);
+    settings.hideBackupHint = true;
+    await wait(t);
+    await t.longPress(find.text('Google'));
+    await wait(t);
+    await tap(t, find.text('GitHub'));
+    expect(find.text('Đã chọn 2'), findsOneWidget);
+    await shot(t, '60-chon-nhieu');
+    await tap(t, find.byTooltip('Gắn nhãn'));
+    await type(t, 'Nhãn', 'Quan trọng');
+    await tap(t, find.text('Lưu'));
+    expect(vault.accounts.where((a) => a.tags.contains('Quan trọng')).map((a) => a.issuer), ['Google', 'GitHub']);
+
+    // Tìm không dấu theo nhãn.
+    await t.enterText(find.byType(TextField).first, 'quan trong');
+    await wait(t);
+    expect(find.byType(AccountCard), findsNWidgets(2));
+    await tap(t, find.byTooltip('Xoá nội dung'));
+
+    await tap(t, find.byTooltip('Thao tác khác').first);
+    await tap(t, find.text('Mã dự phòng'));
+    await tap(t, find.byType(FloatingActionButton));
+    await t.enterText(find.byType(TextField).last, '1. aaaa-1111\n2. bbbb-2222\naaaa-1111');
+    await tap(t, find.text('Lưu'));
+    await tap(t, find.text('aaaa-1111'));
+    await until(t, find.textContaining('Còn 1/2 mã'));
+    await shot(t, '61-ma-du-phong');
+    await tap(t, find.byType(BackButton));
+    await tap(t, find.byTooltip('Thao tác khác').first);
+    await tap(t, find.text('Phóng to mã'));
+    await shot(t, '62-phong-to');
+    await tap(t, find.byType(CloseButton));
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Kiểm tra bảo mật'));
+    await wait(t, 1200);
+    await shot(t, '63-kiem-tra');
+    await tap(t, find.byType(BackButton));
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Quản lý nhãn'));
+    await tap(t, find.text('Quan trọng'));
+    await type(t, 'Nhãn', 'Công việc');
+    await tap(t, find.text('Lưu'));
+    await until(t, find.text('4 tài khoản'));
+    expect(vault.tags, ['Cá nhân', 'Công việc']);
+    await tap(t, find.byType(BackButton));
+
+    // Chuyển cả nhóm vào thùng rác rồi lấy lại.
+    await t.longPress(find.text('Google'));
+    await wait(t);
+    await tap(t, find.text('Cloudflare'));
+    await tap(t, find.byTooltip('Chuyển vào thùng rác'));
+    await tap(t, find.widgetWithText(FilledButton, 'Chuyển vào thùng rác'));
+    expect(vault.trash, hasLength(2));
+    await tap(t, find.text('Hoàn tác'));
+    expect(vault.accounts, hasLength(6));
+    settings
+      ..compact = true
+      ..accent = Accent.jade
+      ..theme = ThemeMode.dark
+      ..pureBlack = true;
+    await shot(t, '64-gon-den');
+    await binding.setSurfaceSize(const Size(320, 640));
+    binding.platformDispatcher.textScaleFactorTestValue = 1.6;
+    await shot(t, '65-gon-chu-lon');
+    binding.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  testWidgets('sao lưu tự động rồi quay lại bản cũ; xuất bản in; đổi thao tác đều phải xác nhận', (t) async {
+    await start(t, size: const Size(900, 1000));
+    await vault.create();
+    await vault.add(sample);
+    await vault.setLock(password: null, deviceAuth: true);
+    await wait(t);
+    device.authResult = false;
+    await tap(t, find.text('Sao lưu và đồng bộ'));
+    await tap(t, find.byType(Switch));
+    expect(find.text('Đặt mật khẩu sao lưu'), findsNothing, reason: 'chưa xác nhận thì không được đổi gì');
+    device.authResult = true;
+    await tap(t, find.byType(Switch));
+    await type(t, 'Mật khẩu', 'mật khẩu sao lưu');
+    await type(t, 'Nhập lại mật khẩu', 'mật khẩu sao lưu');
+    await tap(t, find.text('Đồng ý'));
+    await until(t, find.text('Các bản sao lưu trên máy'));
+    await vault.deleteForever(vault.accounts.take(2).toList());
+    await tap(t, find.text('Các bản sao lưu trên máy'));
+    await shot(t, '70-ban-sao-luu');
+    await tap(t, find.byIcon(Icons.restore));
+    await tap(t, find.widgetWithText(FilledButton, 'Khôi phục'));
+    await until(t, find.byType(AccountCard));
+    expect(vault.accounts, hasLength(sample.length));
+
+    await tap(t, find.text('Xuất và chuyển mã'));
+    await tap(t, find.text('Bản in giấy (HTML)'));
+    await tap(t, find.text('Vẫn xuất'));
+    await until(t, find.text('Đã lưu tệp'));
+    expect(utf8.decode(device.saved.values.single), contains('<svg'));
+    if (shots != null) File('$shots/ban-in.html').writeAsBytesSync(device.saved.values.single);
+    await tap(t, find.byType(BackButton));
+    await tap(t, find.text('Cài đặt'));
+    await tap(t, find.text('Nhật ký bảo mật'));
+    expect(find.text('Khôi phục 6 tài khoản từ bản sao lưu'), findsOneWidget);
+    expect(find.text('Xuất 6 tài khoản không mã hoá'), findsOneWidget);
+    await shot(t, '71-nhat-ky');
+  });
+
+  testWidgets('mọi ngôn ngữ hiện đủ, không tràn trên màn hình hẹp', (t) async {
+    await start(t, size: const Size(340, 720));
+    await vault.create();
+    await vault.add(sample);
+    for (final key in languageNames.keys) {
+      settings.language = key;
+      await wait(t);
+      await shot(t, 'lang-$key');
+      final context = t.element(find.byType(HomePage));
+      for (final page in const [SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage()]) {
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)));
+        await wait(t, 450);
+        final list = find.descendant(of: find.byWidget(page), matching: find.byType(Scrollable)).first;
+        await t.fling(list, const Offset(0, -1500), 6000);
+        await wait(t, 150);
+        Navigator.of(context).pop();
+        await wait(t, 350);
+      }
+      expect(t.takeException(), isNull, reason: key);
+    }
   });
 }

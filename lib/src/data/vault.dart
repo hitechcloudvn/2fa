@@ -18,6 +18,9 @@ enum VaultStatus {
 
   /// Có tệp kho nhưng không còn khoá, thường do cài lại ứng dụng. Cần khôi phục từ bản sao lưu.
   lost,
+
+  /// Không đọc được tệp kho hoặc kho khoá của máy, xem [Vault.error].
+  failed,
 }
 
 /// Giữ danh sách tài khoản trong bộ nhớ và ghi xuống tệp đã mã hoá sau mỗi thay đổi.
@@ -28,15 +31,19 @@ class Vault extends ChangeNotifier {
   final Directory dir;
 
   VaultStatus status = VaultStatus.loading;
+
+  /// Lý do của [VaultStatus.failed].
+  Object? error;
   List<Account> _all = const [];
   Map<String, Object?> _local = {};
 
   Uint8List? _key;
   VaultFile? _file;
   (Kdf, Uint8List)? _password;
-  bool _deviceAuth = false, _keyInDevice = false;
+  bool _deviceAuth = false;
   Future<void> _writing = Future.value();
-  int _pauseAutoLock = 0;
+  int _pauses = 0;
+  Duration _pauseLimit = Duration.zero;
 
   /// Tăng mỗi khi nội dung cần đồng bộ thay đổi do người dùng.
   int revision = 0;
@@ -48,39 +55,45 @@ class Vault extends ChangeNotifier {
   List<Account> get accounts => [for (final a in _all) if (a.isActive) a];
   List<Account> get trash => [for (final a in _all) if (a.inTrash) a]
     ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
-  List<String> get tags => {for (final a in accounts) ...a.tags}.toList()..sort();
+  List<String> get tags =>
+      {for (final a in accounts) ...a.tags}.toList()..sort((a, b) => foldText(a).compareTo(foldText(b)));
 
   bool get hasPassword => _password != null || (_file?.hasPassword ?? false);
 
   /// Mở bằng vân tay, khuôn mặt hoặc khoá màn hình.
   bool get deviceAuth => _deviceAuth;
   bool get hasLock => hasPassword || _deviceAuth;
-  bool get autoLockPaused => _pauseAutoLock > 0;
+
+  /// Đang mở hộp thoại của hệ điều hành thì được rời ứng dụng lâu tới chừng này mà chưa khoá.
+  Duration get pauseLimit => _pauses > 0 ? _pauseLimit : Duration.zero;
 
   Future<void> init() async {
-    await dir.create(recursive: true);
-    StoredKey? stored;
-    if (await _path.exists()) {
-      _file = VaultFile.parse(await _path.readAsBytes());
-      try {
-        stored = await device.readKey();
-      } on Exception catch (e) {
-        debugPrint('Không đọc được kho khoá của máy: $e');
-        if (!_file!.hasPassword) rethrow;
-      }
-      _keyInDevice = stored != null;
-      _deviceAuth = stored?.requireAuth ?? false;
-      if (stored == null && !_file!.hasPassword) {
-        status = VaultStatus.lost;
-      } else if (stored != null && !stored.requireAuth) {
-        await _open(stored.key);
+    error = null;
+    try {
+      await dir.create(recursive: true);
+      if (!await _path.exists()) {
+        _set(VaultStatus.setup);
         return;
-      } else {
-        status = VaultStatus.locked;
       }
-    } else {
-      status = VaultStatus.setup;
+      final file = _file = VaultFile.parse(await _path.readAsBytes());
+      _deviceAuth = file.deviceAuth;
+      if (file.hasPassword || file.deviceAuth) {
+        // Chưa mở khoá thì không đọc khoá ra, và tệp đã có mật khẩu thì không bao giờ tự mở. Khoá sót
+        // lại trong máy vì lần gỡ trước không thành thì gỡ tiếp.
+        _set(VaultStatus.locked);
+        if (!file.deviceAuth) await _forgetDeviceKey();
+        return;
+      }
+      final key = await device.readKey();
+      key == null ? _set(VaultStatus.lost) : await _open(key);
+    } on Object catch (e) {
+      error = e;
+      _set(VaultStatus.failed);
     }
+  }
+
+  void _set(VaultStatus s) {
+    status = s;
     notifyListeners();
   }
 
@@ -93,10 +106,7 @@ class Vault extends ChangeNotifier {
     final key = VaultFile.newKey();
     _password = password == null ? null : await VaultFile.wrapKey(key, password);
     if (password == null) {
-      await device.writeKey(StoredKey(key, requireAuth: false));
-      // Đọc lại để chắc chắn khoá đã nằm trong máy trước khi ghi dữ liệu.
-      if (!listEquals((await device.readKey())?.key, key)) throw StateError('keystore');
-      _keyInDevice = true;
+      await _storeKey(key);
     } else {
       await _forgetDeviceKey();
     }
@@ -109,8 +119,13 @@ class Vault extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Đọc lại để chắc chắn khoá đã nằm trong máy trước khi dựa vào nó.
+  Future<void> _storeKey(Uint8List key) async {
+    await device.writeKey(key);
+    if (!listEquals(await device.readKey(), key)) throw StateError('keystore');
+  }
+
   Future<void> _forgetDeviceKey() async {
-    _keyInDevice = false;
     try {
       await device.deleteKey();
     } on Exception catch (e) {
@@ -139,10 +154,16 @@ class Vault extends ChangeNotifier {
 
   Future<bool> unlockWithDevice(String reason) async {
     if (!_deviceAuth || !await withoutAutoLock(() => device.authenticate(reason))) return false;
-    final stored = await device.readKey();
-    if (stored == null) return false;
-    await _open(stored.key);
-    return true;
+    final key = await device.readKey();
+    if (key != null) {
+      await _open(key);
+      return true;
+    }
+    if (hasPassword) {
+      throw FormatException(tr('Khoá lưu trong máy không còn. Hãy mở bằng mật khẩu.', 'The key stored on this device is gone. Please use your password.'));
+    }
+    _set(VaultStatus.lost);
+    return false;
   }
 
   Future<void> lock() async {
@@ -156,14 +177,16 @@ class Vault extends ChangeNotifier {
     _local = {};
   }
 
-  /// Tạm ngừng tự khoá trong lúc mở hộp thoại của hệ điều hành (chọn tệp, đăng nhập...).
-  Future<T> withoutAutoLock<T>(Future<T> Function() action) async {
-    _pauseAutoLock++;
+  /// Nới thời gian tự khoá trong lúc mở hộp thoại của hệ điều hành (chọn tệp, đăng nhập...). Có trần
+  /// [limit], vì người dùng có thể bỏ máy đi giữa chừng.
+  Future<T> withoutAutoLock<T>(Future<T> Function() action, {Duration limit = const Duration(minutes: 2)}) async {
+    _pauses++;
+    if (_pauses == 1 || limit > _pauseLimit) _pauseLimit = limit;
     try {
       return await action();
     } finally {
       // Sự kiện quay lại ứng dụng có thể tới trễ hơn kết quả một chút.
-      Timer(const Duration(seconds: 1), () => _pauseAutoLock--);
+      Timer(const Duration(seconds: 1), () => _pauses--);
     }
   }
 
@@ -185,15 +208,19 @@ class Vault extends ChangeNotifier {
         : password.isEmpty
             ? _password
             : await VaultFile.wrapKey(key, password);
-    if (slot == null || deviceAuth) {
-      await device.writeKey(StoredKey(key, requireAuth: deviceAuth));
-      _keyInDevice = true;
-    }
+    if (slot == null || deviceAuth) await _storeKey(key);
+    final (oldSlot, oldAuth) = (_password, _deviceAuth);
     _password = slot;
     _deviceAuth = deviceAuth;
-    await _save();
+    try {
+      await _save();
+    } on Object {
+      _password = oldSlot;
+      _deviceAuth = oldAuth;
+      rethrow;
+    }
     // Chỉ gỡ khoá khỏi máy sau khi tệp kho có mật khẩu đã nằm trên đĩa.
-    if (slot != null && !deviceAuth && _keyInDevice) await _forgetDeviceKey();
+    if (slot != null && !deviceAuth) await _forgetDeviceKey();
     notifyListeners();
   }
 
@@ -201,12 +228,13 @@ class Vault extends ChangeNotifier {
     final key = _key;
     if (key == null) throw StateError('Kho đang khoá');
     final data = VaultData(accounts: _all, local: {..._local});
-    final password = _password;
+    final password = _password, deviceAuth = _deviceAuth;
     final next = _writing.then((_) async {
-      final bytes = await VaultFile.encode(key, data, password);
+      final bytes = await VaultFile.encode(key, data, password, deviceAuth: deviceAuth);
       final tmp = File('${_path.path}.tmp');
       await tmp.writeAsBytes(bytes, flush: true);
       await tmp.rename(_path.path);
+      unawaited(device.excludeFromBackup(_path).catchError((Object e) => debugPrint('excludeFromBackup: $e')));
       _file = VaultFile.parse(bytes);
     });
     _writing = next.catchError((Object _) {});
@@ -246,13 +274,23 @@ class Vault extends ChangeNotifier {
     ]));
   }
 
-  Future<void> update(Account a) =>
-      _change([for (final x in _all) x.id == a.id ? a.edited() : x]);
+  Future<void> update(Account a) => updateAll([a]);
 
-  Future<void> moveToTrash(Account a) =>
-      update(a.copyWith(deletedAt: () => DateTime.now().millisecondsSinceEpoch));
+  Future<void> updateAll(List<Account> items) {
+    final m = {for (final a in items) a.id: a};
+    return _change([for (final x in _all) m[x.id]?.edited() ?? x]);
+  }
 
-  Future<void> restoreFromTrash(Account a) => update(a.copyWith(deletedAt: () => null));
+  Future<void> moveToTrash(List<Account> items) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return updateAll([for (final a in items) a.copyWith(deletedAt: () => now)]);
+  }
+
+  /// Lấy bản đang nằm trong kho, vì bản người gọi giữ có thể đã cũ.
+  Future<void> restoreFromTrash(List<Account> items) {
+    final ids = {for (final a in items) a.id};
+    return updateAll([for (final x in _all) if (ids.contains(x.id) && x.inTrash) x.copyWith(deletedAt: () => null)]);
+  }
 
   Future<void> deleteForever(List<Account> items) {
     final ids = {for (final a in items) a.id};
@@ -294,7 +332,6 @@ class Vault extends ChangeNotifier {
     _deviceAuth = false;
     _all = const [];
     _local = {};
-    status = VaultStatus.setup;
-    notifyListeners();
+    _set(VaultStatus.setup);
   }
 }
