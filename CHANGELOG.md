@@ -60,7 +60,7 @@ Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa 
 - Ghim, ẩn hoặc xoá có thể ghi đè thay đổi vừa đồng bộ từ máy khác.
 - **Khoá ngay sau khi sửa thì bản sao lưu bị bỏ qua.** Nay được ghi bù khi mở khoá. Tài khoản nhận từ máy khác cũng được sao lưu ngay.
 - Đổi mật khẩu sao lưu hai lần lúc mạng chập chờn có thể làm bản trên đám mây không mở được.
-- Mất điện đúng lúc lưu tuỳ chọn thì mất hết tuỳ chọn.
+- Mất điện đúng lúc lưu tuỳ chọn thì mất hết tuỳ chọn. Trên máy có ổ đĩa chậm, số lần nhập sai mật khẩu được ghi lại sớm hơn.
 - Đồng hồ máy từng chạy sai thì bản sao lưu mới có thể bị dọn mất.
 - Một mục hỏng không còn làm hỏng cả lần nhập. Đọc được CSV của Excel. Aegis không mất nhãn và mã mOTP nữa.
 - Không có mạng thì trước đây không mời được máy khác. Mạng chập một lần không còn làm hỏng việc ghép.

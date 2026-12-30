@@ -128,13 +128,13 @@ void main() {
     expect(s.retryIn, Duration.zero);
     s.passwordFailed();
     expect(s.retryIn.inSeconds, inInclusiveRange(28, 30));
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await s.saved;
     s = await Settings.load(dir);
     expect([s.failures, s.retryIn > Duration.zero], [5, true]);
     s.passwordAccepted();
     expect([s.failures, s.retryIn], [0, Duration.zero]);
     // Chờ ghi xong rồi thư mục tạm mới được xoá.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await s.saved;
   });
 
   test('chỉnh lùi đồng hồ không kéo dài được thời gian chưa khoá', () {

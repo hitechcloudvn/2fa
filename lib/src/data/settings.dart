@@ -29,6 +29,10 @@ class Settings extends ChangeNotifier {
   final File _file;
   Map<String, Object?> _m = {};
   Future<void> _writing = Future.value();
+  bool _queued = false;
+
+  /// Xong khi mọi thay đổi tới lúc này đã nằm trên đĩa.
+  Future<void> get saved => _writing;
 
   static Future<Settings> load(Directory dir) async {
     final s = Settings(File(p.join(dir.path, 'settings.json')));
@@ -44,11 +48,14 @@ class Settings extends ChangeNotifier {
     if (_m[key] == value) return;
     _m[key] = value;
     notifyListeners();
-    final text = jsonEncode(_m);
+    // Lần ghi đang chờ sẽ mang cả thay đổi này. Mỗi thay đổi một lần ghi thì đĩa chậm bị dồn hàng, số lần nhập sai tới muộn.
+    if (_queued) return;
+    _queued = true;
     _writing = _writing
         .then((_) async {
+          _queued = false;
           // Ghi ra tệp tạm rồi mới thay: mất điện giữa chừng mà hỏng tệp là mất hết tuỳ chọn, kể cả số lần nhập sai.
-          final tmp = await File('${_file.path}.tmp').writeAsString(text, flush: true);
+          final tmp = await File('${_file.path}.tmp').writeAsString(jsonEncode(_m), flush: true);
           await tmp.rename(_file.path);
         })
         .then((_) {}, onError: (Object e) => debugPrint('Không lưu được tuỳ chọn: $e'));
