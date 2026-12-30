@@ -30,5 +30,6 @@ export 'src/remote/relay_store.dart';
 export 'src/remote/s3.dart';
 export 'src/remote/webdav.dart';
 export 'src/shares.dart';
+export 'src/strength.dart';
 export 'src/sync_engine.dart';
 export 'src/vault_file.dart';

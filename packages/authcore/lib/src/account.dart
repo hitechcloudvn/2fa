@@ -18,16 +18,37 @@ class RecoveryCode {
   final String code;
   final bool used;
 
-  /// Tách từ đoạn văn bản người dùng dán vào: mỗi dòng một mã, bỏ số thứ tự và dấu đầu dòng.
-  static List<RecoveryCode> parse(String text) {
-    final seen = <String>{};
-    return [
-      for (final line in text.split(RegExp(r'[\n\r,;\t]+')))
-        if (line.trim().replaceFirst(RegExp(r'^(\d{1,2}[.)]|[-*•])\s+'), '').trim() case final c
-            when c.isNotEmpty && seen.add(c))
-          RecoveryCode(c),
+  /// Tách từ đoạn văn bản người dùng dán vào, ở bất cứ dạng nào dịch vụ đưa ra: mỗi dòng một mã, nhiều cột,
+  /// cách nhau bằng dấu phẩy, có số thứ tự, ô đánh dấu hay lời dặn kèm theo. [wholeLines] thì giữ nguyên từng dòng.
+  static List<RecoveryCode> parse(String text, {bool wholeLines = false}) {
+    if (wholeLines) return _unique(text.split(RegExp(r'[\n\r]+')).map((x) => x.trim()));
+    final chunks = [
+      // Số thứ tự giữa dòng cũng là chỗ ngắt: "1. abcd-1234 2. efgh-5678".
+      for (final line in text.split(RegExp(r'[\n\r,;|\t]+|\s{2,}|\s+(?=\d{1,2}[.)]\s)')))
+        if (line.trim().replaceFirst(RegExp(r'^(\d{1,2}[.)]|[-*•▪☐☑✓]|\[[ xX]?\])\s+'), '').trim() case final c when c.isNotEmpty) c,
     ];
+    final hasDigit = RegExp(r'\d');
+    final codes = chunks.any(hasDigit.hasMatch);
+    return _unique([
+      for (final c in chunks)
+        // Lời dặn và tiêu đề nằm lẫn với mã: kết thúc bằng dấu câu, hoặc nhiều chữ mà không có số nào.
+        if (!RegExp(r'[.:!?]$').hasMatch(c) && !(codes && c.contains(' ') && !hasDigit.hasMatch(c))) ..._split(c),
+    ]);
   }
+
+  static Iterable<String> _split(String chunk) {
+    final parts = chunk.split(RegExp(r'\s+'));
+    if (parts.length < 2) return parts;
+    // Google viết một mã thành hai nhóm bốn số, dán từ hai cột ra thì thành bốn nhóm trên một dòng.
+    if (parts.length.isEven && parts.every(RegExp(r'^\d{3,5}$').hasMatch)) {
+      return [for (var i = 0; i < parts.length; i += 2) '${parts[i]} ${parts[i + 1]}'];
+    }
+    // Mỗi phần đủ dài và có số thì là một mã riêng.
+    if (parts.every((p) => p.length >= 6 && p.contains(RegExp(r'\d')))) return parts;
+    return [chunk];
+  }
+
+  static List<RecoveryCode> _unique(Iterable<String> codes) => [for (final c in {...codes}) if (c.isNotEmpty) RecoveryCode(c)];
 }
 
 /// Một tài khoản 2FA. Bất biến: mọi thay đổi tạo bản mới qua [copyWith] hoặc [edited].
