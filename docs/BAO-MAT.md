@@ -16,13 +16,13 @@ Mã nguồn do nhóm phát triển tự rà soát. Chưa có bên thứ ba nào 
 ## Tên tài khoản hiện ngoài ứng dụng
 
 - **Màn hình chính của điện thoại:** chỉ khi bạn bật **Lấy mã từ màn hình chính**. Tên và mã số nội bộ của tối đa tám tài khoản nằm ngoài kho mã hoá, trong vùng riêng của ứng dụng, và vẫn hiện khi ứng dụng đang khoá. Khoá bí mật và mã không nằm ở đó: chạm vào là mở ứng dụng và phải mở khoá. Tắt đi là xoá ngay.
-- **Khay Windows và thanh menu Mac:** chỉ có tên khi ứng dụng đang mở khoá.
+- **Khay Windows, Linux và thanh menu Mac:** chỉ có tên khi ứng dụng đang mở khoá.
 - Tài khoản ẩn không hiện ở cả hai nơi.
 - **Ảnh chia sẻ sang trên Android** luôn qua bước xem lại rồi mới thêm.
 
 ## Tệp sao lưu và kho đồng bộ
 
-Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id với muối ngẫu nhiên. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
+Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id (64 MiB, 3 vòng, bản trước 1.6.0 là 2 vòng) với muối ngẫu nhiên. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
 
 Đồng bộ qua máy chủ kết nối hoặc trạm trên máy tính thì bọc thêm một lớp bằng khoá nhóm ngẫu nhiên 256 bit, chỉ các máy đã ghép mới có. Nhờ vậy người giữ máy chủ hoặc nghe lén mạng không có gì để dò mật khẩu sao lưu, kể cả khi mật khẩu yếu.
 
@@ -31,9 +31,9 @@ Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu s
 ```mermaid
 sequenceDiagram
     participant A as Máy mời
-    participant H as Hộp thư (Wi-Fi hoặc máy chủ)
+    participant H as Hộp thư (Wi-Fi, Bluetooth hoặc máy chủ)
     participant B as Máy mới
-    A->>A: Tạo cặp khoá X25519 dùng một lần
+    A->>A: Tạo cặp khoá X25519 và ML-KEM-768 dùng một lần
     A-->>B: Mã QR: khoá công khai, khoá chung, địa chỉ
     B->>H: Khoá công khai của B và tên máy (mã hoá)
     H->>A: Chuyển tiếp
@@ -44,6 +44,7 @@ sequenceDiagram
 ```
 
 - Khoá phiên suy từ X25519 và khoá chung qua HKDF-SHA256, mỗi chiều một khoá, dữ liệu mã hoá AES-256-GCM.
+- **Chống máy tính lượng tử:** hai máy từ 1.6.0 trộn thêm khoá ML-KEM-768 (FIPS 203) vào khoá phiên. Mã QR mang dấu băm của khoá ML-KEM nên không tráo được. Kẻ ghi lại đường truyền phải phá được **cả** X25519 lẫn ML-KEM. Máy kia dùng bản cũ hoặc bạn gõ mã tay thì chỉ có X25519 và khoá chung, màn hình ghép nói rõ điều đó. Phần ML-KEM do nhóm tự viết bằng Dart, đối chiếu với bộ số mẫu của NIST, chưa có bên thứ ba kiểm định và không chống được đo thời gian trên chính máy.
 - Khoá công khai của máy mời nằm trong mã QR nên người đứng giữa không thay được.
 - Sáu chữ số tính từ khoá phiên. Ai chụp trộm mã QR rồi kết nối trước thì hai màn hình sẽ khác nhau.
 - Mỗi lời mời nhận đúng một máy và hết hạn sau 5 phút. Gói tin bị xoá khỏi hộp thư ngay khi đọc.
@@ -51,6 +52,12 @@ sequenceDiagram
 - Máy nhận chỉ chấp nhận cấu hình đồng bộ dùng HTTPS, hoặc HTTP với địa chỉ mạng nội bộ.
 
 **Mã gõ tay** có 10 ký tự bí mật, tức 50 bit, cộng 4 ký tự chỉ địa chỉ trong mạng nội bộ. Mã đi qua Argon2id (64 MiB, 2 vòng) để ra khoá chung, nên không dò kịp trong 5 phút. Mã QR an toàn hơn vì mang thẳng khoá công khai của máy mời: người vừa biết mã gõ tay vừa điều khiển được đường mạng có thể đứng giữa. Nên ưu tiên quét QR, và không đọc mã qua điện thoại cho người lạ.
+
+### Bluetooth và NFC
+
+- Bluetooth chỉ là đường vận chuyển, dùng khi không có mạng. Nội dung đi qua vẫn mã hoá đầu cuối như trên, nên không dựa vào mã hoá của Bluetooth. Máy chỉ phát sóng khi trang ghép đang mở.
+- Chạm NFC chỉ đưa lời mời sang máy kia thay cho quét QR. Máy kia hỏi trước khi kết nối, và hai bên vẫn so sáu số. Trang web không mở được lời mời loại này.
+- **Thẻ NFC không mã hoá:** ai chạm vào thẻ cũng đọc được. Vì vậy ứng dụng chỉ ghi mảnh khôi phục, là thứ vô dụng khi đứng một mình.
 
 ## Chia mảnh khôi phục
 
@@ -71,7 +78,7 @@ Shamir trên GF(256), hệ số ngẫu nhiên cho từng byte. Thiếu một m�
 
 - Khoá màn hình hoặc cho máy ngủ thì ứng dụng khoá ngay, kể cả khi đang nằm ở khay. Tắt được trong Cài đặt, phải mở khoá lại mới tắt.
 - Chạy nền không làm mất giờ tự khoá: hết giờ là khoá.
-- Quét mã trên màn hình chỉ chụp khi bạn bấm, ảnh nằm trong bộ nhớ và bỏ đi ngay sau khi tìm.
+- Quét mã trên màn hình chỉ chụp khi bạn bấm, ảnh nằm trong bộ nhớ và bỏ đi ngay sau khi tìm. Trên Linux, hệ thống có thể ghi ảnh ra tệp, ứng dụng xoá tệp đó ngay khi đọc xong.
 - Cập nhật trên Windows tải bộ cài và `SHA256SUMS` từ trang phát hành trên GitHub, sai mã kiểm tra thì xoá tệp và không chạy. Bộ cài chưa có chữ ký số, nên lớp bảo vệ ở đây là HTTPS và tài khoản GitHub của HiTechCloud: ai chiếm được trang phát hành thì thay được cả hai tệp.
 
 ## Cho mượn mã
@@ -80,7 +87,7 @@ Danh sách mã là chữ thường, ai có nó đều đăng nhập được tro
 
 ## Mạng
 
-Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ, bấm chỉnh giờ hoặc bấm xem và tải bản mới (hỏi GitHub, không kèm dữ liệu nào của bạn). Không có thống kê, quảng cáo hay báo lỗi tự động.
+Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ, bấm chỉnh giờ, bấm xem và tải bản mới (hỏi GitHub, không kèm dữ liệu nào của bạn), hoặc bấm tra mật khẩu đã lộ. Lần tra đó chỉ gửi 5 ký tự đầu của mã băm SHA-1 tới Have I Been Pwned, không gửi mật khẩu. Không có thống kê, quảng cáo hay báo lỗi tự động.
 
 | Cổng | Khi nào mở | Phục vụ gì |
 | --- | --- | --- |

@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "Вставить код 2FA на этой странице"
+  },
+  "settings": {
+    "message": "Настройки"
+  },
+  "theme": {
+    "message": "Тема"
+  },
+  "themeLight": {
+    "message": "Светлая"
+  },
+  "themeDark": {
+    "message": "Темная"
+  },
+  "shortcuts": {
+    "message": "Сочетания клавиш"
+  },
+  "disconnect": {
+    "message": "Отключить"
+  },
+  "notConnected": {
+    "message": "Ещё не подключено"
+  },
+  "themeAuto": {
+    "message": "Как в системе"
+  },
+  "bigText": {
+    "message": "Крупный текст"
+  },
+  "submit": {
+    "message": "Отправлять сразу после вставки кода"
+  },
+  "submitBody": {
+    "message": "Выключите, если перед отправкой на сайте нужно выбрать что-то ещё."
+  },
+  "changeShortcuts": {
+    "message": "Изменить сочетания клавиш"
+  },
+  "openPopup": {
+    "message": "Открыть расширение"
+  },
+  "app": {
+    "message": "Приложение на этом компьютере"
+  },
+  "connected": {
+    "message": "Подключено"
+  },
+  "forget": {
+    "message": "Забыть выбор для этого сайта"
+  },
+  "expired": {
+    "message": "Срок действия кода истёк."
   }
 }

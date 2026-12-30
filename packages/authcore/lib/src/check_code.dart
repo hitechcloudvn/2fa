@@ -37,3 +37,42 @@ List<CodeMatch> findCode(List<Account> accounts, String code, DateTime now, {Dur
   }
   return found..sort((a, b) => a.shift.abs().compareTo(b.shift.abs()));
 }
+
+/// Dò xem khoá này phải đặt thế nào mới ra đúng [code] mà ứng dụng khác đang hiện: số chữ số, chu kỳ, thuật toán,
+/// loại mã. Trả về [account] đã chỉnh, giống thiết lập đang có nhất đứng trước. Rỗng là không cách nào khớp,
+/// tức khoá sai hoặc đồng hồ lệch quá xa.
+List<Account> findSettings(Account account, String code, DateTime now) {
+  final wanted = code.replaceAll(RegExp(r'[\s\-]'), '').toUpperCase(), found = <Account>[];
+  if (wanted.length < 5 || wanted.length > 10) return found;
+  void tryOut(Account a) {
+    if (found.any(a.sameSecretAs)) return;
+    // Mã vừa đổi, hoặc hai máy lệch vài giây.
+    for (final shift in [0, -1, 1]) {
+      if (generateCode(a, now.add(Duration(seconds: a.period * shift))).toUpperCase() == wanted) return found.add(a);
+    }
+  }
+
+  if (account.type == OtpType.motp || account.type == OtpType.yandex) {
+    tryOut(account);
+    return found;
+  }
+  if (account.type == OtpType.totp) tryOut(account);
+  if (wanted.length == 5) tryOut(account.copyWith(type: OtpType.steam, period: 30));
+  if (!RegExp(r'^\d+$').hasMatch(wanted)) return found;
+  for (final algorithm in {account.algorithm, ...OtpAlgorithm.values}) {
+    for (final period in {account.period, 30, 60, 15, 20, 10, 45, 90, 120}) {
+      tryOut(account.copyWith(type: OtpType.totp, algorithm: algorithm, digits: wanted.length, period: period));
+    }
+  }
+  // Theo bộ đếm: khớp ở lượt nào thì mã kế tiếp là lượt sau đó.
+  for (final algorithm in {account.algorithm, ...OtpAlgorithm.values}) {
+    for (var i = account.counter; i <= account.counter + 50; i++) {
+      final a = account.copyWith(type: OtpType.hotp, algorithm: algorithm, digits: wanted.length, counter: i);
+      if (generateCode(a, now) == wanted) {
+        found.add(a.copyWith(counter: i + 1));
+        break;
+      }
+    }
+  }
+  return found;
+}

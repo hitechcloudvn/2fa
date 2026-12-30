@@ -24,6 +24,7 @@ import 'ui/gate_pages.dart';
 import 'ui/home_page.dart';
 import 'ui/core_messages.dart';
 import 'ui/languages.dart';
+import 'ui/nfc_sheet.dart';
 import 'ui/password_page.dart';
 import 'ui/theme.dart';
 
@@ -36,9 +37,11 @@ class AuthenticatorApp extends StatefulWidget {
   /// Liên kết `otpauth://` mở từ ứng dụng khác.
   final Stream<Uri>? links;
 
-  /// Windows đưa liên kết vào tham số dòng lệnh [args]; ứng dụng đang chạy sẵn thì nhận qua [Bridge.listen].
+  /// Windows và Linux đưa liên kết vào tham số dòng lệnh [args]; ứng dụng đang chạy sẵn thì nhận qua [Bridge.listen].
   static Stream<Uri>? systemLinks(List<String> args) {
-    if (Platform.isWindows) return Stream.fromIterable([for (final a in args) if (a.startsWith('otpauth')) ?Uri.tryParse(a)]);
+    if (Platform.isWindows || Platform.isLinux) {
+      return Stream.fromIterable([for (final a in args) if (a.startsWith(RegExp('otpauth|hitechcloud-2fa://'))) ?Uri.tryParse(a)]);
+    }
     return Platform.isAndroid || Platform.isIOS || Platform.isMacOS ? AppLinks().uriLinkStream : null;
   }
 
@@ -93,13 +96,11 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _browser;
     _quick;
     _status = _vault.status;
-    _links = widget.links?.listen((u) {
-      _pendingLink = u;
-      _openPendingLink();
-    });
+    _links = widget.links?.listen(_open);
     if (hasTray || hasHomeShortcuts) Bridge.listen(_onSystem);
     if (Platform.isAndroid) _onSystem('shared', '');
     if (Platform.isIOS) unawaited(_takeLink());
+    if (isDesktop) HardwareKeyboard.instance.addHandler(_onKey);
     if (isDesktop) _idle = Timer.periodic(const Duration(seconds: 5), (_) => _checkIdle());
   }
 
@@ -109,6 +110,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     widget.settings.removeListener(_applySettings);
     _vault.removeListener(_onVault);
     _links?.cancel();
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _idle?.cancel();
     _awayTimer?.cancel();
     _quick.dispose();
@@ -140,6 +142,17 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   Account? _find(String? id) =>
       _vault.status == VaultStatus.unlocked ? _vault.accounts.where((a) => a.id == id && !a.hidden).firstOrNull : null;
 
+  /// Mở một địa chỉ. Đang khoá thì chờ tới khi mở khoá, trừ lệnh khoá.
+  void _open(Uri? link) {
+    if (link?.scheme == 'hitechcloud-2fa' && link?.host == 'lock') {
+      if (_vault.status == VaultStatus.unlocked) unawaited(_vault.lock());
+      if (Platform.isAndroid) unawaited(Bridge.minimize());
+      return;
+    }
+    _pendingLink = link;
+    _openPendingLink();
+  }
+
   /// Việc phần gốc báo sang, xem [Bridge.listen].
   void _onSystem(String event, String text) {
     switch (event) {
@@ -157,8 +170,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         _shared = true;
         _openPendingLink();
       case 'link':
-        _pendingLink = Uri.tryParse(text);
-        _openPendingLink();
+        _open(Uri.tryParse(text));
     }
   }
 
@@ -173,9 +185,14 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
 
   void _syncTray(AppLocalizations l) {
     final wanted = (widget.settings.tray, l.localeName);
-    if (!hasTray || _tray == wanted) return;
+    if (_tray == wanted) return;
     _tray = wanted;
-    unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, lock: l.lockNow, quit: l.trayQuit));
+    if (hasTray) unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, scan: l.fromScreen, password: l.passwordMaker, lock: l.lockNow, quit: l.trayQuit));
+    unawaited(Bridge.setActions([
+      (link: 'hitechcloud-2fa://scan', title: l.scanQr, icon: 'qrcode.viewfinder'),
+      (link: 'hitechcloud-2fa://password', title: l.passwordMaker, icon: 'textformat.abc.dottedunderline'),
+      (link: 'hitechcloud-2fa://lock', title: l.lockNow, icon: 'lock'),
+    ]));
   }
 
   void _applySettings() {
@@ -189,7 +206,11 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     if (_vault.status == _status) return;
     _status = _vault.status;
     // Khoá kho thì đóng mọi trang và hộp thoại đang mở.
-    if (_status != VaultStatus.unlocked) _navigator.currentState?.popUntil((r) => r.isFirst);
+    if (_status != VaultStatus.unlocked) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+      // Thông báo mang tên tài khoản và nút Hoàn tác cũng phải biến mất.
+      if (_navigator.currentContext case final context?) ScaffoldMessenger.of(context).clearSnackBars();
+    }
     setState(() {});
     if (_status == VaultStatus.unlocked) WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingLink());
   }
@@ -203,18 +224,23 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     }
     if (link == null) return;
     _pendingLink = null;
-    // Lối tắt trên biểu tượng ứng dụng và tiện ích màn hình chính, xem res/xml/shortcuts.xml và QuickAccess.kt.
+    // Lối tắt trên biểu tượng ứng dụng và tiện ích màn hình chính, xem res/xml/shortcuts.xml, QuickAccess.kt
+    // và tool/dong-goi-deb.sh.
     if (link.scheme == 'hitechcloud-2fa') {
       switch (link.host) {
         case 'copy':
           if (_find(link.pathSegments.firstOrNull) case final a?) unawaited(copyAccountCode(context, a, leave: true));
         case 'scan':
           unawaited(scanAndAdd(context));
+        case 'screen':
+          unawaited(screenAndAdd(context));
         case 'password':
           unawaited(context.push<void>(const PasswordPage()));
       }
       return;
     }
+    // Chạm vào máy đang hiện mã ghép, hoặc thẻ có mảnh khôi phục.
+    if (link.scheme == 'htc2fa') return unawaited(openTagText(context, '$link'));
     if (!const {'otpauth', 'otpauth-migration'}.contains(link.scheme)) return;
     // Không thêm thẳng, vì trang web nào cũng có thể mở loại liên kết này.
     unawaited(addFromText(context, '$link', review: true));
@@ -223,6 +249,12 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   Duration get _lockAfter {
     final chosen = Duration(seconds: widget.settings.lockAfter), pause = _vault.pauseLimit;
     return pause > chosen ? pause : chosen;
+  }
+
+  /// Gõ phím cũng là đang dùng máy: đang nhập dở mà bị khoá là mất hết.
+  bool _onKey(KeyEvent _) {
+    _lastInput = Elapsed();
+    return false;
   }
 
   void _checkIdle() {
@@ -254,7 +286,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
       if (left >= _lockAfter && _vault.hasLock) {
         unawaited(_vault.lock());
       } else if (left > const Duration(minutes: 1)) {
-        unawaited(_sync.run());
+        unawaited(_sync.auto());
       }
     }
   }
@@ -270,14 +302,19 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         child: Listener(
           onPointerDown: (_) => _lastInput = Elapsed(),
           onPointerHover: (_) => _lastInput = Elapsed(),
+          onPointerMove: (_) => _lastInput = Elapsed(),
+          onPointerSignal: (_) => _lastInput = Elapsed(),
+          onPointerPanZoomUpdate: (_) => _lastInput = Elapsed(),
           child: ListenableBuilder(
             listenable: widget.settings,
             builder: (context, _) => MaterialApp(
               navigatorKey: _navigator,
               title: 'HiTechCloud 2FA',
               debugShowCheckedModeBanner: false,
-              theme: buildTheme(Brightness.light, accent: widget.settings.accent),
-              darkTheme: buildTheme(Brightness.dark, accent: widget.settings.accent, pureBlack: widget.settings.pureBlack),
+              theme: themeOf(widget.settings, Brightness.light),
+              darkTheme: themeOf(widget.settings, Brightness.dark),
+              highContrastTheme: themeOf(widget.settings, Brightness.light, highContrast: true),
+              highContrastDarkTheme: themeOf(widget.settings, Brightness.dark, highContrast: true),
               themeMode: widget.settings.theme,
               locale: widget.settings.language == null ? null : parseLocale(widget.settings.language!),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -319,8 +356,10 @@ class AlreadyRunningApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'HiTechCloud 2FA',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light, accent: settings.accent),
-        darkTheme: buildTheme(Brightness.dark, accent: settings.accent, pureBlack: settings.pureBlack),
+        theme: themeOf(settings, Brightness.light),
+        darkTheme: themeOf(settings, Brightness.dark),
+        highContrastTheme: themeOf(settings, Brightness.light, highContrast: true),
+        highContrastDarkTheme: themeOf(settings, Brightness.dark, highContrast: true),
         themeMode: settings.theme,
         locale: settings.language == null ? null : parseLocale(settings.language!),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

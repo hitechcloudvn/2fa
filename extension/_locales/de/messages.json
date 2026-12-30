@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "2FA-Code auf dieser Seite ausfüllen"
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "theme": {
+    "message": "Design"
+  },
+  "themeLight": {
+    "message": "Hell"
+  },
+  "themeDark": {
+    "message": "Dunkel"
+  },
+  "shortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "disconnect": {
+    "message": "Trennen"
+  },
+  "notConnected": {
+    "message": "Noch nicht verbunden"
+  },
+  "themeAuto": {
+    "message": "Wie das System"
+  },
+  "bigText": {
+    "message": "Größerer Text"
+  },
+  "submit": {
+    "message": "Nach dem Ausfüllen gleich absenden"
+  },
+  "submitBody": {
+    "message": "Ausschalten, wenn vor dem Absenden noch etwas auszuwählen ist."
+  },
+  "changeShortcuts": {
+    "message": "Tastenkürzel ändern"
+  },
+  "openPopup": {
+    "message": "Erweiterung öffnen"
+  },
+  "app": {
+    "message": "App auf diesem Computer"
+  },
+  "connected": {
+    "message": "Verbunden"
+  },
+  "forget": {
+    "message": "Auswahl für diese Website vergessen"
+  },
+  "expired": {
+    "message": "Der Code ist abgelaufen."
   }
 }

@@ -4,4 +4,9 @@
     <string name="password_maker">Générateur de mots de passe</string>
     <string name="widget_empty">Activez « Obtenir les codes depuis l’écran d’accueil » dans les réglages</string>
     <string name="widget_about">Touchez un compte pour copier son code</string>
+    <string name="pair_tag">Connecter vos appareils avec HiTechCloud 2FA</string>
+    <string name="lock_now">Verrouiller</string>
+    <string name="widget_codes">Codes fréquents</string>
+    <string name="widget_bar">Boutons rapides</string>
+    <string name="widget_bar_about">Scanner un code QR, créer un mot de passe, verrouiller l’application</string>
 </resources>

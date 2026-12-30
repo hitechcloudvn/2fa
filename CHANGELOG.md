@@ -1,5 +1,81 @@
 # Các phiên bản
 
+## 1.6.0
+
+Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa tên một tài khoản có thể làm mất mã dự phòng của nó. Vài lỗi mất dữ liệu khác cũng đã được sửa, xem phần **Đã sửa**.
+
+### Ghép máy qua Bluetooth và NFC, chống máy tính lượng tử
+
+- **Ghép hai máy qua Bluetooth** khi không có mạng nào. Wi-Fi và Internet vẫn được thử trước. Rớt sóng thì tự nối lại, có thanh tiến độ. Bluetooth đang tắt hoặc chưa được phép thì ứng dụng nói rõ và mở đúng trang cài đặt.
+- **Android: chạm hai điện thoại vào nhau để ghép.** Máy kia hỏi trước, rồi hai bên vẫn so sáu số.
+- **Android: thẻ NFC.** Đọc tài khoản từ thẻ, luôn cho xem lại trước khi thêm. Ghi mảnh khôi phục vào thẻ và đọc lại khi ghép mảnh.
+- **Khoá phiên lai X25519 và ML-KEM-768** khi ghép bằng mã QR, NFC hoặc Bluetooth. Người ghi lại đường truyền hôm nay không giải được bằng máy tính lượng tử sau này. Hai máy đều phải dùng bản 1.6.0, màn hình ghép cho biết có được bảo vệ hay không.
+- **Danh sách máy đã ghép** và **tên riêng cho từng máy**.
+
+### Giao diện
+
+- Ba kiểu danh sách: thẻ, thẻ gọn, **lưới ô**. Lưới tự chia cột theo bề rộng màn hình.
+- **Vuốt thẻ** sang hai bên để chép mã kế tiếp, ghim, sửa hoặc xoá. Chọn được việc cho từng chiều, và chọn được khi chạm thẻ thì làm gì.
+- **Tìm nhanh Ctrl K** (⌘ K trên Mac): chép mã, mở trang hoặc tới đúng mục cài đặt.
+- **Che mọi mã và tên** bằng một lần bấm vào hình con mắt. Chạm thẻ nào thì chỉ thẻ đó hiện.
+- Cửa sổ rộng có **khung chi tiết** bên cạnh danh sách. Phím mũi tên để di chuyển, Enter để chép, rê chuột hiện nút nhanh.
+- Mỗi nhãn có **màu và biểu tượng** riêng. Lọc nhiều nhãn cùng lúc, thêm mục **Vừa dùng**. Nhóm gập lại được.
+- Thêm sáu màu nhấn, **màu tự chọn** và **tương phản cao**. Đếm giờ kiểu vòng, thanh hoặc chỉ số.
+- Mã sắp hết hạn thì **tự chép mã kế tiếp**, nếu bạn bật. Rung nhẹ khi chép, trên điện thoại.
+- Cài đặt chia nhóm, có ô tìm và thẻ mẫu đổi ngay theo lựa chọn.
+- **Hình minh hoạ mới** theo màu nhấn và nền sáng tối.
+
+### Thêm và quản lý tài khoản
+
+- **634 dịch vụ có biểu tượng** (trước đây khoảng 80), tự đoán theo tên và tên miền. Bộ chọn có tìm và lọc.
+- **Bật 2FA ở đâu** có 205 dịch vụ (trước đây 65), cho biết bạn đã thêm dịch vụ nào.
+- **Thử mã trước khi lưu**, để biết khoá đúng hay sai ngay lúc thêm. Đổi được khoá và loại mã của tài khoản đang có, bản cũ nằm trong thùng rác 30 ngày.
+- **Xem và tạo mã QR 2FA**: xem bên trong một mã QR mà không thêm, hoặc tạo khoá mới.
+- **Kiểm tra mật khẩu**: độ mạnh, lý do yếu, và đã từng bị lộ chưa. Phần tra lộ dùng Have I Been Pwned, chỉ gửi 5 ký tự đầu của mã băm.
+- Tạo **mã PIN** và **tên đăng nhập**.
+- Mã dự phòng: dán cả đoạn văn, chép hết hoặc in, báo khi sắp hết.
+- Kiểm tra bảo mật mở thẳng tới từng tài khoản, bỏ qua được từng mục. Thùng rác chọn được nhiều mục. Thêm **Thống kê sử dụng**, chỉ nằm trên máy.
+
+### Sao lưu và chuyển ứng dụng
+
+- **Xuất sang Aegis, 2FAS, Bitwarden, Stratum, andOTP** có mật khẩu, bảng CSV của 1Password, hoặc ZIP ảnh mã QR. Chọn được tài khoản cần xuất.
+- **Nhập thêm từ** KeePass, 1Password (.1pux), Proton Pass, Enpass, Keeper, 2FAuth, Dashlane và Stratum có mật khẩu. Nhập nhiều tệp một lượt.
+- **Xem bên trong bản sao lưu trước khi khôi phục**, chọn từng mục cần lấy lại. Thử mở mọi bản để chắc là còn dùng được.
+- Chọn lịch sao lưu và số bản giữ lại. Bản đầy đủ nhất trong 90 ngày không bao giờ bị dọn. Ghi thêm một bản sang **thư mục thứ hai**, ví dụ USB.
+- **Phiếu khôi phục khẩn cấp** để in, và lời nhắc cất bản sao ngoài máy, thử lại mật khẩu sao lưu.
+- Đồng bộ: tạm dừng, chạy theo giờ, xem các lần gần đây, thử và sửa thông tin máy chủ. Nhật ký lọc được và lưu ra CSV.
+
+### Từng hệ điều hành
+
+- **Linux:** nằm ở khay hệ thống, khởi động cùng máy, khoá khi máy khoá hoặc ngủ, mở liên kết `otpauth://`.
+- **Quét mã QR trên màn hình** nay có cả trên Mac và Linux.
+- **Mac:** khởi động cùng máy từ macOS 13, việc nhanh khi bấm chuột phải vào biểu tượng ở Dock. **Windows:** việc nhanh ở thanh tác vụ.
+- **Android và iPhone:** chọn một trong năm biểu tượng ứng dụng, có một biểu tượng không mang logo.
+- **Android:** tiện ích theo màu hình nền và chia hai cột, tiện ích hàng nút, ô **Khoá ngay** trong bảng cài đặt nhanh. **iPhone:** nhấn giữ biểu tượng có thêm việc hay làm.
+- **Tiện ích trình duyệt:** trang cài đặt riêng, đi bằng phím mũi tên, quên tài khoản chọn nhầm cho một trang, tự bấm gửi sau khi điền (tắt sẵn).
+
+### Đã sửa
+
+- **Sửa tài khoản làm mất mã dự phòng**, hiện lại tài khoản đang ẩn và lùi bộ đếm HOTP.
+- Ghim, ẩn hoặc xoá có thể ghi đè thay đổi vừa đồng bộ từ máy khác.
+- **Khoá ngay sau khi sửa thì bản sao lưu bị bỏ qua.** Nay được ghi bù khi mở khoá. Tài khoản nhận từ máy khác cũng được sao lưu ngay.
+- Đổi mật khẩu sao lưu hai lần lúc mạng chập chờn có thể làm bản trên đám mây không mở được.
+- Mất điện đúng lúc lưu tuỳ chọn thì mất hết tuỳ chọn.
+- Đồng hồ máy từng chạy sai thì bản sao lưu mới có thể bị dọn mất.
+- Một mục hỏng không còn làm hỏng cả lần nhập. Đọc được CSV của Excel. Aegis không mất nhãn và mã mOTP nữa.
+- Không có mạng thì trước đây không mời được máy khác. Mạng chập một lần không còn làm hỏng việc ghép.
+- WebDAV trên máy chủ Apache có nén báo xung đột mỗi lần ghi.
+- Máy tính tự khoá trong lúc bạn đang gõ hoặc cuộn.
+- Tìm kiếm bỏ sót chữ có dấu nhập từ máy Apple.
+- Màn hình hẹp với chữ phóng to không còn bị tràn. Danh sách hàng nghìn tài khoản mượt hơn nhiều.
+
+### Bảo mật
+
+- Tên tài khoản ẩn từng lộ ở trang **Kiểm tra bảo mật** và trang đổi thứ tự.
+- Khoá xong, thông báo mang tên tài khoản vẫn nằm trên màn hình khoá.
+- Tệp sao lưu mới dùng Argon2id 3 vòng. Bản cũ vẫn mở được.
+- Hộp thư ghép máy chặn người lạ gửi dồn. Máy chủ kết nối bỏ ngay hộp thư rỗng. Bạn tự chạy máy chủ kết nối thì hãy cập nhật cả máy chủ.
+
 ## 1.5.0
 
 Bản hoàn thiện. **Nên cập nhật**, nhất là khi bạn ghép hai máy hoặc cho nhiều máy sao lưu chung một thư mục: có ba lỗi làm mất dữ liệu đã được sửa.

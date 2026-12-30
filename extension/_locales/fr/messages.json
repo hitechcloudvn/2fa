@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "Remplir le code 2FA sur cette page"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "theme": {
+    "message": "Thème"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "shortcuts": {
+    "message": "Raccourcis clavier"
+  },
+  "disconnect": {
+    "message": "Déconnecter"
+  },
+  "notConnected": {
+    "message": "Pas encore connecté"
+  },
+  "themeAuto": {
+    "message": "Comme le système"
+  },
+  "bigText": {
+    "message": "Texte plus grand"
+  },
+  "submit": {
+    "message": "Valider dès que le code est rempli"
+  },
+  "submitBody": {
+    "message": "Désactivez-le si un site demande un autre choix avant l’envoi."
+  },
+  "changeShortcuts": {
+    "message": "Modifier les raccourcis"
+  },
+  "openPopup": {
+    "message": "Ouvrir l’extension"
+  },
+  "app": {
+    "message": "Application sur cet ordinateur"
+  },
+  "connected": {
+    "message": "Connecté"
+  },
+  "forget": {
+    "message": "Oublier le choix pour ce site"
+  },
+  "expired": {
+    "message": "Le code a expiré."
   }
 }

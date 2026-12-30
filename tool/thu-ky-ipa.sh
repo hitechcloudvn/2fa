@@ -11,7 +11,7 @@ app=$(ls -d "$T"/Payload/*.app)
 [ ! -d "$app/PlugIns" ] && [ ! -d "$app/Watch" ]
 info() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist"; }
 # Thiếu một mục giải thích là iOS tắt ứng dụng ngay khi hỏi quyền đó.
-for k in NSCameraUsageDescription NSFaceIDUsageDescription NSPhotoLibraryUsageDescription NSLocalNetworkUsageDescription; do [ -n "$(info $k)" ]; done
+for k in NSBluetoothAlwaysUsageDescription NSCameraUsageDescription NSFaceIDUsageDescription NSPhotoLibraryUsageDescription NSLocalNetworkUsageDescription; do [ -n "$(info $k)" ]; done
 [ "$(info UIFileSharingEnabled)" = true ] && [ "$(info LSSupportsOpeningDocumentsInPlace)" = true ]
 id=vn.hitechcloud.authenticator.nhanban
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $id" "$app/Info.plist"

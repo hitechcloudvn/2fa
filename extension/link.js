@@ -103,4 +103,8 @@ async function ask(question) {
 export const accounts = (host) => ask({ op: 'list', host });
 /** Gửi ảnh chụp trang để ứng dụng tự tìm mã QR. Người dùng xem lại rồi mới thêm. */
 export const addFromImage = (image) => ask({ op: 'add', image });
+/** Quên lựa chọn của người dùng cho trang này. */
+export const forget = (account, host) => ask({ op: 'forget', account, host });
+/** Báo ứng dụng bỏ trình duyệt này khỏi danh sách. */
+export const bye = () => ask({ op: 'bye' });
 export const codeOf = (account, host) => ask({ op: 'code', account, host });

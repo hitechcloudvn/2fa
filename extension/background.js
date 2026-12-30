@@ -1,12 +1,13 @@
 import { accounts, codeOf, hostOf } from './link.js';
 import { fillCode } from './fill.js';
+import { prefs } from './prefs.js';
 
 /**
  * Lấy mã rồi điền. Chạy ở nền, vì bảng của tiện ích đóng ngay khi người dùng bấm sang cửa sổ ứng dụng để
  * đồng ý. Trả về mã khi trang không có ô nào phù hợp.
  */
 async function choose({ account, host, page, tab }) {
-  const { code } = await codeOf(account, host);
+  const { code, left } = await codeOf(account, host), { submit } = await prefs();
   const run = async (args, frameIds) => {
     try {
       return await chrome.scripting.executeScript({ target: { tabId: tab, ...(frameIds ? { frameIds } : { allFrames: true }) }, func: fillCode, args });
@@ -14,8 +15,8 @@ async function choose({ account, host, page, tab }) {
       return []; // Trang của trình duyệt hoặc kho tiện ích: không được chạm vào.
     }
   };
-  const best = (await run([page, null])).filter((f) => f.result).sort((a, b) => b.result - a.result)[0];
-  return best && (await run([page, code], [best.frameId]))[0]?.result ? {} : { code };
+  const best = (await run([page, null, false])).filter((f) => f.result).sort((a, b) => b.result - a.result)[0];
+  return best && (await run([page, code, submit], [best.frameId]))[0]?.result ? {} : { code, left };
 }
 
 chrome.runtime.onMessage.addListener((question, sender, reply) => {

@@ -4,4 +4,9 @@
     <string name="password_maker">Passwortgenerator</string>
     <string name="widget_empty">„Codes vom Startbildschirm abrufen“ in den Einstellungen einschalten</string>
     <string name="widget_about">Tippen Sie auf ein Konto, um den Code zu kopieren</string>
+    <string name="pair_tag">Geräte mit HiTechCloud 2FA verbinden</string>
+    <string name="lock_now">Jetzt sperren</string>
+    <string name="widget_codes">Häufige Codes</string>
+    <string name="widget_bar">Schnelltasten</string>
+    <string name="widget_bar_about">QR-Code scannen, Passwort erstellen, App sperren</string>
 </resources>

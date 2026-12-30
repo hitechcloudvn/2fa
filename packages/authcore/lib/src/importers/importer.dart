@@ -9,7 +9,10 @@ import '../otpauth_uri.dart';
 import 'csv.dart';
 import 'encrypted.dart';
 import 'json_formats.dart';
+import 'keepass.dart';
+import 'managers.dart';
 import 'sqlite_formats.dart';
+import 'zip.dart';
 
 /// Tệp được khoá bằng mật khẩu và người gọi chưa truyền mật khẩu.
 class PasswordRequired implements Exception {
@@ -46,6 +49,18 @@ class ImportCollector {
     }
   }
 
+  /// Các mục đúng kiểu trong [items]. Mục lạ được ghi lại rồi bỏ qua, nhưng toàn mục lạ thì là nhận nhầm định dạng.
+  Iterable<Map> maps(Object? items) sync* {
+    if ((items as List).isNotEmpty && !items.any((e) => e is Map)) throw TypeError();
+    for (final e in items) {
+      if (e is Map) {
+        yield e;
+      } else {
+        add('', () => throw TypeError());
+      }
+    }
+  }
+
   ImportResult finish(String source) => ImportResult(source, accounts, errors);
 }
 
@@ -56,13 +71,48 @@ Future<ImportResult> importBytes(Uint8List bytes, {String? password}) async {
   if (looksLikeAndOtpEncrypted(bytes)) {
     return importAndOtp(jsonDecode(await openAndOtp(bytes, _need(password, 'andOTP'))) as List);
   }
+  if (looksLikeStratumEncrypted(bytes)) {
+    return importStratum(jsonDecode(await openStratum(bytes, _need(password, 'Stratum'))) as Map);
+  }
+  if (looksLikeKdbx(bytes)) return openKdbx(bytes, _need(password, 'KeePass'));
+  if (looksLikeZip(bytes)) return _importZip(bytes, password);
   final String text;
   try {
-    text = utf8.decode(bytes).replaceFirst('\uFEFF', '').trim();
+    text = (_utf16(bytes) ?? utf8.decode(bytes)).replaceFirst('\uFEFF', '').trim();
   } on FormatException {
     throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
   }
   return importText(text, password: password);
+}
+
+/// "Unicode Text" của Excel và Notepad. Null nếu không mang dấu UTF-16.
+String? _utf16(Uint8List b) {
+  if (b.length < 2 || b.length.isOdd) return null;
+  final little = b[0] == 0xFF && b[1] == 0xFE;
+  if (!little && !(b[0] == 0xFE && b[1] == 0xFF)) return null;
+  final d = ByteData.sublistView(b), order = little ? Endian.little : Endian.big;
+  return String.fromCharCodes([for (var i = 0; i < b.length; i += 2) d.getUint16(i, order)]);
+}
+
+/// Tệp ZIP của trình quản lý mật khẩu: đọc các tệp dữ liệu bên trong, bỏ qua ảnh và tệp đính kèm.
+Future<ImportResult> _importZip(Uint8List bytes, String? password) async {
+  final files = readZip(bytes, want: (n) => RegExp(r'\.(json|data|csv|txt|xml|2fas)$', caseSensitive: false).hasMatch(n));
+  final accounts = <Account>[], errors = <String>[], sources = <String>{};
+  FormatException? bad;
+  for (final MapEntry(key: name, value: data) in files.entries) {
+    try {
+      if (looksLikeZip(data)) continue;
+      final r = await importBytes(data, password: password);
+      accounts.addAll(r.accounts);
+      errors.addAll(r.errors);
+      sources.add(r.source);
+    } on FormatException catch (e) {
+      // Trong tệp của Dashlane có cả danh sách thẻ, ghi chú: không có mã 2FA thì thôi. Chỉ báo khi không đọc được tệp nào.
+      bad ??= FormatException('$name: ${e.message}');
+    }
+  }
+  if (sources.isEmpty) throw bad ?? FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
+  return ImportResult(sources.join(', '), accounts, errors);
 }
 
 String _need(String? password, String source) =>
@@ -83,11 +133,12 @@ Future<ImportResult> importText(String text, {String? password}) async {
       throw FormatException(tr('Tệp thiếu dữ liệu hoặc sai cấu trúc', 'The file has missing data or a wrong structure'));
     }
   }
-  if (RegExp(r'^\s*(otpauth|otpauth-migration|steam|motp)://', multiLine: true, caseSensitive: false)
-          .hasMatch(text) &&
-      !text.split('\n').first.contains(',')) {
+  // Dòng đầu là tên cột thì là CSV, dù các ô bên dưới chứa địa chỉ.
+  final uri = RegExp(r'^\s*(otpauth|otpauth-migration|steam|motp)://', multiLine: true, caseSensitive: false).firstMatch(text);
+  if (uri != null && (uri.start == 0 || !text.split('\n').first.contains(','))) {
     return importUriList(text);
   }
+  if (looksLikeKeePassXml(text)) return importKeePassXml(text);
   final csv = importCsv(text);
   if (csv != null) return csv;
   throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
@@ -101,7 +152,13 @@ ImportResult importUriList(String text, {String source = 'otpauth'}) {
     n++;
     if (line.trim().isEmpty) continue;
     if (isMigrationUri(line)) {
-      final b = parseMigration(line);
+      final MigrationBatch b;
+      try {
+        b = parseMigration(line);
+      } on FormatException catch (e) {
+        c.errors.add('${tr('Dòng {0}', 'Line {0}', [n])}: ${e.message}');
+        continue;
+      }
       c.accounts.addAll(b.accounts);
       if (b.skipped > 0) c.errors.add(tr('Dòng {0}: {1} tài khoản dùng thuật toán không hỗ trợ', 'Line {0}: {1} accounts use an unsupported algorithm', [n, b.skipped]));
       source = 'Google Authenticator';
@@ -167,6 +224,11 @@ Future<ImportResult> _importJson(Object? j, String? password) async {
     }
     return importBitwarden(j);
   }
+  if ('${j['app']}'.startsWith('2fauth') && j['data'] is List) return import2FAuth(j);
+  if (j['accounts'] case final List a when a.any((x) => x is Map && x['vaults'] is List)) return import1Password(j);
+  if (j['vaults'] is Map) return importProtonPass(j);
+  if (j['records'] is List) return importKeeper(j);
+  if (j['items'] is List) return importEnpass(j);
   if (j.containsKey('Authenticators')) return importStratum(j);
   if (j.containsKey('tokens') && j.containsKey('tokenOrder')) return importFreeOtp(j);
   if (j['accounts'] is List) return importLastPass(j);

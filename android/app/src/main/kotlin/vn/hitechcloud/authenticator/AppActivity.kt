@@ -13,7 +13,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import kotlin.concurrent.thread
 
-class MainActivity : FlutterFragmentActivity() {
+/** Màn hình duy nhất. Tên `MainActivity` trong AndroidManifest.xml giờ là của biểu tượng gốc, xem [AppIcon]. */
+class AppActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
 
     /** Ảnh vừa được chia sẻ sang, chờ phần Dart lấy sau khi mở khoá. */
@@ -52,6 +53,11 @@ class MainActivity : FlutterFragmentActivity() {
                     QuickAccess.save(applicationContext, call.argument<List<String>>("ids")!!, call.argument<List<String>>("titles")!!)
                     result.success(null)
                 }
+                "appIcon" -> result.success(AppIcon.current(this))
+                "setAppIcon" -> {
+                    AppIcon.set(applicationContext, call.arguments as String)
+                    result.success(null)
+                }
                 "takeShared" -> thread {
                     val image = runCatching { readShared() }.getOrNull()
                     runOnUiThread { result.success(image) }
@@ -60,6 +66,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         this.channel = channel
+        Near(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     private fun takeImage(intent: Intent) {

@@ -5,7 +5,7 @@ import 'otp.dart';
 
 /// Kết quả soát các tài khoản, dùng cho trang Kiểm tra bảo mật.
 class AccountHealth {
-  AccountHealth(this.weak, this.duplicates, this.withoutRecovery);
+  AccountHealth(this.weak, this.duplicates, this.withoutRecovery, this.lowRecovery, this.unused);
 
   /// Khoá ngắn hơn 80 bit, tức dưới mức tối thiểu các dịch vụ lớn đang dùng.
   final List<Account> weak;
@@ -16,7 +16,15 @@ class AccountHealth {
   /// Chưa lưu mã dự phòng, hoặc đã dùng hết.
   final List<Account> withoutRecovery;
 
-  factory AccountHealth.of(List<Account> accounts) {
+  /// Mã dự phòng sắp hết: còn một hoặc hai mã, trong khi đã dùng ít nhất một mã.
+  final List<Account> lowRecovery;
+
+  /// Lâu không chép mã ở máy này. Lượt dùng không đồng bộ, nên chỉ tính tài khoản từng được dùng ở đây.
+  final List<Account> unused;
+
+  factory AccountHealth.of(List<Account> accounts, {DateTime? now}) {
+    final yearAgo = (now ?? DateTime.now()).subtract(const Duration(days: 365)).millisecondsSinceEpoch;
+    int left(Account a) => a.recovery.where((r) => !r.used).length;
     final groups = <String, List<Account>>{};
     for (final a in accounts) {
       final key = [a.type.name, a.algorithm.name, a.digits, a.period, a.pin, base64.encode(a.secret)].join('|');
@@ -26,7 +34,9 @@ class AccountHealth {
       // mOTP dùng khoá 64 bit theo chuẩn riêng, không tính là lỗi của người dùng.
       [for (final a in accounts) if (a.type != OtpType.motp && a.secret.length < 10) a],
       [for (final g in groups.values) if (g.length > 1) g],
-      [for (final a in accounts) if (a.recovery.every((r) => r.used)) a],
+      [for (final a in accounts) if (left(a) == 0) a],
+      [for (final a in accounts) if (left(a) > 0 && left(a) <= 2 && left(a) < a.recovery.length) a],
+      [for (final a in accounts) if (a.lastUsed > 0 && a.lastUsed < yearAgo) a]..sort((a, b) => a.lastUsed.compareTo(b.lastUsed)),
     );
   }
 }
@@ -55,9 +65,23 @@ class AccountHealth {
 }
 
 const _plain = {
-  'àáảãạăằắẳẵặâầấẩẫậ': 'a', 'èéẻẽẹêềếểễệ': 'e', 'ìíỉĩị': 'i', 'òóỏõọôồốổỗộơờớởỡợ': 'o', 'ùúủũụưừứửữự': 'u', 'ỳýỷỹỵ': 'y', 'đ': 'd',
+  'àáảãạăằắẳẵặâầấẩẫậäåāą': 'a', 'èéẻẽẹêềếểễệëēėęě': 'e', 'ìíỉĩịîïīįı': 'i', 'òóỏõọôồốổỗộơờớởỡợöøōő': 'o', 'ùúủũụưừứửữựûüūůű': 'u',
+  'ỳýỷỹỵÿ': 'y', 'đď': 'd', 'çćč': 'c', 'ğ': 'g', 'łľĺ': 'l', 'ñńň': 'n', 'řŕ': 'r', 'şșśš': 's', 'ţțť': 't', 'žźż': 'z', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe',
 };
-final _fold = {for (final e in _plain.entries) for (final c in e.key.split('')) c: e.value};
+final _fold = {for (final e in _plain.entries) for (final c in e.key.codeUnits) c: e.value};
 
 /// Chữ thường không dấu, để gõ "ca nhan" vẫn tìm thấy "Cá nhân".
-String foldText(String s) => s.toLowerCase().split('').map((c) => _fold[c] ?? c).join();
+///
+/// Chữ chép từ máy Apple hay để dấu rời khỏi chữ cái (U+0300 tới U+036F), bỏ luôn các dấu rời đó.
+String foldText(String s) {
+  final out = StringBuffer();
+  for (final c in s.toLowerCase().codeUnits) {
+    if (c < 0x80) {
+      out.writeCharCode(c);
+    } else if (c < 0x300 || c > 0x36F) {
+      final plain = _fold[c];
+      plain == null ? out.writeCharCode(c) : out.write(plain);
+    }
+  }
+  return '$out';
+}

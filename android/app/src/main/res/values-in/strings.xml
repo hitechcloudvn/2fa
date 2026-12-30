@@ -4,4 +4,9 @@
     <string name="password_maker">Pembuat sandi</string>
     <string name="widget_empty">Aktifkan Ambil kode dari layar utama di Setelan</string>
     <string name="widget_about">Ketuk akun untuk menyalin kodenya</string>
+    <string name="pair_tag">Hubungkan perangkat dengan HiTechCloud 2FA</string>
+    <string name="lock_now">Kunci sekarang</string>
+    <string name="widget_codes">Kode yang sering dipakai</string>
+    <string name="widget_bar">Tombol cepat</string>
+    <string name="widget_bar_about">Pindai kode QR, buat kata sandi, kunci aplikasi</string>
 </resources>

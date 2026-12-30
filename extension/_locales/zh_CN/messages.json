@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "在此页面填写 2FA 验证码"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "theme": {
+    "message": "主题"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "shortcuts": {
+    "message": "键盘快捷键"
+  },
+  "disconnect": {
+    "message": "断开连接"
+  },
+  "notConnected": {
+    "message": "尚未连接"
+  },
+  "themeAuto": {
+    "message": "跟随系统"
+  },
+  "bigText": {
+    "message": "放大文字"
+  },
+  "submit": {
+    "message": "填入验证码后立即提交"
+  },
+  "submitBody": {
+    "message": "如果网站在提交前还需要您做其他选择，请关闭此项。"
+  },
+  "changeShortcuts": {
+    "message": "更改快捷键"
+  },
+  "openPopup": {
+    "message": "打开扩展程序"
+  },
+  "app": {
+    "message": "此电脑上的应用"
+  },
+  "connected": {
+    "message": "已连接"
+  },
+  "forget": {
+    "message": "忘记此网站的选择"
+  },
+  "expired": {
+    "message": "验证码已过期。"
   }
 }

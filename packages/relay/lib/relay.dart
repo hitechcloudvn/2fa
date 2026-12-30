@@ -24,6 +24,7 @@ class _Reject implements Exception {
 class _Slot {
   Uint8List? bytes;
   bool used = false;
+  int waiting = 0;
   final arrived = Completer<void>();
 }
 
@@ -38,12 +39,12 @@ class RelayServer {
   /// [trustProxy] lấy địa chỉ máy khách từ `X-Forwarded-For`, chỉ bật khi đứng sau proxy của mình.
   /// [onlyGroup] chỉ nhận đúng một nhóm, để người lạ cùng mạng không ghi được gì vào máy.
   RelayServer(
-      {this.storage, this.onlyGroup, this.trustProxy = false, this.memoryLimit = 256 << 20, this.requestsPerMinute = 240, this.newGroupsPerHour = 20});
+      {this.storage, this.onlyGroup, this.trustProxy = false, this.memoryLimit = 256 << 20, this.requestsPerMinute = 240, this.newGroupsPerHour = 20, this.maxBoxes = 5000});
 
   final Directory? storage;
   final bool trustProxy;
   final String? onlyGroup;
-  final int memoryLimit, requestsPerMinute, newGroupsPerHour;
+  final int memoryLimit, requestsPerMinute, newGroupsPerHour, maxBoxes;
 
   final _boxes = <String, _Box>{};
   final _hits = <String, int>{}, _created = <String, int>{};
@@ -143,7 +144,7 @@ class RelayServer {
   Future<void> _box(HttpRequest r, String id, String name, Duration wait) async {
     if (r.method == 'PUT') {
       final bytes = await _body(r, maxBoxBytes);
-      if (!_boxes.containsKey(id) && _boxes.length >= 5000) throw _Reject(507);
+      if (!_boxes.containsKey(id) && _boxes.length >= maxBoxes) throw _Reject(507);
       if (_held + _incoming + bytes.length > memoryLimit) throw _Reject(507);
       final slot = _boxes.putIfAbsent(id, _Box.new).slots.putIfAbsent(name, _Slot.new);
       if (slot.used) throw _Reject(409);
@@ -157,9 +158,14 @@ class RelayServer {
     if (r.method != 'GET') throw _Reject(405);
     var slot = _boxes[id]?.slots[name];
     if (slot?.bytes == null && wait > Duration.zero) {
-      if (!_boxes.containsKey(id) && _boxes.length >= 5000) throw _Reject(507);
-      slot = _boxes.putIfAbsent(id, _Box.new).slots.putIfAbsent(name, _Slot.new);
+      if (!_boxes.containsKey(id) && _boxes.length >= maxBoxes) throw _Reject(507);
+      final box = _boxes.putIfAbsent(id, _Box.new);
+      slot = box.slots.putIfAbsent(name, _Slot.new);
+      slot.waiting++;
       if (!slot.used) await slot.arrived.future.timeout(wait, onTimeout: () {});
+      slot.waiting--;
+      // Chưa ai gửi gì và không còn ai chờ thì bỏ hộp đi, kẻo hỏi bừa vài nghìn mã số là hết chỗ cho người khác.
+      if (box.slots.values.every((s) => !s.used && s.waiting == 0) && identical(_boxes[id], box)) _boxes.remove(id);
     }
     final bytes = slot?.bytes;
     if (bytes == null) {

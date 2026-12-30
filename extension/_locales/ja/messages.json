@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "このページに 2FA コードを入力"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "theme": {
+    "message": "テーマ"
+  },
+  "themeLight": {
+    "message": "ライト"
+  },
+  "themeDark": {
+    "message": "ダーク"
+  },
+  "shortcuts": {
+    "message": "キーボードショートカット"
+  },
+  "disconnect": {
+    "message": "接続を解除"
+  },
+  "notConnected": {
+    "message": "未接続"
+  },
+  "themeAuto": {
+    "message": "システムに合わせる"
+  },
+  "bigText": {
+    "message": "文字を大きくする"
+  },
+  "submit": {
+    "message": "コードの入力後にそのまま送信する"
+  },
+  "submitBody": {
+    "message": "送信前にほかの選択が必要なサイトではオフにしてください。"
+  },
+  "changeShortcuts": {
+    "message": "ショートカットを変更"
+  },
+  "openPopup": {
+    "message": "拡張機能を開く"
+  },
+  "app": {
+    "message": "このパソコンのアプリ"
+  },
+  "connected": {
+    "message": "接続済み"
+  },
+  "forget": {
+    "message": "このサイトの選択を忘れる"
+  },
+  "expired": {
+    "message": "コードの有効期限が切れました。"
   }
 }

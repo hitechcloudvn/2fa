@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../platform/bridge.dart';
 import 'common.dart';
@@ -15,21 +16,26 @@ class BackgroundTiles extends StatefulWidget {
 }
 
 class _BackgroundTilesState extends State<BackgroundTiles> {
-  bool _autostart = false;
+  /// Null là máy này không làm được.
+  bool? _autostart;
 
   @override
   void initState() {
     super.initState();
-    if (Platform.isWindows) unawaited(_read());
+    unawaited(_read());
   }
 
   Future<void> _read() async {
-    final on = await Bridge.autostart();
-    if (mounted) setState(() => _autostart = on);
+    try {
+      final on = await Bridge.autostart();
+      if (mounted) setState(() => _autostart = on);
+    } on MissingPluginException {
+      // Môi trường kiểm thử không có phần mã gốc.
+    }
   }
 
   Future<void> _setAutostart(bool on) async {
-    if (!await Bridge.setAutostart(on) && mounted) context.toast(context.l10n.autostartFailed);
+    if (!await Bridge.setAutostart(on) && mounted) context.toast(Platform.isWindows ? context.l10n.autostartFailed : context.l10n.autostartRefused);
     await _read();
   }
 
@@ -43,20 +49,20 @@ class _BackgroundTilesState extends State<BackgroundTiles> {
           SwitchListTile(
             secondary: const Icon(Icons.move_to_inbox_outlined),
             title: Text(l.tray),
-            subtitle: Text(Platform.isWindows ? l.trayBodyWindows : l.trayBody),
+            subtitle: Text(Platform.isWindows ? l.trayBodyWindows : Platform.isLinux ? l.trayBodyLinux : l.trayBody),
             value: s.tray,
             onChanged: (on) {
               s.tray = on;
               // Khởi động cùng máy mà không có khay thì mỗi lần mở máy lại bật ra một cửa sổ.
-              if (!on && _autostart) unawaited(_setAutostart(false));
+              if (!on && (_autostart ?? false)) unawaited(_setAutostart(false));
             },
           ),
-          if (Platform.isWindows && s.tray)
+          if (_autostart != null && s.tray)
             SwitchListTile(
               secondary: const Icon(Icons.power_settings_new),
-              title: Text(l.autostart),
+              title: Text(Platform.isWindows ? l.autostart : l.autostartLogin),
               subtitle: Text(l.autostartBody),
-              value: _autostart,
+              value: _autostart ?? false,
               onChanged: _setAutostart,
             ),
         ],

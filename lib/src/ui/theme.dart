@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
@@ -10,13 +12,63 @@ const accentColors = <Accent, (Color light, Color dark)>{
   Accent.violet: (Color(0xFF5B4BDB), Color(0xFFB9B0FF)),
   Accent.rose: (Color(0xFFB83260), Color(0xFFFFB0C8)),
   Accent.graphite: (Color(0xFF334155), Color(0xFFC3CEDD)),
+  Accent.indigo: (Color(0xFF3730A3), Color(0xFFAAB4FF)),
+  Accent.lagoon: (Color(0xFF0B6F8A), Color(0xFF6FD3EE)),
+  Accent.forest: (Color(0xFF257039), Color(0xFF8BD99A)),
+  Accent.amber: (Color(0xFF8F5200), Color(0xFFFFC266)),
+  Accent.brick: (Color(0xFFB23A1E), Color(0xFFFFB4A0)),
+  Accent.plum: (Color(0xFF86338F), Color(0xFFF0AEF7)),
 };
 
-ThemeData buildTheme(Brightness brightness, {Accent accent = Accent.ocean, bool pureBlack = false}) {
+/// Màu cho nhãn. Thứ tự là dữ liệu đã lưu, xem `tagStyles`: chỉ thêm vào cuối.
+final tagColors = [
+  for (final a in const [Accent.ocean, Accent.lagoon, Accent.jade, Accent.forest, Accent.amber, Accent.brick, Accent.rose, Accent.plum, Accent.violet, Accent.graphite])
+    accentColors[a]!,
+];
+
+/// Tỉ lệ tương phản theo WCAG, từ 1 đến 21.
+double contrast(Color a, Color b) {
+  final x = a.computeLuminance(), y = b.computeLuminance();
+  return (max(x, y) + .05) / (min(x, y) + .05);
+}
+
+/// Đẩy độ sáng của [color] ra xa [on] cho tới khi đạt [least].
+Color readable(Color color, Color on, {double least = 4.5}) {
+  final darker = on.computeLuminance() > .18;
+  var c = HSLColor.fromColor(color);
+  while (contrast(c.toColor(), on) < least && (darker ? c.lightness > 0 : c.lightness < 1)) {
+    c = c.withLightness((c.lightness + (darker ? -.01 : .01)).clamp(0, 1));
+  }
+  return c.toColor();
+}
+
+/// Cặp màu sáng và tối từ một màu bất kỳ, luôn đọc được trên mọi nền của ứng dụng.
+(Color, Color) accentPair(Color seed) {
+  final h = HSLColor.fromColor(seed);
+  return (
+    readable(h.withLightness(h.lightness.clamp(.2, .5)).toColor(), const Color(0xFFE6EAF2)),
+    readable(h.withLightness(h.lightness.clamp(.72, .9)).toColor(), const Color(0xFF222B3C)),
+  );
+}
+
+final _themes = <Object, ThemeData>{};
+
+/// Giao diện theo tuỳ chọn. Giữ lại bản đã dựng: mọi tuỳ chọn thay đổi đều dựng lại gốc ứng dụng, mà dựng
+/// [ThemeData] tốn công và bản mới làm mọi thứ phụ thuộc vào nó phải vẽ lại.
+ThemeData themeOf(Settings s, Brightness brightness, {bool highContrast = false}) {
+  final high = highContrast || s.highContrast, custom = s.accent == Accent.custom ? s.customAccent : 0;
+  if (_themes.length > 16) _themes.clear();
+  return _themes[(brightness, s.accent, custom, s.pureBlack, high)] ??=
+      buildTheme(brightness, accent: s.accent, custom: Color(custom), pureBlack: s.pureBlack, highContrast: high);
+}
+
+ThemeData buildTheme(Brightness brightness,
+    {Accent accent = Accent.ocean, Color custom = const Color(0xFF0560E8), bool pureBlack = false, bool highContrast = false}) {
   final dark = brightness == Brightness.dark;
-  final (light, darkInk) = accentColors[accent]!;
-  final black = dark && pureBlack;
-  final scheme = ColorScheme.fromSeed(
+  var (light, darkInk) = accentColors[accent] ?? accentPair(custom);
+  if (highContrast) (light, darkInk) = (readable(light, const Color(0xFFE6EAF2), least: 7), readable(darkInk, const Color(0xFF222B3C), least: 7));
+  final black = dark && (pureBlack || highContrast);
+  var scheme = ColorScheme.fromSeed(
     seedColor: light,
     brightness: brightness,
     primary: dark ? darkInk : light,
@@ -32,6 +84,18 @@ ThemeData buildTheme(Brightness brightness, {Accent accent = Accent.ocean, bool 
     onSurfaceVariant: dark ? const Color(0xFFA3AEC0) : const Color(0xFF566173),
     outlineVariant: dark ? const Color(0xFF2A3345) : const Color(0xFFE1E6EE),
   );
+  if (highContrast) {
+    scheme = dark
+        ? scheme.copyWith(
+            onSurface: Colors.white, onSurfaceVariant: const Color(0xFFDCE3EE), outline: const Color(0xFFC3CCDA), outlineVariant: const Color(0xFF8C98AC))
+        : scheme.copyWith(
+            surface: Colors.white,
+            onSurface: Colors.black,
+            onSurfaceVariant: const Color(0xFF2A3240),
+            outline: const Color(0xFF3F4A5C),
+            outlineVariant: const Color(0xFF6B7688),
+            error: const Color(0xFF9B0000));
+  }
   final plain = ThemeData(colorScheme: scheme, fontFamily: 'BeVietnamPro');
   // Khoảng cách chữ mặc định của Material dành cho Roboto, với Be Vietnam Pro thì bị thưa.
   TextStyle? tight(TextStyle? s) => s?.copyWith(letterSpacing: 0);

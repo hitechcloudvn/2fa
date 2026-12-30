@@ -32,9 +32,13 @@ Trang không có ô nhập mã mà tiện ích nhận ra thì mã hiện lên đ
 
 **Thêm tài khoản:** trang đang hiện mã QR thiết lập 2FA thì mở tiện ích, bấm **Thêm tài khoản từ mã QR trên trang này**. Ứng dụng đọc mã rồi hỏi bạn trước khi thêm.
 
-Muốn đóng cửa sổ ứng dụng mà vẫn điền được mã thì bật **Chạy nền khi đóng cửa sổ** ngay trong trang Tiện ích trình duyệt của ứng dụng (Windows và macOS).
+Muốn đóng cửa sổ ứng dụng mà vẫn điền được mã thì bật **Chạy nền khi đóng cửa sổ** ngay trong trang Tiện ích trình duyệt của ứng dụng (Windows, macOS và Linux).
 
 Tiện ích báo ứng dụng đang khoá quá thường xuyên thì tăng thời gian ở **Cài đặt**, **Tự khoá sau khi rời ứng dụng**. Trên máy tính chọn được tới 60 phút.
+
+**Trang cài đặt của tiện ích:** bấm chuột phải vào biểu tượng tiện ích, chọn **Tuỳ chọn**. Ở đó chọn nền sáng tối, chữ to, xem hoặc ngắt kết nối, đổi phím tắt, và bật tự bấm gửi sau khi điền mã (tắt sẵn).
+
+**Chọn nhầm tài khoản cho một trang:** mở bảng ở trang đó và bấm quên ở tài khoản đã nhớ. Trong bảng, phím mũi tên để di chuyển, **Enter** để điền.
 
 **Chống trang giả:** tiện ích chỉ đưa tài khoản lên đầu khi địa chỉ trang khớp dịch vụ hoặc khớp trang bạn từng chọn. Trang quen mà bỗng hiện lời nhắc "chưa gắn với tài khoản nào" thì hãy dừng lại đọc kỹ địa chỉ.
 

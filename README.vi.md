@@ -26,18 +26,18 @@ HiTechCloud 2FA là ứng dụng xác thực hai lớp cho Android, iOS, Harmony
 
 | | |
 | --- | --- |
-| **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai |
-| **Lấy mã nhanh** | Tài khoản ghim và hay dùng nằm ở khay Windows, thanh menu Mac, tiện ích màn hình chính Android và khi nhấn giữ biểu tượng trên Android, iOS. Chạm một lần là chép mã |
+| **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai, thử mã trước khi lưu |
+| **Lấy mã nhanh** | Tài khoản ghim và hay dùng nằm ở khay Windows và Linux, thanh menu Mac, tiện ích màn hình chính Android và khi nhấn giữ biểu tượng trên Android, iOS. Chạm một lần là chép mã, vuốt thẻ để chép mã kế tiếp. Ctrl K tìm tài khoản, trang và cài đặt |
 | **Tiện ích trình duyệt** | Chrome, Edge, Brave, Opera, Firefox. Điền mã vào trang web bằng một lần bấm hoặc Alt Shift F, thêm tài khoản từ mã QR trên trang. Khoá bí mật không rời ứng dụng. [Cách cài](docs/TIEN-ICH-TRINH-DUYET.md) |
-| **Trên máy tính** | Chạy nền ở khay Windows và thanh menu Mac. Mở từ bất cứ đâu bằng Ctrl Shift F2 (Windows) hoặc ⌥⌘2 (Mac). Kéo thả ảnh mã QR và tệp sao lưu vào cửa sổ. Windows: quét mã đang hiện trên màn hình, tự cập nhật |
-| **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối |
+| **Trên máy tính** | Chạy nền ở khay Windows, Linux và thanh menu Mac. Mở từ bất cứ đâu bằng Ctrl Shift F2 (Windows) hoặc ⌥⌘2 (Mac). Kéo thả ảnh mã QR và tệp sao lưu vào cửa sổ, quét mã đang hiện trên màn hình. Cửa sổ rộng có khung chi tiết. Windows tự cập nhật |
+| **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, Bluetooth khi không có mạng, hoặc qua Internet khi có máy chủ kết nối. Android chạm NFC để ghép. Khoá phiên ghép bằng QR có thêm ML-KEM-768, chống được máy tính lượng tử |
 | **Đồng bộ nhiều máy** | Sửa ở một máy, máy khác đổi theo ngay. Ba cách: máy tính làm trạm trong mạng nội bộ, [máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) của riêng bạn, hoặc kho đám mây |
 | **Kho đám mây** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, thư mục trên máy tính |
-| **Chuyển từ ứng dụng khác** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords… |
-| **Sao lưu** | Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, in giấy. Chia mật khẩu sao lưu thành nhiều mảnh |
+| **Chuyển từ ứng dụng khác** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePass, Enpass, Keeper, Dashlane, Apple Passwords… Xuất ngược lại cho Google Authenticator, Aegis, 2FAS, Bitwarden, Stratum, andOTP |
+| **Sao lưu** | Tự ghi bản sao lưu có mật khẩu theo lịch bạn chọn, thêm một bản sang thư mục thứ hai. Xem bên trong rồi chọn từng mục để khôi phục. Phiếu khôi phục khẩn cấp để in, chia mật khẩu sao lưu thành nhiều mảnh, cất được vào thẻ NFC |
 | **Cho mượn mã** | Đưa cho người khác các mã của 5 đến 60 phút, không đưa khoá |
-| **Bảo vệ** | Mật khẩu, vân tay, khuôn mặt, tự khoá, khoá cùng máy tính, chặn chụp màn hình, tài khoản ẩn, xoá dữ liệu sau 10 lần nhập sai, kiểm tra bảo mật, nhật ký |
-| **Tiện dụng** | Tìm không cần dấu, nhãn, ghim, gom nhóm, chọn nhiều, gộp mục trùng, danh bạ chỉ chỗ bật 2FA, ba cỡ mã, mã dự phòng, tạo mật khẩu và cụm từ dễ gõ, đối chiếu mã, biểu tượng từ ảnh, 16 ngôn ngữ, năm màu nhấn, nền đen tuyền, phím tắt |
+| **Bảo vệ** | Mật khẩu, vân tay, khuôn mặt, tự khoá, khoá cùng máy tính, chặn chụp màn hình, tài khoản ẩn, che mọi mã bằng một lần bấm, xoá dữ liệu sau 10 lần nhập sai, kiểm tra bảo mật, kiểm tra mật khẩu đã lộ, nhật ký |
+| **Tiện dụng** | Ba kiểu danh sách, tìm không cần dấu, nhãn có màu và biểu tượng, ghim, gom nhóm, chọn nhiều, gộp mục trùng, biểu tượng cho 634 dịch vụ, danh bạ 205 dịch vụ chỉ chỗ bật 2FA, mã dự phòng, tạo mật khẩu, cụm từ, PIN và tên đăng nhập, đối chiếu mã, thống kê, 16 ngôn ngữ, màu nhấn tự chọn, tương phản cao, nền đen tuyền, năm biểu tượng ứng dụng, phím tắt |
 
 Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [mã đăng ký](docs/OAUTH.md) của từng nhà cung cấp.
 
@@ -81,11 +81,12 @@ flutter run
 
 ## Tình trạng
 
-1.5.0 là bản đủ tính năng. Những việc sau chưa có:
+Phiên bản hiện tại: 1.6.0. Bluetooth và NFC mới kiểm thử bằng thiết bị giả lập, chưa thử hết trên máy thật. Những việc sau chưa có:
 
 - Đưa lên các chợ ứng dụng và chợ tiện ích, ký số cho Windows và macOS. Cần tài khoản nhà phát triển.
 - Đăng nhập một chạm vào dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
 - Passkey (FIDO2) và ứng dụng đồng hồ.
+- NFC trên iPhone, cần tài khoản nhà phát triển trả phí. Máy Linux ghép được qua Bluetooth khi quét mã của máy kia, nhưng máy khác không tìm thấy nó.
 
 ## Tài liệu
 

@@ -1,8 +1,8 @@
 /**
  * Chạy trong trang web, chỉ khi người dùng vừa bấm. `code` null là chỉ chấm điểm xem khung này có ô
- * nhập mã không. Trả về 0 khi không có. Hàm phải tự đủ, vì trình duyệt chép nguyên văn nó sang trang.
+ * nhập mã không, `submit` là gửi luôn biểu mẫu sau khi điền. Trả về 0 khi không có. Hàm phải tự đủ, vì trình duyệt chép nguyên văn nó sang trang.
  */
-export function fillCode(host, code) {
+export function fillCode(host, code, submit) {
   if (location.hostname !== host) return 0; // Trang đã chuyển đi trong lúc chờ.
   const shown = (e) => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
@@ -37,14 +37,22 @@ export function fillCode(host, code) {
     e.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: v, inputType: 'insertText' }));
     e.dispatchEvent(new Event('change', { bubbles: true }));
   };
+  // Chờ một nhịp: nhiều trang tự gửi khi đủ số, lúc đó ô đã trống, bị khoá hoặc biến mất thì thôi.
+  const send = (e) => submit && setTimeout(() => e.isConnected && !e.disabled && e.value && e.form?.requestSubmit(), 400);
   // Mỗi chữ số một ô.
   const single = fields.filter((e) => e.maxLength === 1 && shown(e));
   if (single.length >= 4 && single.length <= 10 && (code === null || single.length === code.length)) {
-    if (code !== null) single.forEach((e, i) => put(e, code[i]));
+    if (code !== null) {
+      single.forEach((e, i) => put(e, code[i]));
+      send(single[0]);
+    }
     return 90;
   }
   const best = fields.map((e) => [score(e), e]).sort((a, b) => b[0] - a[0])[0];
   if (!best || !best[0]) return 0;
-  if (code !== null) put(best[1], code);
+  if (code !== null) {
+    put(best[1], code);
+    send(best[1]);
+  }
   return best[0];
 }

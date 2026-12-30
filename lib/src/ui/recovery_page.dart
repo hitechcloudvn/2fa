@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
+import '../data/activity.dart';
+import '../data/print_sheet.dart';
 import 'common.dart';
 
 /// Mã dự phòng dùng một lần của một tài khoản.
@@ -11,36 +14,30 @@ class RecoveryPage extends StatelessWidget {
   final String id;
 
   Future<void> _add(BuildContext context, Account a) async {
-    final l = context.l10n, v = context.services.vault, field = TextEditingController();
-    final text = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.recoveryAdd),
-        content: SizedBox(
-          width: 380,
-          child: TextField(
-              controller: field,
-              autofocus: true,
-              minLines: 5,
-              maxLines: 10,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(hintText: l.recoveryPaste, hintMaxLines: 3)),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, field.text), child: Text(l.save)),
-        ],
-      ),
-    );
-    if (text == null) return;
-    final known = {for (final r in a.recovery) r.code};
-    final fresh = [for (final r in RecoveryCode.parse(text)) if (!known.contains(r.code)) r];
-    if (fresh.isNotEmpty) await v.update(a.copyWith(recovery: [...a.recovery, ...fresh]));
+    final v = context.services.vault, codes = await showDialog<List<RecoveryCode>>(context: context, builder: (_) => const _AddDialog());
+    if (codes == null) return;
+    await v.edit([a], (x) {
+      final known = {for (final r in x.recovery) r.code};
+      return x.copyWith(recovery: [...x.recovery, for (final r in codes) if (!known.contains(r.code)) r]);
+    });
   }
 
-  Future<void> _mark(BuildContext context, Account a, int i, bool used) => context.services.vault.update(a.copyWith(
-      recovery: [for (final (j, r) in a.recovery.indexed) j == i ? RecoveryCode(r.code, used: used) : r]));
+  Future<void> _copyAll(BuildContext context, Account a) async {
+    await copyCode(context.services.settings, [for (final r in a.recovery) if (!r.used) r.code].join('\n'));
+    if (context.mounted) context.toast(context.l10n.ctCopied);
+  }
+
+  Future<void> _print(BuildContext context, Account a) async {
+    final s = context.services, l = context.l10n;
+    final html = buildRecoverySheet(a, title: l.recovery, help: l.recoveryHelp);
+    final name = 'recovery-${foldText(a.title).replaceAll(RegExp('[^a-z0-9]+'), '-')}.html';
+    if (!await s.vault.withoutAutoLock(() => s.device.saveFile(name, utf8.encode(html)))) return;
+    await s.vault.record(Event.exportedPlain, 1);
+    if (context.mounted) context.toast(l.ctPrinted);
+  }
+
+  Future<void> _mark(BuildContext context, Account a, int i, bool used) => context.services.vault.edit(
+      [a], (x) => x.copyWith(recovery: [for (final r in x.recovery) r.code == a.recovery[i].code ? RecoveryCode(r.code, used: used) : r]));
 
   Future<void> _use(BuildContext context, Account a, int i) async {
     final s = context.services, l = context.l10n;
@@ -63,11 +60,21 @@ class RecoveryPage extends StatelessWidget {
           appBar: AppBar(title: Text(l.recovery), actions: [
             if (list.isNotEmpty)
               IconButton(
+                  tooltip: l.ctCopyAll,
+                  icon: const Icon(Icons.copy_all_outlined),
+                  onPressed: list.every((r) => r.used) ? null : () => unawaited(_copyAll(context, a))),
+            if (list.isNotEmpty)
+              IconButton(
+                  tooltip: l.ctPrint,
+                  icon: const Icon(Icons.print_outlined),
+                  onPressed: list.every((r) => r.used) ? null : () => unawaited(_print(context, a))),
+            if (list.isNotEmpty)
+              IconButton(
                   tooltip: l.recoveryClear,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
                     if (await confirm(context, title: l.recoveryClear, body: l.recoveryClearBody, action: l.deleteForever, danger: true)) {
-                      await v.update(a.copyWith(recovery: const []));
+                      await v.edit([a], (x) => x.copyWith(recovery: const []));
                     }
                   }),
             const SizedBox(width: 8),
@@ -102,6 +109,74 @@ class RecoveryPage extends StatelessWidget {
           ]),
         );
       },
+    );
+  }
+}
+
+/// Dán mã dự phòng, xem ngay ứng dụng tách ra được những mã nào trước khi lưu.
+class _AddDialog extends StatefulWidget {
+  const _AddDialog();
+
+  @override
+  State<_AddDialog> createState() => _AddDialogState();
+}
+
+class _AddDialogState extends State<_AddDialog> {
+  final _field = TextEditingController();
+  bool _lines = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _field.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n, codes = RecoveryCode.parse(_field.text, wholeLines: _lines);
+    return AlertDialog(
+      title: Text(l.recoveryAdd),
+      scrollable: true,
+      content: SizedBox(
+        width: 400,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
+          TextField(
+              controller: _field,
+              autofocus: true,
+              minLines: 4,
+              maxLines: 8,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(hintText: l.ctRecoveryPaste, hintMaxLines: 4)),
+          if (codes.isNotEmpty) ...[
+            Text(l.ctRecoveryFound(codes.length), style: context.texts.titleSmall),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final r in codes.take(24))
+                DecoratedBox(
+                  decoration: BoxDecoration(color: context.colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(8)),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text(r.code, style: context.texts.bodySmall)),
+                ),
+              if (codes.length > 24) Text('+ ${codes.length - 24}'),
+            ]),
+          ],
+          CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(l.ctRecoveryLines),
+              value: _lines,
+              onChanged: (x) => setState(() => _lines = x!)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(onPressed: codes.isEmpty ? null : () => Navigator.pop(context, codes), child: Text(l.save)),
+      ],
     );
   }
 }

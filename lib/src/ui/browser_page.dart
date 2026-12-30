@@ -183,6 +183,7 @@ class _CodeDialogState extends State<_CodeDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.browserLink),
       content: SizedBox(
         width: 400,

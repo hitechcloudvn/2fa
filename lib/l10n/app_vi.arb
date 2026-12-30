@@ -311,7 +311,7 @@
   "synced": "Đã đồng bộ",
   "syncFailed": "Đồng bộ gặp lỗi",
   "autoBackup": "Sao lưu tự động",
-  "autoBackupBody": "Ghi một tệp có mật khẩu mỗi khi có thay đổi, giữ 10 ngày gần nhất",
+  "autoBackupBody": "Tự ghi một tệp có mật khẩu khi dữ liệu thay đổi",
   "autoBackupFooter": "Trên Android, các bản này nằm trong bản sao lưu của hệ điều hành nên có thể khôi phục sau khi cài lại. Trên thiết bị khác, hãy xuất thêm một tệp ra nơi an toàn.",
   "backupNow": "Sao lưu ngay",
   "backedUp": "Đã sao lưu",
@@ -743,7 +743,7 @@
   "copyFirst": "Chép mã của kết quả đầu tiên",
   "devices": "Thiết bị của bạn",
   "pairTitle": "Kết nối thiết bị",
-  "pairHint": "Quét mã QR hoặc nhập mã, qua Wi-Fi hoặc Internet",
+  "pairHint": "Quét mã QR hoặc nhập mã, qua Wi-Fi, Bluetooth hoặc Internet",
   "pairFooter": "Dữ liệu được mã hoá đầu cuối. Hai máy cùng hiện một mã sáu số để bạn so trước khi đồng ý.",
   "pairFromOther": "Lấy từ máy đã cài",
   "inviteTitle": "Hiện mã trên máy này",
@@ -1202,5 +1202,543 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ctAvoidLookAlikes": "Bỏ ký tự dễ nhìn nhầm",
+  "ctByAccount": "Theo từng tài khoản",
+  "ctCheckBody": "Độ mạnh, vì sao yếu, đã từng bị lộ chưa",
+  "ctCheckHelp": "Tính ngay trên máy. Mật khẩu không được lưu và không được gửi đi.",
+  "ctCheckTitle": "Kiểm tra mật khẩu",
+  "ctClipBad": "Mã đã chép nằm lại trong bộ nhớ tạm",
+  "ctCopied": "Đã chép",
+  "ctCopyAll": "Chép mọi mã chưa dùng",
+  "ctCopyLink": "Chép liên kết otpauth",
+  "ctCrackCenturies": "Hàng thế kỷ",
+  "ctCrackHours": "Vài giờ đến vài ngày",
+  "ctCrackInstant": "Gần như ngay lập tức",
+  "ctCrackMonths": "Vài tuần đến vài tháng",
+  "ctCrackTitle": "Thời gian để máy tính mạnh đoán ra",
+  "ctCrackYears": "Nhiều năm",
+  "ctDigits": "{n} chữ số",
+  "@ctDigits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctDirAdded": "Đã thêm ({n})",
+  "@ctDirAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctDirMissing": "Chưa có",
+  "ctDirNone": "Không có dịch vụ nào khớp",
+  "ctExportOld": "Lần xuất gần nhất đã lâu: {time}. Hãy xuất lại hoặc bật đồng bộ.",
+  "@ctExportOld": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ctFlawCommon": "Có từ rất hay bị thử đầu tiên",
+  "ctFlawDate": "Có ngày tháng hoặc năm",
+  "ctFlawDigits": "Chỉ có chữ số",
+  "ctFlawKeyboard": "Có dãy phím liền nhau",
+  "ctFlawRepeated": "Có đoạn lặp lại",
+  "ctFlawSequence": "Có dãy tăng hoặc giảm đều",
+  "ctFlawShort": "Ngắn hơn 12 ký tự",
+  "ctIconLetters": "Chữ viết tắt của tên",
+  "ctIconNone": "Không có biểu tượng nào khớp",
+  "ctIconRecent": "Vừa chọn gần đây",
+  "ctIgnore": "Bỏ qua mục này",
+  "ctIgnoreHelp": "Chạm vào tài khoản để xử lý. Mục không cần thiết thì bấm dấu X để bỏ qua.",
+  "ctIgnored": "Đang bỏ qua: {n}",
+  "@ctIgnored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctKeyChange": "Đổi",
+  "ctKeyChangeBody": "Mã sẽ khác từ bây giờ. Bản cũ nằm trong thùng rác 30 ngày, phòng khi khoá mới không đúng.",
+  "ctKeyChangeTitle": "Đổi khoá của tài khoản này?",
+  "ctKeyNew": "Khoá mới",
+  "ctKeyNewHelp": "Dán khoá hoặc liên kết otpauth khi dịch vụ cấp lại. Để trống là giữ khoá đang dùng.",
+  "ctKeySettings": "Khoá và thiết lập mã",
+  "ctKeyTools": "Xem và tạo mã QR 2FA",
+  "ctKeyWarning": "Chỉ đổi khi dịch vụ cấp khoá mới hoặc mã đang bị từ chối. Đổi sai thì không đăng nhập được.",
+  "ctKindCrypto": "Tiền mã hoá",
+  "ctKindDev": "Lập trình",
+  "ctKindGames": "Trò chơi",
+  "ctKindHosting": "Máy chủ, tên miền",
+  "ctKindMedia": "Phim, nhạc, sáng tạo",
+  "ctKindMoney": "Tài chính",
+  "ctKindShopping": "Mua sắm, đi lại",
+  "ctKindSocial": "Mạng xã hội",
+  "ctKindVietnam": "Việt Nam",
+  "ctKindWork": "Công việc, học tập",
+  "ctLastUsed": "Dùng lần cuối: {date}",
+  "@ctLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ctLeakAsk": "Tra trong các vụ lộ dữ liệu",
+  "ctLeakFailed": "Chưa tra được. Hãy kiểm tra kết nối mạng rồi thử lại.",
+  "ctLeakFound": "Đã lộ {n} lần. Đừng dùng mật khẩu này ở bất cứ đâu.",
+  "@ctLeakFound": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ctLeakHelp": "Chỉ tra khi bạn bấm. Ứng dụng gửi 5 ký tự đầu của bản băm tới Have I Been Pwned, nhận về danh sách có cùng 5 ký tự đó rồi so ngay trên máy. Không ai biết mật khẩu của bạn là gì.",
+  "ctLeakNone": "Chưa thấy trong vụ lộ nào đã biết",
+  "ctLeakTitle": "Đã từng bị lộ chưa?",
+  "ctLowBody": "Hãy lấy bộ mã mới ở trang bảo mật của dịch vụ trước khi hết.",
+  "ctLowTitle": "Mã dự phòng sắp hết",
+  "ctMakeHelp": "Dành cho người tự dựng dịch vụ: tạo khoá ngẫu nhiên, đưa khoá vào máy chủ, đưa mã QR cho người dùng quét.",
+  "ctMakeName": "Nhập tên dịch vụ để hiện mã QR.",
+  "ctMakeTab": "Tạo khoá mới",
+  "ctNewKey": "Tạo khoá khác",
+  "ctPaste": "Dán",
+  "ctPin": "Mã PIN",
+  "ctPinHelp": "Đã bỏ dãy dễ đoán như 1234, 1111, năm sinh và ngày tháng.",
+  "ctPrint": "Lưu trang để in",
+  "ctPrinted": "Đã lưu trang in. In xong hãy xoá tệp này.",
+  "ctReadBatch": "Đây là phần {index}/{total} của loạt mã chuyển từ Google Authenticator.",
+  "@ctReadBatch": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ctReadHelp": "Xem bên trong một mã QR hoặc liên kết mà không thêm vào ứng dụng.",
+  "ctReadLabel": "Liên kết otpauth hoặc nội dung mã QR",
+  "ctReadSpecial": "Thiết lập khác thường, vài ứng dụng xác thực sẽ hiện sai mã",
+  "ctReadTab": "Xem mã có sẵn",
+  "ctReadWeak": "Khoá quá ngắn, dễ bị dò",
+  "ctRecoveryFound": "Nhận ra {n} mã",
+  "@ctRecoveryFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctRecoveryLines": "Giữ nguyên, mỗi dòng là một mã",
+  "ctRecoveryPaste": "Dán cả đoạn dịch vụ đưa cho bạn. Ứng dụng tự tách mã, bỏ số thứ tự và lời dặn.",
+  "ctRestored": "Đã khôi phục: {n}",
+  "@ctRestored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctShowAgain": "Hiện lại",
+  "ctStats": "Thống kê sử dụng",
+  "ctStatsAccounts": "Tài khoản",
+  "ctStatsClear": "Xoá thống kê theo ngày",
+  "ctStatsDays": "Số lần chép mã trong 30 ngày",
+  "ctStatsEmpty": "Chưa có gì để thống kê. Mỗi lần chép mã trên máy này sẽ được đếm.",
+  "ctStatsHelp": "Chỉ đếm trên máy này, nằm trong kho mã hoá, không gửi đi đâu.",
+  "ctStatsKinds": "Loại dịch vụ",
+  "ctStatsMonth": "Chép mã trong 30 ngày",
+  "ctStatsTop": "Dùng nhiều nhất",
+  "ctStatsTotal": "Tổng số lần chép mã",
+  "ctTapToTurnOn": "{text}. Chạm để bật.",
+  "@ctTapToTurnOn": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ctTestApply": "Dùng thiết lập này",
+  "ctTestBad": "Không khớp. Khoá không đúng, hoặc đồng hồ hai máy lệch nhau.",
+  "ctTestHelp": "Gõ mã mà dịch vụ hoặc ứng dụng kia đang hiện để biết khoá và thiết lập đã đúng chưa.",
+  "ctTestLabel": "Mã ở nơi khác (không bắt buộc)",
+  "ctTestOk": "Khớp. Khoá và thiết lập đều đúng.",
+  "ctTestOther": "Khớp nếu đổi sang: {settings}",
+  "@ctTestOther": {
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      }
+    }
+  },
+  "ctTestTitle": "Thử mã trước khi dùng",
+  "ctUnusedBody": "Hơn một năm chưa chép mã ở máy này. Tài khoản không dùng nữa thì nên xoá ở chính dịch vụ.",
+  "ctUnusedTitle": "Lâu không dùng",
+  "ctUsernameDigits": "Thêm chữ số ở cuối",
+  "ctUsernameHelp": "Tên ngẫu nhiên đọc được, không gợi ra bạn là ai.",
+  "ctWeakFix": "Chạm để mở trang của dịch vụ, tắt rồi bật lại xác thực hai lớp để nhận khoá dài hơn.",
+  "uiLayout": "Kiểu danh sách",
+  "uiLayoutCards": "Thẻ",
+  "uiLayoutGrid": "Lưới ô",
+  "uiTap": "Khi chạm vào tài khoản",
+  "uiTapView": "Mở mã phóng to, không chép",
+  "uiTapDouble": "Chạm hai lần mới chép",
+  "uiSwipeRight": "Vuốt thẻ sang phải",
+  "uiSwipeLeft": "Vuốt thẻ sang trái",
+  "uiCopyNext": "Chép mã kế tiếp",
+  "uiNothing": "Không làm gì",
+  "uiNextEarly": "Tự chép mã kế tiếp",
+  "uiNextEarlyAt": "Khi mã còn dưới {n} giây",
+  "@uiNextEarlyAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uiCopiedNext": "Đã chép mã kế tiếp, dùng được sau {n} giây",
+  "@uiCopiedNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uiHaptic": "Rung nhẹ",
+  "uiHapticBody": "Khi chép mã, vuốt thẻ và chọn nhiều",
+  "uiContrast": "Tương phản cao",
+  "uiContrastBody": "Chữ và viền rõ hơn",
+  "uiAccentCustom": "Tự chọn màu",
+  "uiAccentHue": "Sắc màu",
+  "uiAccentVivid": "Độ tươi",
+  "uiAccentFixed": "Độ sáng được chỉnh tự động để chữ luôn dễ đọc.",
+  "uiAccentIndigo": "Chàm",
+  "uiAccentLagoon": "Xanh mòng két",
+  "uiAccentForest": "Xanh lá",
+  "uiAccentAmber": "Hổ phách",
+  "uiAccentBrick": "Đỏ gạch",
+  "uiAccentPlum": "Mận chín",
+  "uiTimer": "Kiểu đếm giờ",
+  "uiTimerRing": "Vòng tròn",
+  "uiTimerBar": "Thanh ngang",
+  "uiTimerNumber": "Chỉ hiện số",
+  "uiBrand": "Vạch màu của dịch vụ",
+  "uiBrandBody": "Ở mép trái thẻ, để nhận ra dịch vụ nhanh hơn",
+  "uiPrivacyOn": "Che mọi mã và tên",
+  "uiPrivacyOff": "Thôi che",
+  "uiMasked": "Tài khoản đang che, chạm để xem",
+  "uiRecent": "Vừa dùng",
+  "uiTagsAll": "Có đủ các nhãn",
+  "uiTagsAny": "Có một trong các nhãn",
+  "uiTagStyle": "Màu và biểu tượng của nhãn",
+  "uiTagColorN": "Màu {n}",
+  "@uiTagColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uiTagIconN": "Biểu tượng {n}",
+  "@uiTagIconN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uiPalette": "Tìm nhanh",
+  "uiPaletteHint": "Tài khoản, trang hoặc thao tác",
+  "uiPane": "Khung chi tiết",
+  "uiPaneBody": "Hiện bên phải khi cửa sổ đủ rộng",
+  "uiPaneEmpty": "Chọn một tài khoản để xem chi tiết",
+  "uiNeverUsed": "Chưa chép mã lần nào",
+  "uiUsedTimes": "Số lần chép mã: {n}",
+  "@uiUsedTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uiFind": "Tìm trong cài đặt",
+  "uiFindNone": "Không có cài đặt nào khớp",
+  "uiGroupList": "Danh sách và thẻ",
+  "uiGroupActions": "Chạm, vuốt và chép",
+  "uiPreview": "Xem trước",
+  "uiKeyMove": "Di chuyển trong danh sách",
+  "uiKeyCopy": "Chép mã đang chọn, hoặc kết quả đầu tiên",
+  "viaBluetooth": "Qua Bluetooth",
+  "viaNfc": "Chạm NFC",
+  "nfcTapHint": "Hoặc áp lưng hai điện thoại Android đang mở khoá vào nhau.",
+  "bluetoothOff": "Bluetooth đang tắt. Nếu hai máy không chung mạng Wi-Fi, hãy bật Bluetooth trên cả hai.",
+  "bluetoothDenied": "Ứng dụng chưa được phép dùng Bluetooth. Hãy cho phép trong cài đặt để ghép máy khi không có mạng.",
+  "nearOpenSettings": "Mở cài đặt",
+  "nfcRead": "Đọc thẻ NFC",
+  "nfcReadHint": "Thẻ có tài khoản, hoặc điện thoại đang hiện mã kết nối",
+  "nfcReadBody": "Áp thẻ hoặc điện thoại kia vào lưng máy này.",
+  "nfcWrite": "Ghi vào thẻ NFC",
+  "nfcWriteBody": "Áp thẻ NFC vào lưng máy và giữ yên. Ai chạm được vào thẻ là đọc được mảnh này, nên hãy cất kỹ như bản in.",
+  "nfcWritten": "Đã ghi mảnh {index} vào thẻ và kiểm tra lại",
+  "@nfcWritten": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "nfcOff": "NFC đang tắt",
+  "nfcOffBody": "Hãy bật NFC trong cài đặt của điện thoại rồi thử lại.",
+  "nfcEmpty": "Thẻ này không có nội dung dùng được. Hãy thử thẻ khác.",
+  "nfcUsed": "Thẻ này đang có nội dung khác. Ghi đè thì nội dung cũ sẽ mất.",
+  "nfcLocked": "Thẻ này không ghi được. Hãy thử thẻ khác.",
+  "nfcSmall": "Thẻ này không đủ chỗ. Hãy dùng loại lớn hơn, ví dụ NTAG215.",
+  "nfcFailed": "Thẻ rời máy quá sớm. Hãy áp lại và giữ yên.",
+  "nfcReplace": "Ghi đè",
+  "tapToPair": "Kết nối với {device}?",
+  "@tapToPair": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToPairBody": "Chỉ tiếp tục khi bạn đang cầm cả hai máy và máy kia đang hiện mã kết nối. Sau đó bạn vẫn phải so sáu số.",
+  "tapOther": "Chạm vào máy kia (NFC)",
+  "myDeviceName": "Tên máy này",
+  "myDeviceNameBody": "Máy kia sẽ hiện tên này khi bạn ghép hai máy.",
+  "myDeviceNameReset": "Dùng lại tên mặc định",
+  "pairedTitle": "Máy đã ghép",
+  "pairedFooter": "Danh sách này được mã hoá và chỉ nằm trên máy này. Thấy máy lạ thì hãy thiết lập lại xác thực hai lớp trên trang của các tài khoản.",
+  "pairedForget": "Bỏ {device} khỏi danh sách?",
+  "@pairedForget": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "pairedForgetBody": "Chỉ xoá dòng này ở đây. Tài khoản máy kia đã nhận vẫn còn trên máy đó, và việc đồng bộ đã bật vẫn chạy tiếp.",
+  "pairedForgetAction": "Bỏ khỏi danh sách",
+  "pairedPartial": "Chỉ chuyển vài tài khoản đã chọn",
+  "quantumSafe": "Kết nối này chống được cả máy tính lượng tử sau này (X25519 và ML-KEM-768).",
+  "quantumOld": "Máy kia dùng bản ứng dụng cũ. Kết nối vẫn mã hoá theo cách thông thường (X25519), nhưng chưa chống được máy tính lượng tử sau này. Hãy cập nhật ứng dụng trên máy kia.",
+  "quantumSafeShort": "Chống được máy tính lượng tử",
+  "quantumOldShort": "Mã hoá thông thường (máy kia dùng bản cũ)",
+  "keepNeedsLan": "Máy này cần nối Wi-Fi hoặc mạng nội bộ thì mới bật được.",
+  "bluetoothJoinOnly": "Máy tính này không cho máy khác tìm qua Bluetooth được. Nếu hai máy không chung mạng, hãy hiện mã trên máy kia rồi nhập ở đây.",
+  "trayBodyLinux": "Ứng dụng nằm ở khay hệ thống, tiện ích trình duyệt vẫn lấy được mã. Máy không có khay thì mở lại ứng dụng để hiện cửa sổ.",
+  "autostartLogin": "Khởi động cùng máy tính",
+  "autostartRefused": "Không đổi được. Hệ điều hành đã từ chối.",
+  "screenDenied": "Hệ điều hành chưa cho chụp màn hình. Hãy thử lại và bấm đồng ý, hoặc chụp ảnh màn hình rồi chọn ảnh.",
+  "screenDeniedMac": "macOS chưa cho ứng dụng xem màn hình. Mở Cài đặt hệ thống, Quyền riêng tư & Bảo mật, Ghi màn hình, bật HiTechCloud 2FA rồi mở lại ứng dụng.",
+  "appIcon": "Biểu tượng ứng dụng",
+  "appIconMoves": "Đổi xong, biểu tượng có thể chuyển sang chỗ khác trên màn hình chính.",
+  "appIconFailed": "Máy này không đổi được biểu tượng.",
+  "appIconWhite": "Trắng",
+  "appIconNight": "Đêm",
+  "appIconOcean": "Xanh biển",
+  "appIconJade": "Ngọc bích",
+  "appIconKey": "Chìa khoá, không có logo",
+  "cmpTitle": "Nội dung bản sao lưu",
+  "cmpOk": "Tệp tốt, có {count} tài khoản",
+  "@cmpOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cmpSame": "Giống hệt dữ liệu đang dùng",
+  "cmpHelp": "Chỉ những mục bạn chọn mới thay đổi. Không có gì bị xoá.",
+  "cmpRestore": "Khôi phục {count} mục",
+  "@cmpRestore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cmpMissing": "Không còn trong ứng dụng",
+  "cmpTrashed": "Đang ở trong thùng rác",
+  "cmpNewer": "Bản sao lưu mới hơn",
+  "cmpOlder": "Ứng dụng đang có bản mới hơn",
+  "cmpTwin": "Trùng khoá với một tài khoản đang có",
+  "cmpEqual": "Không khác gì",
+  "cmpChanged": "Khác: {fields}",
+  "@cmpChanged": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "histFile": "Kiểm tra một tệp sao lưu",
+  "histFileBody": "Thử mở và so với dữ liệu đang dùng, chưa đổi gì cả",
+  "histAll": "Thử mở tất cả các bản",
+  "histGood": "Mở được",
+  "histBad": "Không mở được bằng mật khẩu hiện tại",
+  "histCopy": "Lưu ra nơi khác",
+  "histHelp": "Chạm vào một bản để xem bên trong và chọn mục cần khôi phục.",
+  "bakOptions": "Tuỳ chọn sao lưu",
+  "bakOptionsBody": "Lịch, số bản giữ lại, lời nhắc",
+  "bakSchedule": "Khi nào sao lưu",
+  "bakOnChange": "Mỗi khi có thay đổi",
+  "bakDaily": "Mỗi ngày",
+  "bakWeekly": "Mỗi tuần",
+  "bakKeep": "Số bản giữ lại",
+  "bakKeepHelp": "Bản nhiều tài khoản nhất trong 90 ngày luôn được giữ",
+  "bakSecond": "Thư mục sao lưu thứ hai",
+  "bakSecondNone": "Ghi thêm một bản sang ổ khác hoặc USB",
+  "bakSecondSame": "Hãy chọn thư mục khác thư mục chính",
+  "remHelp": "Lời nhắc hiện ở đầu danh sách mã, không gửi thông báo.",
+  "remDays": "Mỗi {n} ngày",
+  "@remDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "remCopyEvery": "Nhắc cất bản sao ngoài máy",
+  "remCopyTitle": "Bản sao ngoài máy đã cũ",
+  "remCopyBody": "Hãy xuất một tệp sao lưu mới và cất ở nơi khác, phòng khi mất máy.",
+  "remPassEvery": "Hỏi lại mật khẩu sao lưu",
+  "remPassTitle": "Bạn còn nhớ mật khẩu sao lưu không?",
+  "remPassBody": "Gõ lại một lần cho chắc. Quên mật khẩu này thì không mở được bản sao lưu nào.",
+  "remPassTry": "Thử ngay",
+  "remPassOk": "Đúng rồi, bạn vẫn nhớ",
+  "remPassForgot": "Nếu quên, hãy đặt mật khẩu sao lưu mới ngay khi ứng dụng còn mở được.",
+  "kitTitle": "Phiếu khôi phục khẩn cấp",
+  "kitBody": "In ra giấy cách lấy lại mã khi mất máy",
+  "kitHelp": "Tờ giấy này không có khoá hay mã nào. Hãy in ra và cất cùng giấy tờ quan trọng, để bạn hoặc người nhà biết cần làm gì.",
+  "kitServices": "Các dịch vụ đang dùng 2FA",
+  "kitServicesBody": "Chỉ có tên dịch vụ, không có tài khoản ẩn",
+  "kitPlaces": "Nơi cất bản sao lưu",
+  "kitPassword": "In cả mật khẩu sao lưu",
+  "kitPasswordBody": "Ai có tờ giấy này và một bản sao lưu đều mở được mọi mã của bạn. Hãy cất ở nơi có khoá.",
+  "kitSave": "Lưu trang để in",
+  "kitHow": "Cách lấy lại mã",
+  "kitStep1": "Cài HiTechCloud 2FA trên một máy khác.",
+  "kitStep2": "Ở màn hình đầu tiên, chọn “{button}” rồi chọn bản sao lưu mới nhất.",
+  "@kitStep2": {
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "kitStep3": "Nhập mật khẩu sao lưu.",
+  "kitStep4": "Nếu không mở được, hãy đăng nhập từng dịch vụ bằng mã dự phòng của dịch vụ đó rồi thiết lập lại 2FA.",
+  "kitWrite": "Mật khẩu sao lưu, hoặc nơi cất mật khẩu",
+  "evKit": "Lưu phiếu khôi phục khẩn cấp",
+  "evSyncEdited": "Sửa máy chủ đồng bộ {name}",
+  "@evSyncEdited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synDetails": "Chi tiết đồng bộ",
+  "synPause": "Tạm dừng đồng bộ",
+  "synPauseBody": "Máy này chỉ đồng bộ khi bạn bấm Đồng bộ ngay",
+  "synPaused": "Đồng bộ đang tạm dừng",
+  "synWhen": "Khi nào đồng bộ",
+  "synHours": "{n} giờ",
+  "@synHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "synTest": "Thử kết nối",
+  "synTestOk": "Đọc và ghi được",
+  "synTestFound": "Đọc và ghi được. Ở đây đã có dữ liệu đồng bộ.",
+  "synEdit": "Sửa thông tin máy chủ",
+  "synKeepSecret": "Để trống nếu không đổi",
+  "synLog": "Các lần gần đây",
+  "synNone": "Không có gì mới",
+  "synIn": "Nhận thay đổi",
+  "synOut": "Gửi thay đổi",
+  "actLock": "Khoá và mật khẩu",
+  "actOut": "Đưa mã ra ngoài",
+  "actData": "Nhập, khôi phục, xoá",
+  "actDevices": "Đồng bộ và thiết bị",
+  "actSave": "Lưu nhật ký ra tệp CSV",
+  "expWhich": "Tài khoản cần xuất",
+  "expApps": "Tệp cho ứng dụng 2FA khác",
+  "expAppsHelp": "Nên đặt mật khẩu cho tệp: ứng dụng nhận sẽ hỏi đúng mật khẩu đó khi nhập.",
+  "expFor": "Tệp cho {app}",
+  "@expFor": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "expLocked": "Có mật khẩu",
+  "expLockedBody": "{app} sẽ hỏi mật khẩu khi nhập tệp",
+  "@expLockedBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "expOpen": "Không có mật khẩu",
+  "expCsv": "Bảng CSV",
+  "expCsvBody": "Theo cột của 1Password, mở được bằng Excel",
+  "expQr": "Ảnh mã QR (ZIP)",
+  "expQrBody": "Mỗi tài khoản một ảnh, ứng dụng nào cũng quét được",
+  "expLeft": "{app} không đọc được {count} tài khoản",
+  "@expLeft": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expLeftBody": "Sẽ không có trong tệp: {names}",
+  "@expLeftBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "expRest": "Xuất phần còn lại",
+  "expNone": "{app} không đọc được tài khoản nào đã chọn",
+  "@expNone": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "impMany": "Có thể chọn nhiều tệp cùng lúc.",
+  "impFiles": "{count} tệp",
+  "@impFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "how1Password": "Trên máy tính, chọn Tệp (File), Xuất (Export), rồi chọn tài khoản. Nhận tệp .1pux và .csv. Ứng dụng chỉ lấy mã 2FA, không giữ mật khẩu. Nhớ xoá tệp sau khi nhập.",
+  "howKeePass": "Chọn thẳng tệp .kdbx rồi nhập mật khẩu, không cần xuất gì. Tệp phải là KDBX 4 và không dùng kèm tệp khoá. Nếu không được, hãy xuất ra XML hoặc CSV. Mục trong thùng rác được bỏ qua.",
+  "howManagers": "Vào phần cài đặt của ứng dụng đó, tìm mục Xuất dữ liệu và chọn dạng không mã hoá: JSON với Proton Pass, Enpass, Keeper và 2FAuth, ZIP hoặc CSV với Dashlane. Chọn thẳng tệp ZIP, không cần giải nén. Nhớ xoá tệp sau khi nhập."
 }

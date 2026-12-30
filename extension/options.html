@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>HiTechCloud 2FA</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="options">
+    <header>
+      <img src="icons/48.png" alt="" width="26" height="26" />
+      <h1 data-t="settings"></h1>
+    </header>
+    <main>
+      <fieldset id="theme">
+        <legend data-t="theme"></legend>
+        <label><input type="radio" name="theme" value="" /><span data-t="themeAuto"></span></label>
+        <label><input type="radio" name="theme" value="light" /><span data-t="themeLight"></span></label>
+        <label><input type="radio" name="theme" value="dark" /><span data-t="themeDark"></span></label>
+      </fieldset>
+      <label class="line"><input type="checkbox" id="big" /><span data-t="bigText"></span></label>
+      <label class="line"><input type="checkbox" id="submit" /><span><span data-t="submit"></span><small data-t="submitBody"></small></span></label>
+      <h2 data-t="shortcuts"></h2>
+      <dl id="keys"></dl>
+      <button id="change" class="add" data-t="changeShortcuts"></button>
+      <h2 data-t="app"></h2>
+      <p id="state" role="status"></p>
+      <button id="disconnect" class="add" data-t="disconnect" hidden></button>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

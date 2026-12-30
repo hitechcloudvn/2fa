@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mã của thẻ NFC Forum Type 4. Màn hình phải mở khoá thì máy khác mới đọc được. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/pair_tag"
+    android:requireDeviceUnlock="true">
+    <aid-group
+        android:category="other"
+        android:description="@string/pair_tag">
+        <aid-filter android:name="D2760000850101" />
+    </aid-group>
+</host-apdu-service>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gắn việc ở QuickAccess.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/quick_background"
+    android:clipToOutline="true"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/scan"
+        style="@style/BarButton"
+        android:contentDescription="@string/scan_qr"
+        android:src="@drawable/ic_scan" />
+
+    <ImageView
+        android:id="@+id/password"
+        style="@style/BarButton"
+        android:contentDescription="@string/password_maker"
+        android:src="@drawable/ic_password" />
+
+    <ImageView
+        android:id="@+id/lock"
+        style="@style/BarButton"
+        android:contentDescription="@string/lock_now"
+        android:src="@drawable/ic_lock" />
+</LinearLayout>

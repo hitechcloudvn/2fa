@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "กรอกรหัส 2FA ในหน้านี้"
+  },
+  "settings": {
+    "message": "การตั้งค่า"
+  },
+  "theme": {
+    "message": "ธีม"
+  },
+  "themeLight": {
+    "message": "สว่าง"
+  },
+  "themeDark": {
+    "message": "มืด"
+  },
+  "shortcuts": {
+    "message": "แป้นพิมพ์ลัด"
+  },
+  "disconnect": {
+    "message": "ยกเลิกการเชื่อมต่อ"
+  },
+  "notConnected": {
+    "message": "ยังไม่ได้เชื่อมต่อ"
+  },
+  "themeAuto": {
+    "message": "ตามระบบ"
+  },
+  "bigText": {
+    "message": "ตัวอักษรใหญ่ขึ้น"
+  },
+  "submit": {
+    "message": "ส่งทันทีหลังกรอกรหัส"
+  },
+  "submitBody": {
+    "message": "ปิดหากเว็บไซต์ต้องให้เลือกอย่างอื่นก่อนส่ง"
+  },
+  "changeShortcuts": {
+    "message": "เปลี่ยนปุ่มลัด"
+  },
+  "openPopup": {
+    "message": "เปิดส่วนขยาย"
+  },
+  "app": {
+    "message": "แอปในคอมพิวเตอร์เครื่องนี้"
+  },
+  "connected": {
+    "message": "เชื่อมต่อแล้ว"
+  },
+  "forget": {
+    "message": "ลืมตัวเลือกของเว็บไซต์นี้"
+  },
+  "expired": {
+    "message": "รหัสหมดอายุแล้ว"
   }
 }

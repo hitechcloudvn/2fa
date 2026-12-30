@@ -179,6 +179,10 @@ void main() {
 
     await s1.changePassword('mật khẩu 2');
     await s2.run();
+    // Máy chậm thì lượt hẹn sẵn chen vào trước, và lượt vừa gọi được xếp chạy tiếp theo.
+    while (s2.state == SyncState.running) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     expect([s2.state, s2.error], [SyncState.failed, isA<WrongPasswordException>()]);
   });
 

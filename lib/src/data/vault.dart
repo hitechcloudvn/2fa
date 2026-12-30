@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../platform/device.dart';
+import 'usage.dart';
 
 enum VaultStatus {
   loading,
@@ -99,17 +100,13 @@ class Vault extends ChangeNotifier {
 
   /// Tạo kho mới. Nếu máy không có kho khoá dùng được thì bắt buộc phải có [password].
   Future<void> create({String? password}) async {
-    if (await _path.exists()) {
-      // Không xoá kho cũ đã mất khoá, chỉ dời sang bên.
-      await _path.rename('${_path.path}.lost-${DateTime.now().millisecondsSinceEpoch}');
-    }
-    final key = VaultFile.newKey();
-    _password = password == null ? null : await VaultFile.wrapKey(key, password);
-    if (password == null) {
-      await _storeKey(key);
-    } else {
-      await _forgetDeviceKey();
-    }
+    final key = VaultFile.newKey(), slot = password == null ? null : await VaultFile.wrapKey(key, password);
+    if (password == null) await _storeKey(key);
+    // Không xoá kho cũ đã mất khoá, chỉ dời sang bên. Chỉ dời khi khoá mới đã có chỗ cất: máy không cất được khoá mà
+    // người dùng lại thôi không đặt mật khẩu thì kho cũ phải còn nguyên để thử lại.
+    if (await _path.exists()) await _path.rename('${_path.path}.lost-${DateTime.now().millisecondsSinceEpoch}');
+    if (password != null) await _forgetDeviceKey();
+    _password = slot;
     _deviceAuth = false;
     _key = key;
     _all = const [];
@@ -282,19 +279,24 @@ class Vault extends ChangeNotifier {
 
   Future<void> updateAll(List<Account> items) {
     final m = {for (final a in items) a.id: a};
-    return _change([for (final x in _all) m[x.id]?.edited() ?? x]);
+    // Mốc mới phải lớn hơn cả mốc đang có trong kho, không thì lần gộp sau bản cũ lại thắng.
+    return _change([for (final x in _all) if (m[x.id] case final y?) y.copyWith(updatedAt: max(x.updatedAt, y.updatedAt)).edited() else x]);
+  }
+
+  /// Sửa bản đang nằm trong kho của [items]. Bản mà trang hay bảng chọn đang giữ có thể đã cũ: ghi thẳng nó xuống là đè
+  /// mất tên, mã dự phòng hay bộ đếm vừa đồng bộ về.
+
+  Future<void> edit(Iterable<Account> items, Account Function(Account) change) {
+    final ids = {for (final a in items) a.id};
+    return updateAll([for (final x in _all) if (ids.contains(x.id) && !x.purged) change(x)]);
   }
 
   Future<void> moveToTrash(List<Account> items) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    return updateAll([for (final a in items) a.copyWith(deletedAt: () => now)]);
+    return edit(items, (a) => a.copyWith(deletedAt: () => a.deletedAt ?? now));
   }
 
-  /// Lấy bản đang nằm trong kho, vì bản người gọi giữ có thể đã cũ.
-  Future<void> restoreFromTrash(List<Account> items) {
-    final ids = {for (final a in items) a.id};
-    return updateAll([for (final x in _all) if (ids.contains(x.id) && x.inTrash) x.copyWith(deletedAt: () => null)]);
-  }
+  Future<void> restoreFromTrash(List<Account> items) => edit(items, (a) => a.copyWith(deletedAt: () => null));
 
   Future<void> deleteForever(List<Account> items) {
     final ids = {for (final a in items) a.id};
@@ -309,21 +311,35 @@ class Vault extends ChangeNotifier {
     ]);
   }
 
-  Future<void> markUsed(Account a) => _change([
-        for (final x in _all)
-          x.id == a.id
-              ? x.copyWith(usageCount: x.usageCount + 1, lastUsed: DateTime.now().millisecondsSinceEpoch)
-              : x,
-      ], content: false);
-
-  /// Nhận kết quả đồng bộ. Gộp lần nữa vì người dùng có thể vừa sửa trong lúc đang tải.
-  Future<void> applySync(List<Account> merged) async {
-    if (status != VaultStatus.unlocked) return;
-    final next = mergeAccounts(_all, merged);
-    if (!sameAccounts(next, _all)) await _change(next, content: false);
+  Future<void> markUsed(Account a) {
+    _local[usageKey] = countUsage(_local[usageKey], DateTime.now());
+    return _change([
+      for (final x in _all)
+        x.id == a.id
+            ? x.copyWith(usageCount: x.usageCount + 1, lastUsed: DateTime.now().millisecondsSinceEpoch)
+            : x,
+    ], content: false);
   }
 
-  bool isDuplicate(Account a) => accounts.any((x) => x.sameSecretAs(a));
+  /// Bản đang nằm trong kho của [id], null nếu không còn.
+  Account? find(String id) => _all.where((a) => a.id == id && !a.purged).firstOrNull;
+
+  /// Đổi khoá hoặc thiết lập mã của một tài khoản. Bản trước đó vào thùng rác, để còn lấy lại được nếu khoá mới sai.
+  Future<void> replaceKey(Account before, Account after) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _change([..._all, before.copyWith(id: newId(), pinned: false, updatedAt: now, deletedAt: () => now)]);
+    await update(after);
+  }
+
+  /// Nhận kết quả đồng bộ. Gộp lần nữa vì người dùng có thể vừa sửa trong lúc đang tải. [content] là dữ liệu tới từ
+  /// đường khác, như ghép máy, nên còn phải sao lưu và đẩy lên nơi đồng bộ.
+  Future<void> applySync(List<Account> merged, {bool content = false}) async {
+    if (status != VaultStatus.unlocked) return;
+    final next = mergeAccounts(_all, merged);
+    if (!sameAccounts(next, _all)) await _change(next, content: content);
+  }
+
+  bool isDuplicate(Account a) => _all.any((x) => x.isActive && x.sameSecretAs(a));
 
   /// Xoá toàn bộ dữ liệu trên máy này.
   Future<void> wipe() async {
