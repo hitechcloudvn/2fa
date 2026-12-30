@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Fill in two-factor codes from HiTechCloud 2FA on your own computer."
+  },
+  "code": {
+    "message": "Connection code"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "connectBody": {
+    "message": "On this computer, open HiTechCloud 2FA, go to Browser extension, choose Connect a browser, then paste the code here."
+  },
+  "badCode": {
+    "message": "The code is wrong or has expired. Create a new one in the app."
+  },
+  "noApp": {
+    "message": "The app was not found. Open HiTechCloud 2FA on this computer."
+  },
+  "locked": {
+    "message": "The app is locked. Unlock it and try again."
+  },
+  "unlinked": {
+    "message": "This browser was removed from the app. Connect it again."
+  },
+  "refused": {
+    "message": "You refused in the app."
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "waiting": {
+    "message": "Please approve in the HiTechCloud 2FA app."
+  },
+  "filled": {
+    "message": "Code filled in"
+  },
+  "noField": {
+    "message": "No code field was found on this page. Copy the code and paste it yourself."
+  },
+  "others": {
+    "message": "Other accounts"
+  },
+  "newSite": {
+    "message": "This site is not linked to any account yet. Read the address above carefully before choosing: fake sites often use similar addresses."
+  },
+  "copy": {
+    "message": "Copy code"
+  },
+  "copied": {
+    "message": "Code copied"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "none": {
+    "message": "No matching accounts"
+  }
+}

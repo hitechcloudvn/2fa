@@ -10,7 +10,9 @@ import '../platform/bridge.dart';
 import 'account_card.dart';
 import 'account_menu.dart';
 import 'add_flow.dart';
+import 'browser_page.dart';
 import 'common.dart';
+import 'directory_page.dart';
 import 'edit_page.dart';
 import 'export_page.dart';
 import 'health_page.dart';
@@ -41,6 +43,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Các tài khoản đang chọn. Rỗng là không ở chế độ chọn nhiều.
   final _picked = <String>{};
+
+  /// Thứ tự đang hiện trên màn hình, cho phím tắt chép mã.
+  List<Account> _shown = const [];
 
   /// Chỉ lượt hiện đầu tiên mới trượt vào, cuộn lại thì hiện ngay.
   bool _entering = true;
@@ -76,6 +81,20 @@ class _HomePageState extends State<HomePage> {
     final tags = parseTags(text);
     await v.updateAll([for (final a in chosen) a.copyWith(tags: {...a.tags, ...tags}.toList())]);
     if (mounted) setState(_picked.clear);
+  }
+
+  Future<void> _pinChosen() async {
+    final chosen = _chosen, pin = !chosen.every((a) => a.pinned);
+    await context.services.vault.updateAll([for (final a in chosen) a.copyWith(pinned: pin)]);
+    if (mounted) setState(_picked.clear);
+  }
+
+  Future<void> _hideChosen() async {
+    final l = context.l10n, v = context.services.vault, chosen = _chosen;
+    await v.updateAll([for (final a in chosen) a.copyWith(hidden: true)]);
+    if (!mounted) return;
+    context.toast(l.hiddenDone(chosen.map((a) => a.title).join(', ')));
+    setState(_picked.clear);
   }
 
   Future<void> _exportChosen() async {
@@ -114,12 +133,41 @@ class _HomePageState extends State<HomePage> {
       });
   }
 
+  /// Chia [list] đã sắp xếp thành các nhóm có tên. Tài khoản nhiều nhãn hiện ở từng nhãn.
+  List<(String?, List<Account>)> _groups(List<Account> list, ListGroup by) {
+    // Đang lọc theo một nhãn thì gom theo nhãn không còn ý nghĩa.
+    if (by == ListGroup.none || (by == ListGroup.tag && _tag != null)) return [(null, list)];
+    final l = context.l10n, names = <String, String>{}, groups = <String, List<Account>>{};
+    for (final a in list) {
+      if (a.pinned) continue;
+      for (final n in by == ListGroup.service ? [a.title] : a.tags) {
+        names.putIfAbsent(foldText(n), () => n);
+        (groups[foldText(n)] ??= []).add(a);
+      }
+    }
+    final pinned = [for (final a in list) if (a.pinned) a];
+    final rest = [for (final a in list) if (by == ListGroup.tag && !a.pinned && a.tags.isEmpty) a];
+    return [
+      if (pinned.isNotEmpty) (l.pinned, pinned),
+      for (final k in groups.keys.toList()..sort()) (names[k]!.isEmpty ? l.unnamed : names[k], groups[k]!),
+      if (rest.isNotEmpty) (l.listNoTag, rest),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.services, l = context.l10n;
     SingleActivator key(LogicalKeyboardKey k) => SingleActivator(k, control: !useMeta, meta: useMeta);
     return CallbackShortcuts(
       bindings: {
+        for (final (i, k) in const [
+          LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, //
+          LogicalKeyboardKey.digit4, LogicalKeyboardKey.digit5, LogicalKeyboardKey.digit6,
+          LogicalKeyboardKey.digit7, LogicalKeyboardKey.digit8, LogicalKeyboardKey.digit9,
+        ].indexed)
+          key(k): () {
+            if (i < _shown.length) unawaited(copyAccountCode(context, _shown[i]));
+          },
         key(LogicalKeyboardKey.keyF): _focus.requestFocus,
         key(LogicalKeyboardKey.keyN): () => showAddSheet(context),
         key(LogicalKeyboardKey.keyL): () => unawaited(s.vault.lock()),
@@ -171,7 +219,8 @@ class _HomePageState extends State<HomePage> {
     final s = context.services, l = context.l10n;
     final all = s.vault.accounts, tags = s.vault.tags;
     if (_tag != null && !tags.contains(_tag)) _tag = null;
-    final list = _visible(all, s.settings);
+    final list = _visible(all, s.settings), groups = _groups(list, s.settings.listGroup);
+    _shown = [for (final (_, g) in groups) ...g];
     final now = clockOf(s.settings);
     // Thẻ gọn chỉ một hàng nên cần rộng hơn mới chia cột.
     final cardWidth = s.settings.compact ? 440 : 400, gap = s.settings.compact ? 8.0 : 12.0;
@@ -189,6 +238,9 @@ class _HomePageState extends State<HomePage> {
                     count: _picked.length,
                     onClose: () => setState(_picked.clear),
                     onAll: () => setState(() => _picked.addAll([for (final a in list) a.id])),
+                    pinned: _chosen.every((a) => a.pinned),
+                    onPin: () => unawaited(_pinChosen()),
+                    onHide: () => unawaited(_hideChosen()),
                     onTag: () => unawaited(_tagChosen()),
                     onExport: () => unawaited(_exportChosen()),
                     onSend: () => unawaited(_sendChosen()),
@@ -200,7 +252,7 @@ class _HomePageState extends State<HomePage> {
                     showMenu: !wide,
                     // Gõ vài chữ rồi Enter là có mã, không cần rời bàn phím.
                     onSubmit: () {
-                      if (_query.text.isNotEmpty && list.isNotEmpty) unawaited(copyAccountCode(context, list.first));
+                      if (_query.text.isNotEmpty && _shown.isNotEmpty) unawaited(copyAccountCode(context, _shown.first));
                     },
                   ),
           ),
@@ -231,38 +283,55 @@ class _HomePageState extends State<HomePage> {
         SliverFillRemaining(
             hasScrollBody: false,
             child: Center(child: Text(l.noMatch, style: TextStyle(color: context.colors.onSurfaceVariant))))
-      else
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-          sliver: SliverLayoutBuilder(builder: (context, box) {
-            final columns = (box.crossAxisExtent / cardWidth).floor().clamp(1, 4);
-            // Chia hàng thay vì dùng lưới cố định chiều cao, để cỡ chữ lớn không bị cắt.
-            return SliverList.builder(
-              itemCount: (list.length + columns - 1) ~/ columns,
-              itemBuilder: (context, row) => Padding(
-                padding: EdgeInsets.only(bottom: gap),
-                child: Row(spacing: gap, children: [
-                  for (var i = row * columns; i < (row + 1) * columns; i++)
-                    Expanded(
-                      child: i >= list.length
-                          ? const SizedBox()
-                          : AccountCard(
-                              key: ValueKey(list[i].id),
-                              account: list[i],
-                              tick: _tick,
-                              now: now,
-                              // Dùng context của trang: context của thẻ mất ngay khi tài khoản bị xoá, kéo theo nút Hoàn tác.
-                              onMenu: () => showAccountMenu(this.context, list[i], onSelect: () => _pick(list[i])),
-                              onPick: () => _pick(list[i]),
-                              selected: _picked.isEmpty ? null : _picked.contains(list[i].id),
-                              entrance: _entering ? i : null,
-                            ),
-                    ),
-                ]),
+      else ...[
+        for (final (title, group) in groups) ...[
+          if (title != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 10, 22, 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.titleSmall?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w600)),
+                ),
               ),
-            );
-          }),
-        ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverLayoutBuilder(builder: (context, box) {
+              final columns = (box.crossAxisExtent / cardWidth).floor().clamp(1, 4);
+              // Chia hàng thay vì dùng lưới cố định chiều cao, để cỡ chữ lớn không bị cắt.
+              return SliverList.builder(
+                itemCount: (group.length + columns - 1) ~/ columns,
+                itemBuilder: (context, row) => Padding(
+                  padding: EdgeInsets.only(bottom: gap),
+                  child: Row(spacing: gap, children: [
+                    for (var i = row * columns; i < (row + 1) * columns; i++)
+                      Expanded(
+                        child: i >= group.length
+                            ? const SizedBox()
+                            : AccountCard(
+                                key: ValueKey(group[i].id),
+                                account: group[i],
+                                tick: _tick,
+                                now: now,
+                                // Dùng context của trang: context của thẻ mất ngay khi tài khoản bị xoá, kéo theo nút Hoàn tác.
+                                onMenu: () => showAccountMenu(this.context, group[i], onSelect: () => _pick(group[i])),
+                                onPick: () => _pick(group[i]),
+                                selected: _picked.isEmpty ? null : _picked.contains(group[i].id),
+                                entrance: _entering ? i : null,
+                              ),
+                      ),
+                  ]),
+                ),
+              );
+            }),
+          ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: 96)),
+      ],
     ]);
   }
 }
@@ -316,9 +385,12 @@ class _SearchBar extends StatelessWidget {
 /// Thanh thao tác khi chọn nhiều tài khoản, thay chỗ ô tìm kiếm.
 class _PickBar extends StatelessWidget {
   const _PickBar(
-      {required this.count, required this.onClose, required this.onAll, required this.onTag, required this.onExport, required this.onSend, required this.onTrash});
+      {required this.count, required this.pinned, required this.onClose, required this.onAll, required this.onPin, required this.onHide, required this.onTag, required this.onExport, required this.onSend, required this.onTrash});
   final int count;
-  final VoidCallback onClose, onAll, onTag, onExport, onSend, onTrash;
+
+  /// Mọi mục đang chọn đều đã ghim: nút ghim đổi thành bỏ ghim.
+  final bool pinned;
+  final VoidCallback onClose, onAll, onPin, onHide, onTag, onExport, onSend, onTrash;
 
   @override
   Widget build(BuildContext context) {
@@ -340,6 +412,8 @@ class _PickBar extends StatelessWidget {
             tooltip: l.more,
             onSelected: (go) => go(),
             itemBuilder: (_) => [
+              PopupMenuItem(value: onPin, child: ListTile(leading: const Icon(Icons.push_pin_outlined), title: Text(pinned ? l.unpin : l.pin))),
+              PopupMenuItem(value: onHide, child: ListTile(leading: const Icon(Icons.visibility_off_outlined), title: Text(l.hide))),
               PopupMenuItem(value: onTag, child: ListTile(leading: const Icon(Icons.label_outline), title: Text(l.setTags))),
               PopupMenuItem(value: onExport, child: ListTile(leading: const Icon(Icons.qr_code_2), title: Text(l.transferQr))),
             ],
@@ -392,6 +466,7 @@ class _SortButton extends StatelessWidget {
       icon: const Icon(Icons.sort),
       onSelected: (v) => switch (v) {
         final SortMode m => s.sort = m,
+        final ListGroup g => s.listGroup = g,
         'reorder' => context.push(const ReorderPage()),
         'compact' => s.compact = !s.compact,
         _ => s.hideCodes = !s.hideCodes,
@@ -406,6 +481,17 @@ class _SortButton extends StatelessWidget {
               SortMode.name => l.sortName,
               SortMode.recent => l.sortRecent,
               SortMode.mostUsed => l.sortMostUsed,
+            }),
+          ),
+        const PopupMenuDivider(),
+        for (final g in ListGroup.values)
+          CheckedPopupMenuItem(
+            value: g,
+            checked: s.listGroup == g,
+            child: Text(switch (g) {
+              ListGroup.none => l.listGroupNone,
+              ListGroup.tag => l.listGroupTag,
+              ListGroup.service => l.listGroupService,
             }),
           ),
         const PopupMenuDivider(),
@@ -453,6 +539,8 @@ class _Menu extends StatelessWidget {
         item(Icons.file_upload_outlined, l.exportTitle, () => context.push(const ExportPage())),
         item(Icons.devices_outlined, l.devices, () => context.push(const DevicesPage())),
         item(Icons.cloud_outlined, l.syncTitle, () => context.push(const SyncPage())),
+        if (isDesktop) item(Icons.extension_outlined, l.browsers, () => context.push(const BrowserPage())),
+        item(Icons.travel_explore, l.directory, () => context.push(const DirectoryPage())),
         item(Icons.label_outline, l.manageTags, () => context.push(const TagsPage())),
         item(Icons.verified_user_outlined, l.health, () => context.push(const HealthPage())),
         item(Icons.password, l.passwordMaker, () => context.push(const PasswordPage())),

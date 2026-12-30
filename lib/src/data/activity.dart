@@ -1,7 +1,7 @@
 import 'vault.dart';
 
 /// Việc liên quan tới bảo mật, ghi lại để người dùng soát xem có ai khác đã dùng máy.
-enum Event { failedUnlock, lockChanged, exported, exportedPlain, qrShown, imported, restored, deleted, syncOn, syncOff, backupPassword, paired, sharesMade }
+enum Event { failedUnlock, lockChanged, exported, exportedPlain, qrShown, imported, restored, deleted, syncOn, syncOff, backupPassword, paired, sharesMade, browser, lent }
 
 /// Nhật ký nằm trong kho mã hoá, chỉ ở máy này, không đồng bộ.
 extension Activity on Vault {

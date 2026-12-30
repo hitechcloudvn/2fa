@@ -47,14 +47,27 @@ sequenceDiagram
 
 Shamir trên GF(256), hệ số ngẫu nhiên cho từng byte. Thiếu một mảnh thì không biết thêm gì về mật khẩu. Mật khẩu được độn theo khối 32 byte trước khi chia, nên mảnh chỉ để lộ độ dài làm tròn theo khối. Mỗi mảnh có mã kiểm tra để phát hiện gõ sai.
 
+## Tiện ích trình duyệt
+
+- Ứng dụng mở cổng trên `127.0.0.1`, máy khác không gọi vào được. Yêu cầu có `Origin` là trang web hoặc `Host` lạ bị từ chối.
+- Kết nối bằng mã 80 bit, dùng một lần, hết hạn sau 5 phút hoặc sau 20 lần sai. Hai bên suy khoá tạm bằng HKDF-SHA256 rồi ứng dụng trao khoá riêng 256 bit cho trình duyệt đó.
+- Mọi câu hỏi và trả lời mã hoá AES-256-GCM, có số dùng một lần và giờ gửi để chặn phát lại.
+- Trình duyệt nhận tên tài khoản và từng mã, không có lệnh nào trả về khoá bí mật.
+- Khoá của trình duyệt nằm trong hồ sơ trình duyệt, không có thêm lớp bảo vệ. Ai đọc được hồ sơ đó và chạy được chương trình trên máy thì xin được mã khi ứng dụng đang mở khoá. Bật **Hỏi trước khi gửi mã** để chặn.
+
+## Cho mượn mã
+
+Danh sách mã là chữ thường, ai có nó đều đăng nhập được trong khoảng thời gian đã chọn nếu biết cả mật khẩu của dịch vụ. Từ các mã đó không tính ngược ra khoá được.
+
 ## Mạng
 
-Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ hoặc bấm chỉnh giờ. Không có thống kê, quảng cáo hay báo lỗi tự động.
+Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ, bấm chỉnh giờ hoặc bấm xem bản mới (hỏi GitHub, không kèm dữ liệu nào của bạn). Không có thống kê, quảng cáo hay báo lỗi tự động.
 
 | Cổng | Khi nào mở | Phục vụ gì |
 | --- | --- | --- |
 | 47262 đến 47271 | Lúc đang hiện mã ghép máy, tối đa 5 phút | Hộp thư tạm, chỉ nằm trong bộ nhớ |
 | 47261 | Khi máy tính làm trạm đồng bộ và ứng dụng đang mở | Đúng một kho của bạn, đã mã hoá hai lớp |
+| 47280 đến 47284, chỉ trong máy | Khi đã kết nối tiện ích trình duyệt | Tên tài khoản và từng mã, đã mã hoá |
 
 Trong mạng nội bộ, hai máy nói chuyện bằng HTTP nhưng nội dung đã mã hoá đầu cuối. Người cùng mạng nghe lén được mật mã truy cập của trạm: họ có thể phá hoặc ghi đè tệp trên trạm, làm đồng bộ báo lỗi, nhưng không đọc và không giả được dữ liệu. Dùng mạng không tin cậy thì nên chọn máy chủ kết nối qua HTTPS.
 

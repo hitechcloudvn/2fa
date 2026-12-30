@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import 'data/backup.dart';
+import 'data/browser.dart';
 import 'data/elapsed.dart';
 import 'data/settings.dart';
 import 'data/sync.dart';
@@ -14,11 +15,13 @@ import 'data/vault.dart';
 import 'platform/bridge.dart';
 import 'platform/device.dart';
 import 'ui/add_flow.dart';
+import 'ui/browser_page.dart';
 import 'ui/common.dart';
 import 'ui/gate_pages.dart';
 import 'ui/home_page.dart';
 import 'ui/core_messages.dart';
 import 'ui/languages.dart';
+import 'ui/password_page.dart';
 import 'ui/theme.dart';
 
 class AuthenticatorApp extends StatefulWidget {
@@ -41,6 +44,12 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   final _navigator = GlobalKey<NavigatorState>();
   late final SyncService _sync = SyncService(widget.vault);
   late final BackupService _backup = BackupService(widget.vault, widget.settings);
+  late final BrowserService _browser = BrowserService(widget.vault, widget.settings)
+    ..onUsed = (() => _lastInput = Elapsed())
+    ..onAsk = (browser, account, site) async {
+      final context = _navigator.currentContext;
+      return context != null && await askToSend(context, browser, account, site);
+    };
   StreamSubscription<Uri>? _links;
   Uri? _pendingLink;
   Timer? _idle;
@@ -63,6 +72,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     // Khởi tạo sớm để chúng kịp nghe sự kiện mở khoá.
     _sync;
     _backup;
+    _browser;
     _status = _vault.status;
     _links = widget.links?.listen((u) {
       _pendingLink = u;
@@ -79,6 +89,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _links?.cancel();
     _idle?.cancel();
     _awayTimer?.cancel();
+    _browser.dispose();
     _backup.dispose();
     _sync.dispose();
     super.dispose();
@@ -103,8 +114,18 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   void _openPendingLink() {
     final link = _pendingLink, context = _navigator.currentContext;
     if (link == null || context == null || _vault.status != VaultStatus.unlocked) return;
-    if (!const {'otpauth', 'otpauth-migration'}.contains(link.scheme)) return;
     _pendingLink = null;
+    // Lối tắt trên biểu tượng ứng dụng của Android, xem res/xml/shortcuts.xml.
+    if (link.scheme == 'hitechcloud-2fa') {
+      switch (link.host) {
+        case 'scan':
+          unawaited(scanAndAdd(context));
+        case 'password':
+          unawaited(context.push<void>(const PasswordPage()));
+      }
+      return;
+    }
+    if (!const {'otpauth', 'otpauth-migration'}.contains(link.scheme)) return;
     // Không thêm thẳng, vì trang web nào cũng có thể mở loại liên kết này.
     unawaited(addFromText(context, '$link', review: true));
   }
@@ -154,6 +175,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         settings: widget.settings,
         sync: _sync,
         backup: _backup,
+        browser: _browser,
         device: widget.device,
         child: Listener(
           onPointerDown: (_) => _lastInput = Elapsed(),

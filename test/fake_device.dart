@@ -14,6 +14,7 @@ class FakeDevice implements Device {
   int authCalls = 0;
   Uint8List? nextFile;
   String? nextFolder;
+  final opened = <String>[];
   final saved = <String, Uint8List>{};
 
   @override
@@ -43,7 +44,7 @@ class FakeDevice implements Device {
   @override
   Future<String?> pickFolder() async => nextFolder;
   @override
-  Future<void> openUrl(String url) async {}
+  Future<void> openUrl(String url) async => opened.add(url);
   @override
   Future<void> excludeFromBackup(File file) async {}
 }

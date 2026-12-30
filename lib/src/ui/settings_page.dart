@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -9,6 +10,7 @@ import '../data/activity.dart';
 import '../data/settings.dart';
 import '../platform/bridge.dart';
 import 'activity_page.dart';
+import 'browser_page.dart';
 import 'common.dart';
 import 'health_page.dart';
 import 'languages.dart';
@@ -24,6 +26,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool _canUseDevice = false;
   String _version = '';
+  bool _asking = false;
 
   @override
   void initState() {
@@ -96,6 +99,23 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) context.toast(l.clockFailed);
   }
 
+  /// Hỏi GitHub xem đã có bản mới chưa. Chỉ gọi mạng khi người dùng bấm.
+  Future<void> _checkUpdate() async {
+    final l = context.l10n, device = context.services.device, client = http.Client();
+    setState(() => _asking = true);
+    try {
+      final (version, page) = await latestRelease(client);
+      if (!mounted) return;
+      if (!isNewer(version, _version.split(' ').first)) return context.toast(l.updateNone);
+      if (await confirm(context, title: l.updateFound(version), body: l.updateFoundBody, action: l.updateOpen)) await device.openUrl(page);
+    } on Object {
+      if (mounted) context.toast(l.updateFailed);
+    } finally {
+      client.close();
+      if (mounted) setState(() => _asking = false);
+    }
+  }
+
   Future<void> _showShortcuts() {
     final l = context.l10n, mod = useMeta ? '⌘' : 'Ctrl+';
     return showDialog<void>(
@@ -104,6 +124,7 @@ class _SettingsPageState extends State<SettingsPage> {
         for (final (k, text) in [
           ('${mod}F', l.search),
           ('Enter', l.copyFirst),
+          ('${mod}1…9', l.copyNth),
           ('${mod}N', l.add),
           ('${mod}L', l.lockNow),
           ('$mod,', l.settings),
@@ -167,7 +188,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   onChanged: _setDevice),
             if (v.hasLock)
               choice(Icons.timer_outlined, l.autoLock, s.lockAfter,
-                  {0: l.immediately, 10: l.seconds(10), 60: l.minutes(1), 300: l.minutes(5), 600: l.minutes(10)}, (x) => s.lockAfter = x),
+                  {0: l.immediately, 10: l.seconds(10), 60: l.minutes(1), 300: l.minutes(5), 600: l.minutes(10), if (isDesktop) ...{1800: l.minutes(30), 3600: l.minutes(60)}}, (x) => s.lockAfter = x),
             if (v.hasPassword)
               SwitchListTile(
                   secondary: const Icon(Icons.gpp_bad_outlined),
@@ -218,6 +239,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: Text(l.compactBody),
                 value: s.compact,
                 onChanged: (x) => s.compact = x),
+            choice(Icons.format_size, l.codeSize, s.codeSize, {100: l.codeSizeNormal, 125: l.codeSizeLarge, 150: l.codeSizeHuge}, (x) => s.codeSize = x),
             choice(Icons.space_bar, l.grouping, s.grouping, {3: '123 456', 2: '12 34 56', 0: '123456  ${l.groupNone}'}, (x) => s.grouping = x),
             choice<String?>(Icons.language, l.language, s.language, {null: l.languageSystem, ...languageNames},
                 (x) => s.language = x),
@@ -242,6 +264,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   onChanged: (x) => s.minimizeOnCopy = x),
           ]),
           Section(title: l.tools, children: [
+            if (isDesktop)
+              ListTile(
+                  leading: const Icon(Icons.extension_outlined),
+                  title: Text(l.browsers),
+                  subtitle: Text(l.browsersBody),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(const BrowserPage())),
             ListTile(
                 leading: const Icon(Icons.schedule),
                 title: Text(l.fixClock),
@@ -263,6 +292,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
             ListTile(title: Text(l.version), subtitle: Text(_version)),
+            if (_version.isNotEmpty)
+              ListTile(
+                  title: Text(l.update),
+                  subtitle: Text(l.updateBody),
+                  trailing: _asking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+                  onTap: _asking ? null : _checkUpdate),
             ListTile(
                 title: Text(l.website),
                 subtitle: const Text('hitechcloud.vn'),

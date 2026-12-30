@@ -6,6 +6,8 @@
 - [Kết nối thiết bị](#kết-nối-thiết-bị)
 - [Đồng bộ và sao lưu](#đồng-bộ-và-sao-lưu)
 - [Gỡ cài đặt, mất máy, đổi máy](#gỡ-cài-đặt-mất-máy-đổi-máy)
+- [Điền mã trong trình duyệt](#điền-mã-trong-trình-duyệt)
+- [Cho mượn mã](#cho-mượn-mã)
 - [Khoá và riêng tư](#khoá-và-riêng-tư)
 - [Mẹo dùng nhanh](#mẹo-dùng-nhanh)
 - [Khi gặp trục trặc](#khi-gặp-trục-trặc)
@@ -105,30 +107,46 @@ Gỡ ứng dụng thì mã trên máy đó mất theo. Lấy lại bằng một 
 
 **Mất một máy đang đồng bộ:** kẻ cầm máy vẫn phải qua khoá ứng dụng. Để máy đó không nhận thay đổi mới, trên máy còn lại bấm **Ngắt kết nối**, **Đổi mật khẩu sao lưu**, rồi kết nối các máy còn giữ lại từ đầu. Với tài khoản quan trọng, hãy vào từng dịch vụ và thiết lập lại 2FA.
 
+## Điền mã trong trình duyệt
+
+Trên máy tính, tiện ích cho Chrome, Edge, Brave, Opera và Firefox lấy mã từ ứng dụng rồi điền vào trang web. Cách cài và kết nối ở [Tiện ích trình duyệt](TIEN-ICH-TRINH-DUYET.md).
+
+## Cho mượn mã
+
+Cần nhờ người khác đăng nhập giúp mà không muốn đưa khoá: mở bảng thao tác của tài khoản, chọn **Cho mượn mã**, chọn thời gian từ 5 đến 60 phút, bắt đầu ngay hoặc từ một giờ khác, rồi **Chép danh sách mã** gửi cho người đó.
+
+Người nhận chỉ đăng nhập được trong khoảng thời gian ấy. Nhưng phiên đã đăng nhập thì vẫn còn, muốn chấm dứt hãy đăng xuất các thiết bị ở trang của dịch vụ. Chỉ có với mã theo thời gian.
+
 ## Khoá và riêng tư
 
 | Tuỳ chọn | Tác dụng |
 | --- | --- |
 | Mật khẩu ứng dụng | Khoá giải mã được bọc bằng mật khẩu. Đây là mức bảo vệ cao nhất |
 | Mở bằng khoá của máy | Vân tay, khuôn mặt hoặc mã PIN của máy |
-| Tự khoá sau khi rời ứng dụng | Ngay lập tức đến 10 phút sau khi rời ứng dụng |
+| Tự khoá sau khi rời ứng dụng | Ngay lập tức đến 10 phút sau khi rời ứng dụng, trên máy tính tới 60 phút |
+| Hỏi trước khi gửi mã | Mỗi lần trình duyệt lấy mã phải bấm đồng ý. Nằm trong trang Tiện ích trình duyệt |
 | Xoá dữ liệu sau 10 lần nhập sai | Tắt sẵn. Bản sao lưu vẫn còn |
 | Tài khoản ẩn | Không hiện ở danh sách và tìm kiếm, phải mở khoá thêm một lần mới xem được |
 | Ẩn mã | Mã hiện dấu chấm, chạm mới thấy |
 | Chặn chụp màn hình | Android và HarmonyOS |
 | Xoá mã khỏi bộ nhớ tạm | Tự xoá mã đã chép sau 15 đến 60 giây |
 
-Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, chỗ chưa sao lưu. **Nhật ký bảo mật** ghi lần nhập sai mật khẩu, lần xuất mã và các máy đã kết nối.
+Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, chỗ chưa sao lưu. **Gộp các mục trùng** ở cuối trang giữ mỗi khoá một mục, kèm đủ nhãn, ghi chú và mã dự phòng. **Nhật ký bảo mật** ghi lần nhập sai mật khẩu, lần xuất hay cho mượn mã, các máy và trình duyệt đã kết nối.
 
 ## Mẹo dùng nhanh
 
 - Gõ vài chữ rồi nhấn **Enter**: chép luôn mã đầu tiên. Không cần gõ dấu.
-- Nhấn giữ một thẻ để chọn nhiều.
+- Nhấn giữ một thẻ để chọn nhiều, rồi ghim, ẩn, gắn nhãn, gửi hoặc xoá cùng lúc.
+- Nút sắp xếp có cả **Theo nhãn** và **Theo dịch vụ** để chia danh sách thành từng nhóm.
+- **Cài đặt**, **Cỡ mã** để chữ số lớn hơn.
+- **Bật 2FA ở đâu** trong trình đơn mở thẳng trang cài đặt của 65 dịch vụ.
+- Android: nhấn giữ biểu tượng ứng dụng để quét mã ngay, hoặc thêm ô HiTechCloud 2FA vào bảng cài đặt nhanh.
 - Số nhỏ cạnh tên hiện ra khi mã sắp hết hạn: đó là mã kế tiếp.
 
 | Phím (Windows, Linux) | Phím (macOS) | Việc |
 | --- | --- | --- |
 | Ctrl F | ⌘ F | Tìm |
+| Ctrl 1 đến 9 | ⌘ 1 đến 9 | Chép mã theo thứ tự trong danh sách |
 | Ctrl N | ⌘ N | Thêm |
 | Ctrl L | ⌘ L | Khoá ngay |
 | Ctrl , | ⌘ , | Cài đặt |
@@ -140,6 +158,7 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 | Dịch vụ báo mã sai | **Cài đặt**, **Chỉnh giờ cho mã**. Mã phụ thuộc vào đồng hồ |
 | Không tới được máy kia | Kiểm tra hai máy chung mạng Wi-Fi. Trên Windows, cho phép ứng dụng khi tường lửa hỏi. Trên iPhone và Mac, bật quyền Mạng cục bộ |
 | "Không có máy nào đang chờ với mã này" | Mã đã hết hạn hoặc gõ sai. Bấm **Tạo mã mới** trên máy mời |
+| Tiện ích báo không thấy ứng dụng | Mở ứng dụng trên cùng máy tính, xem trình duyệt còn trong danh sách ở trang **Tiện ích trình duyệt** không |
 | Trạm đồng bộ ngưng sau khi máy tính đổi địa chỉ IP | Đặt IP cố định trong bộ phát Wi-Fi, rồi ngắt kết nối trên điện thoại và ghép lại |
 | Báo khoá trong máy không còn | Mở bằng mật khẩu ứng dụng, hoặc khôi phục từ bản sao lưu |
 

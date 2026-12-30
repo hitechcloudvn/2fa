@@ -25,6 +25,8 @@ class ActivityPage extends StatelessWidget {
         Event.backupPassword => (Icons.key_outlined, l.evBackupPassword),
         Event.paired => (Icons.devices_outlined, l.evPaired(d)),
         Event.sharesMade => (Icons.extension_outlined, l.evSharesMade(d)),
+        Event.browser => (Icons.extension_outlined, l.evBrowser(d)),
+        Event.lent => (Icons.schedule_send_outlined, l.evLent(d)),
       };
     }
 

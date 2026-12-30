@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Isi kode dua faktor dari HiTechCloud 2FA di komputer Anda sendiri."
+  },
+  "code": {
+    "message": "Kode koneksi"
+  },
+  "connect": {
+    "message": "Hubungkan"
+  },
+  "connectBody": {
+    "message": "Di komputer ini, buka HiTechCloud 2FA, masuk ke Ekstensi browser, pilih Hubungkan browser, lalu tempel kodenya di sini."
+  },
+  "badCode": {
+    "message": "Kode salah atau kedaluwarsa. Buat kode baru di aplikasi."
+  },
+  "noApp": {
+    "message": "Aplikasi tidak ditemukan. Buka HiTechCloud 2FA di komputer ini."
+  },
+  "locked": {
+    "message": "Aplikasi terkunci. Buka kuncinya lalu coba lagi."
+  },
+  "unlinked": {
+    "message": "Browser ini telah dihapus dari aplikasi. Hubungkan lagi."
+  },
+  "refused": {
+    "message": "Anda menolak di aplikasi."
+  },
+  "retry": {
+    "message": "Coba lagi"
+  },
+  "waiting": {
+    "message": "Setujui di aplikasi HiTechCloud 2FA."
+  },
+  "filled": {
+    "message": "Kode telah diisi"
+  },
+  "noField": {
+    "message": "Kolom kode tidak ditemukan di halaman ini. Salin kodenya lalu tempel sendiri."
+  },
+  "others": {
+    "message": "Akun lain"
+  },
+  "newSite": {
+    "message": "Situs ini belum terkait dengan akun mana pun. Baca alamat di atas dengan teliti sebelum memilih, karena situs palsu sering memakai alamat yang mirip."
+  },
+  "copy": {
+    "message": "Salin kode"
+  },
+  "copied": {
+    "message": "Kode disalin"
+  },
+  "search": {
+    "message": "Telusuri"
+  },
+  "none": {
+    "message": "Tidak ada akun yang cocok"
+  }
+}

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/backup.dart';
+import '../data/browser.dart';
 import '../data/settings.dart';
 import '../data/sync.dart';
 import '../data/vault.dart';
@@ -21,6 +22,7 @@ class Services extends InheritedWidget {
     required this.settings,
     required this.sync,
     required this.backup,
+    required this.browser,
     required this.device,
     required super.child,
   });
@@ -28,6 +30,7 @@ class Services extends InheritedWidget {
   final Settings settings;
   final SyncService sync;
   final BackupService backup;
+  final BrowserService browser;
   final Device device;
 
   @override

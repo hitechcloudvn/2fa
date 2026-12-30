@@ -35,6 +35,12 @@ Lõi và máy chủ kết nối:
 xvfb-run flutter test integration_test/app_test.dart -d linux
 ```
 
+Tiện ích trình duyệt chạy thật trong Chromium với ứng dụng, cần Node và Playwright:
+
+```bash
+THU_TIEN_ICH=1 flutter test test/browser_test.dart
+```
+
 Đồng bộ với máy chủ WebDAV và S3 thật, cần rclone 1.65 trở lên:
 
 ```bash
@@ -58,7 +64,7 @@ Chưa có khoá thì APK ký bằng khoá thử, tên tệp có chữ `ky-thu`. 
 
 ## Phát hành
 
-1. Tăng `version` trong `pubspec.yaml`, `versionCode` và `versionName` trong `ohos/AppScope/app.json5`.
+1. Tăng `version` trong `pubspec.yaml`, `versionCode` và `versionName` trong `ohos/AppScope/app.json5`, `version` trong `extension/manifest.json`.
 2. Thêm mục cho phiên bản mới ở đầu `CHANGELOG.md`. Nội dung mục này thành ghi chú phát hành.
 3. Gắn thẻ `v` cùng số phiên bản rồi đẩy lên. GitHub Actions kiểm thử, dựng, tính `SHA256SUMS` và soạn **bản nháp** ở trang Releases.
 4. Xem lại bản nháp rồi công bố.
@@ -75,4 +81,5 @@ Bản dựng không có khoá ký Android tự được đánh dấu là bản t
 | App Store, TestFlight | Tài khoản Apple Developer |
 | macOS ngoài App Store | Chứng thư Developer ID và công chứng |
 | Windows | Chứng thư ký mã, để không bị SmartScreen cảnh báo |
+| Chrome Web Store, Edge Add-ons, Firefox Add-ons | Tài khoản nhà phát triển của từng nơi |
 | AppGallery | Tài khoản Huawei, và lần dựng HarmonyOS đầu tiên |

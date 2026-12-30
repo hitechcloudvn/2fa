@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Remplit les codes à deux facteurs depuis HiTechCloud 2FA sur votre ordinateur."
+  },
+  "code": {
+    "message": "Code de connexion"
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "connectBody": {
+    "message": "Sur cet ordinateur, ouvrez HiTechCloud 2FA, allez dans « Extension de navigateur », choisissez « Connecter un navigateur », puis collez le code ici."
+  },
+  "badCode": {
+    "message": "Le code est incorrect ou a expiré. Créez-en un nouveau dans l’application."
+  },
+  "noApp": {
+    "message": "Application introuvable. Ouvrez HiTechCloud 2FA sur cet ordinateur."
+  },
+  "locked": {
+    "message": "L’application est verrouillée. Déverrouillez-la puis réessayez."
+  },
+  "unlinked": {
+    "message": "Ce navigateur a été retiré de l’application. Reconnectez-le."
+  },
+  "refused": {
+    "message": "Vous avez refusé dans l’application."
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "waiting": {
+    "message": "Approuvez dans l’application HiTechCloud 2FA."
+  },
+  "filled": {
+    "message": "Code saisi"
+  },
+  "noField": {
+    "message": "Aucun champ de code trouvé sur cette page. Copiez le code et collez-le vous-même."
+  },
+  "others": {
+    "message": "Autres comptes"
+  },
+  "newSite": {
+    "message": "Ce site n’est encore lié à aucun compte. Lisez bien l’adresse ci-dessus avant de choisir : les faux sites utilisent souvent des adresses semblables."
+  },
+  "copy": {
+    "message": "Copier le code"
+  },
+  "copied": {
+    "message": "Code copié"
+  },
+  "search": {
+    "message": "Rechercher"
+  },
+  "none": {
+    "message": "Aucun compte correspondant"
+  }
+}

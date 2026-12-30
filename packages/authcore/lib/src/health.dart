@@ -31,6 +31,29 @@ class AccountHealth {
   }
 }
 
+/// Gộp một nhóm trùng khoá: giữ mục có tên đầy đủ nhất, dồn nhãn, ghi chú và mã dự phòng của các mục kia
+/// sang. Trả về mục giữ lại và các mục thừa.
+(Account keep, List<Account> extra) mergeTwins(List<Account> twins) {
+  int score(Account a) => (a.issuer.isEmpty ? 0 : 4) + (a.name.isEmpty ? 0 : 2) + (a.pinned ? 1 : 0);
+  // Bằng điểm thì giữ mục đứng trước, để thứ tự trong danh sách không đổi.
+  final keep = twins.reduce((a, b) => score(b) > score(a) || (score(b) == score(a) && b.order < a.order) ? b : a);
+  final all = [keep, for (final a in twins) if (a.id != keep.id) a], codes = <String, bool>{};
+  for (final r in all.expand((a) => a.recovery)) {
+    codes[r.code] = (codes[r.code] ?? false) || r.used;
+  }
+  return (
+    keep.copyWith(
+      tags: {for (final a in all) ...a.tags}.toList(),
+      note: {for (final a in all) if (a.note.trim().isNotEmpty) a.note.trim()}.join('\n'),
+      recovery: [for (final e in codes.entries) RecoveryCode(e.key, used: e.value)],
+      pinned: all.any((a) => a.pinned),
+      // Có một mục đang ẩn thì vẫn ẩn: thà phải bỏ ẩn còn hơn lộ thứ người dùng đã giấu.
+      hidden: all.any((a) => a.hidden),
+    ),
+    all.sublist(1),
+  );
+}
+
 const _plain = {
   'àáảãạăằắẳẵặâầấẩẫậ': 'a', 'èéẻẽẹêềếểễệ': 'e', 'ìíỉĩị': 'i', 'òóỏõọôồốổỗộơờớởỡợ': 'o', 'ùúủũụưừứửữự': 'u', 'ỳýỷỹỵ': 'y', 'đ': 'd',
 };

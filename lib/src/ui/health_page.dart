@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -13,6 +14,15 @@ import 'sync_page.dart';
 /// Soát các điểm dễ mất mã hoặc lộ mã, tính ngay trên máy.
 class HealthPage extends StatelessWidget {
   const HealthPage({super.key});
+
+  Future<void> _merge(BuildContext context, List<List<Account>> groups) async {
+    final v = context.services.vault, l = context.l10n;
+    if (!await confirm(context, title: l.mergeTwins, body: l.mergeTwinsBody, action: l.mergeTwins)) return;
+    final merged = [for (final g in groups) mergeTwins(g)];
+    await v.updateAll([for (final (keep, _) in merged) keep]);
+    await v.moveToTrash([for (final (_, extra) in merged) ...extra]);
+    if (context.mounted) context.toast(l.mergedTwins);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +78,16 @@ class HealthPage extends StatelessWidget {
                 ),
               ],
             ]),
+            if (h.duplicates.isNotEmpty)
+              Section(children: [
+                ListTile(
+                  leading: const Icon(Icons.merge),
+                  title: Text(l.mergeTwins),
+                  subtitle: Text(l.mergeTwinsBody),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => unawaited(_merge(context, h.duplicates)),
+                ),
+              ]),
             if (s.vault.accounts.isNotEmpty)
               Section(children: [
                 ListTile(

@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "从您电脑上的 HiTechCloud 2FA 填入两步验证码。"
+  },
+  "code": {
+    "message": "连接代码"
+  },
+  "connect": {
+    "message": "连接"
+  },
+  "connectBody": {
+    "message": "在这台电脑上打开 HiTechCloud 2FA，进入“浏览器扩展”，选择“连接浏览器”，然后将代码粘贴到这里。"
+  },
+  "badCode": {
+    "message": "代码错误或已过期。请在应用中创建新代码。"
+  },
+  "noApp": {
+    "message": "未找到应用。请在这台电脑上打开 HiTechCloud 2FA。"
+  },
+  "locked": {
+    "message": "应用已锁定。请解锁后重试。"
+  },
+  "unlinked": {
+    "message": "此浏览器已从应用中移除。请重新连接。"
+  },
+  "refused": {
+    "message": "您已在应用中拒绝。"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "waiting": {
+    "message": "请在 HiTechCloud 2FA 应用中同意。"
+  },
+  "filled": {
+    "message": "已填入验证码"
+  },
+  "noField": {
+    "message": "此页面上未找到验证码输入框。请复制后自行粘贴。"
+  },
+  "others": {
+    "message": "其他账户"
+  },
+  "newSite": {
+    "message": "此网站尚未关联任何账户。选择前请仔细核对上方的地址，仿冒网站的地址往往非常相似。"
+  },
+  "copy": {
+    "message": "复制代码"
+  },
+  "copied": {
+    "message": "验证码已复制"
+  },
+  "search": {
+    "message": "搜索"
+  },
+  "none": {
+    "message": "没有匹配的账号"
+  }
+}
