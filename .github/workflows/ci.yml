@@ -1,7 +1,10 @@
 # Kiểm thử, rồi dựng HiTechCloud 2FA cho Android, iOS, Windows, macOS và Linux.
 name: HiTechCloud 2FA
 on:
+  # Nhánh khác chạy theo pull request, để không dựng hai lần.
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:

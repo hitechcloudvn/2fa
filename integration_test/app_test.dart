@@ -430,13 +430,16 @@ void main() {
       await shot(t, 'lang-$key');
       final context = t.element(find.byType(HomePage));
       for (final page in const [SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage()]) {
-        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)));
-        await wait(t, 450);
-        final list = find.descendant(of: find.byWidget(page), matching: find.byType(Scrollable)).first;
-        await t.fling(list, const Offset(0, -1500), 6000);
-        await wait(t, 150);
+        // Bỏ hiệu ứng chuyển trang và nhảy từng khung nhìn, cho kịp đi hết mọi ngôn ngữ.
+        unawaited(Navigator.of(context).push(PageRouteBuilder<void>(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, _, _) => page)));
+        await wait(t, 120);
+        final p = t.state<ScrollableState>(find.descendant(of: find.byWidget(page), matching: find.byType(Scrollable)).first).position;
+        while (p.pixels < p.maxScrollExtent) {
+          p.jumpTo((p.pixels + p.viewportDimension).clamp(0, p.maxScrollExtent));
+          await wait(t, 60);
+        }
         Navigator.of(context).pop();
-        await wait(t, 350);
+        await wait(t, 60);
       }
       expect(t.takeException(), isNull, reason: key);
     }

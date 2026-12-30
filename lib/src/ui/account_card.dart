@@ -131,29 +131,35 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
       builder: (context, _) {
         _compute();
         final left = a.isTimeBased ? remaining(a, widget.now()).inMilliseconds : 1 << 30;
-        final code = CodeText(hidden ? '•' * _code.length : _code,
+        return CodeText(hidden ? '•' * _code.length : _code,
             size: size, color: left < 5000 ? c.error : c.primary, label: hidden ? l.codeHidden : null);
-        if (settings.compact) return code;
-        return Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 4, children: [
-          code,
-          if (settings.showNext && !hidden && a.isTimeBased && left < 10000)
-            TweenAnimationBuilder(
-              tween: Tween(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 250),
-              builder: (_, v, child) => Opacity(opacity: v, child: child),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: Semantics(
-                  label: l.nextCode(groupCode(_next, settings.grouping)),
-                  excludeSemantics: true,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.chevron_right, size: 16, color: c.onSurfaceVariant),
-                    Text(groupCode(_next, settings.grouping), style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                  ]),
-                ),
-              ),
-            ),
-        ]);
+      },
+    );
+  }
+
+  /// Mã kế tiếp, hiện dần khi mã hiện tại sắp hết hạn. Nằm trên hàng tên để thẻ không đổi chiều cao.
+  Widget _nextCode() {
+    final a = widget.account, c = context.colors, settings = context.services.settings;
+    if (!settings.showNext || settings.compact || !a.isTimeBased || (settings.hideCodes && !_revealed)) return const SizedBox();
+    return ListenableBuilder(
+      listenable: widget.tick,
+      builder: (context, _) {
+        if (remaining(a, widget.now()).inMilliseconds >= 10000) return const SizedBox();
+        _compute();
+        return TweenAnimationBuilder(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 250),
+          builder: (_, v, child) => Opacity(opacity: v, child: child),
+          child: Semantics(
+            label: context.l10n.nextCode(groupCode(_next, settings.grouping)),
+            excludeSemantics: true,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.chevron_right, size: 16, color: c.onSurfaceVariant),
+              Text(groupCode(_next, settings.grouping),
+                  style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant, fontWeight: FontWeight.w500)),
+            ]),
+          ),
+        );
       },
     );
   }
@@ -162,6 +168,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final a = widget.account, c = context.colors, l = context.l10n;
     final compact = context.services.settings.compact, picked = widget.selected ?? false;
+    final hasName = a.issuer.isNotEmpty && a.name.isNotEmpty;
     final title = Row(children: [
       Flexible(
         child: Text(a.title.isEmpty ? l.unnamed : a.title,
@@ -173,9 +180,17 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
         const SizedBox(width: 6),
         Icon(Icons.push_pin, size: 13, color: c.primary, semanticLabel: l.pinned),
       ],
+      if (!hasName) ...[const SizedBox(width: 6), _nextCode()],
     ]);
-    final name = a.issuer.isNotEmpty && a.name.isNotEmpty
-        ? Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant))
+    final name = hasName
+        ? Row(children: [
+            Expanded(
+                child: Text(a.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+            _nextCode(),
+          ])
         : null;
     final icon = Tooltip(
       message: l.more,
