@@ -9,8 +9,19 @@ enum SortMode { manual, name, recent, mostUsed }
 /// Cách chia danh sách thành từng nhóm.
 enum ListGroup { none, tag, service }
 
-/// Màu nhấn của giao diện.
-enum Accent { ocean, jade, violet, rose, graphite }
+/// Màu nhấn của giao diện. [custom] lấy từ [Settings.customAccent].
+enum Accent { ocean, jade, violet, rose, graphite, indigo, lagoon, forest, amber, brick, plum, custom }
+
+/// Kiểu hiện mỗi tài khoản trong danh sách.
+enum CardLayout { normal, compact, grid }
+
+/// Chạm vào một tài khoản thì làm gì.
+enum TapAction { copy, view, doubleTap }
+
+enum SwipeAction { none, copyNext, pin, edit, trash }
+
+/// Cách hiện thời gian còn lại của mã.
+enum TimerStyle { ring, bar, number }
 
 /// Tuỳ chọn hiển thị, không bí mật nên lưu dạng JSON thường.
 class Settings extends ChangeNotifier {
@@ -62,9 +73,53 @@ class Settings extends ChangeNotifier {
   bool get pureBlack => _get('pureBlack', false);
   set pureBlack(bool v) => _set('pureBlack', v);
 
+  /// Màu người dùng tự chọn, dạng ARGB. Độ sáng được chỉnh lại khi dùng, xem `accentPair`.
+  int get customAccent => _get('customAccent', 0xFF0560E8);
+  set customAccent(int v) => _set('customAccent', v);
+
+  /// Chữ và viền đậm hơn. Hệ điều hành đang bật tương phản cao thì ứng dụng tự theo.
+  bool get highContrast => _get('highContrast', false);
+  set highContrast(bool v) => _set('highContrast', v);
+
+  /// Bản trước 1.6 chỉ có `compact`.
+  CardLayout get layout =>
+      CardLayout.values.asNameMap()[_m['layout']] ?? (_get('compact', false) ? CardLayout.compact : CardLayout.normal);
+  set layout(CardLayout v) => _set('layout', v.name);
+
   /// Thẻ một hàng, xem được nhiều mã hơn.
-  bool get compact => _get('compact', false);
-  set compact(bool v) => _set('compact', v);
+  bool get compact => layout == CardLayout.compact;
+  set compact(bool v) => layout = v ? CardLayout.compact : CardLayout.normal;
+
+  TapAction get tap => TapAction.values.asNameMap()[_m['tap']] ?? TapAction.copy;
+  set tap(TapAction v) => _set('tap', v.name);
+
+  SwipeAction get swipeRight => SwipeAction.values.asNameMap()[_m['swipeRight']] ?? SwipeAction.copyNext;
+  set swipeRight(SwipeAction v) => _set('swipeRight', v.name);
+
+  SwipeAction get swipeLeft => SwipeAction.values.asNameMap()[_m['swipeLeft']] ?? SwipeAction.edit;
+  set swipeLeft(SwipeAction v) => _set('swipeLeft', v.name);
+
+  /// Mã còn dưới chừng này giây thì chép luôn mã kế tiếp, vì dán xong là hết hạn. 0 là không bao giờ.
+  int get nextEarly => _get('nextEarly', 2);
+  set nextEarly(int v) => _set('nextEarly', v);
+
+  bool get haptic => _get('haptic', true);
+  set haptic(bool v) => _set('haptic', v);
+
+  TimerStyle get timerStyle => TimerStyle.values.asNameMap()[_m['timerStyle']] ?? TimerStyle.ring;
+  set timerStyle(TimerStyle v) => _set('timerStyle', v.name);
+
+  /// Vạch màu của dịch vụ ở mép thẻ.
+  bool get brandColor => _get('brandColor', false);
+  set brandColor(bool v) => _set('brandColor', v);
+
+  /// Che cả mã lẫn tên. Lưu lại để mở ứng dụng lần sau vẫn đang che.
+  bool get privacy => _get('privacy', false);
+  set privacy(bool v) => _set('privacy', v);
+
+  /// Khung chi tiết bên phải trên cửa sổ rộng.
+  bool get detailPane => _get('detailPane', true);
+  set detailPane(bool v) => _set('detailPane', v);
 
   ListGroup get listGroup => ListGroup.values.asNameMap()[_m['listGroup']] ?? ListGroup.none;
   set listGroup(ListGroup v) => _set('listGroup', v.name);

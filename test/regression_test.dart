@@ -125,11 +125,11 @@ void main() {
       addTearDown(backup.dispose);
       await v.setLocal(BackupService.passwordKey, 'mật khẩu sao lưu');
       final first = await backup.run();
-      for (var i = 1; i <= BackupService.keep; i++) {
+      for (var i = 1; i <= 10; i++) {
         first.copySync(first.path.replaceFirst(RegExp(r'\d{8}'), '209901${'$i'.padLeft(2, '0')}'));
       }
       expect((await backup.run()).existsSync(), isTrue);
-      expect(await BackupService.list(backup.folder), hasLength(BackupService.keep));
+      expect(await BackupService.list(backup.folder), hasLength(10));
     });
   });
 

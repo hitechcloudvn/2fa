@@ -4,6 +4,7 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
 import 'common.dart';
+import 'tag_style.dart';
 
 /// Tách nhãn người dùng gõ: cách nhau bằng dấu phẩy, bỏ trùng.
 List<String> parseTags(String text) =>
@@ -14,12 +15,13 @@ class TagsPage extends StatelessWidget {
   const TagsPage({super.key});
 
   /// Thay [tag] bằng [to], hoặc bỏ hẳn khi null. Đổi sang tên đã có là gộp hai nhãn.
-  Future<void> _replace(BuildContext context, String tag, String? to) {
+  Future<void> _replace(BuildContext context, String tag, String? to) async {
     final v = context.services.vault;
-    return v.updateAll([
+    await v.updateAll([
       for (final a in v.accounts)
         if (a.tags.contains(tag)) a.copyWith(tags: {for (final t in a.tags) t == tag ? to : t}.whereType<String>().toList()),
     ]);
+    await moveTagStyle(v, tag, to);
   }
 
   Future<void> _rename(BuildContext context, String tag) async {
@@ -42,7 +44,7 @@ class TagsPage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: v,
         builder: (context, _) {
-          final accounts = v.accounts;
+          final accounts = v.accounts, styles = tagStyles(v);
           int count(String t) => accounts.where((Account a) => a.tags.contains(t)).length;
           return PageBody(children: [
             Section(footer: l.manageTagsHelp, children: [
@@ -50,7 +52,11 @@ class TagsPage extends StatelessWidget {
               for (final (i, t) in v.tags.indexed) ...[
                 if (i > 0) const Divider(indent: 56),
                 ListTile(
-                  leading: const Icon(Icons.label_outline),
+                  contentPadding: const EdgeInsets.only(left: 8, right: 8),
+                  leading: IconButton(
+                      tooltip: l.uiTagStyle,
+                      icon: Icon(styles[t].iconData, color: styles[t].ink(context)),
+                      onPressed: () => unawaited(showTagStyle(context, t))),
                   title: Text(t),
                   subtitle: Text(l.accountCount(count(t))),
                   trailing: IconButton(

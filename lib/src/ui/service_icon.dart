@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../platform/icon_image.dart';
 import 'service_icons.dart';
+import 'theme.dart' show contrast;
 
 export 'service_icons.dart';
 
@@ -76,12 +77,6 @@ String iconLetters(String name) {
       : first.length > 1
           ? '${first.first.toUpperCase()}${first.elementAt(1).toLowerCase()}'
           : first.first.toUpperCase();
-}
-
-/// Tỉ số tương phản theo WCAG.
-double contrast(Color a, Color b) {
-  final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
-  return x > y ? x / y : y / x;
 }
 
 /// Màu hãng, chỉnh sáng tối vừa đủ để hình nổi trên [surface]. Màu đã rõ thì giữ nguyên.
