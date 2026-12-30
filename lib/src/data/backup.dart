@@ -183,15 +183,17 @@ class BackupService {
   Future<List<File>> _prune(Directory folder, String mark, Map<String, int> counts, String fresh) async {
     // Tệp không mang dấu là của bản trước 1.5.0.
     final own = RegExp('^hitechcloud-2fa-\\d{8}(-$mark)?\\.htc2fa\$');
-    final mine = [for (final f in await list(folder)) if (own.hasMatch(p.basename(f.path))) f];
+    final all = [for (final f in await list(folder)) if (own.hasMatch(p.basename(f.path))) f];
+    // Bản vừa ghi đứng đầu nên luôn được giữ, kể cả khi đồng hồ từng chạy sai và để lại các bản mang ngày tương lai.
+    bool isFresh(File f) => p.basename(f.path) == fresh;
+    final mine = [...all.where(isFresh), ...all.where((f) => !isFresh(f))];
     int count(File f) => counts[p.basename(f.path)] ?? 0;
     // Lỡ xoá phần lớn tài khoản mà vài tuần sau mới biết: bản đầy đủ nhất trong 90 ngày không bị dọn.
     final limit = DateTime.now().subtract(const Duration(days: 90));
     final fullest = mine.where((f) => dateOf(f).isAfter(limit)).fold<File?>(null, (m, f) => m == null || count(f) > count(m) ? f : m);
     final left = <File>[];
     for (final (i, f) in mine.indexed) {
-      // Bản vừa ghi luôn được giữ, kể cả khi đồng hồ từng chạy sai và để lại các bản mang ngày tương lai.
-      p.basename(f.path) == fresh || i < settings.backupKeep || (f == fullest && count(f) > 0) ? left.add(f) : await f.delete();
+      i < settings.backupKeep || (f == fullest && count(f) > 0) ? left.add(f) : await f.delete();
     }
     return left;
   }
