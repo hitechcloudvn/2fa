@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart' show DartArgon2id;
 
 import 'account.dart';
 import 'messages.dart';
@@ -19,6 +20,11 @@ class Kdf {
 
   /// 64 MiB, 2 vòng: gấp hơn ba lần mức tối thiểu OWASP khuyến nghị (19 MiB, 2 vòng).
   factory Kdf.fresh() => Kdf(salt: randomBytes(16));
+
+  /// Cho tệp sao lưu và tệp xuất, thứ nằm ngoài máy và có thể bị dò mật khẩu mãi mãi: 64 MiB, 3 vòng, 4 làn, đúng mức RFC
+  /// 9106 khuyên dùng cho máy ít bộ nhớ. Tham số ghi trong tệp và nằm trong giới hạn [Kdf.fromJson] của mọi bản đã phát
+  /// hành (131072 KiB, 4 vòng, 4 làn), nên bản cũ vẫn mở được. Mở kho và đồng bộ giữ mức thường vì người dùng phải chờ.
+  factory Kdf.strong() => Kdf(salt: randomBytes(16), iterations: 3, lanes: 4);
 
   final Uint8List salt;
 
@@ -45,13 +51,20 @@ class Kdf {
 }
 
 /// Chạy ở luồng riêng để giao diện không bị khựng.
+///
+/// `maxIsolates: 0` là bắt buộc: mặc định thư viện chia việc cho các luồng con qua một vùng nhớ gốc và có lúc giải phóng nó
+/// khi luồng con còn đang ghi, làm sập cả ứng dụng (gặp khoảng 1 trong 40 lần với 4 làn). Tự tính trong luồng này còn nhanh hơn.
 Future<Uint8List> argon2id(List<int> password, Uint8List salt,
         {required int memory, required int iterations, required int lanes, int length = 32}) =>
-    Isolate.run(() async => Uint8List.fromList(await (await Argon2id(
-                memory: memory, iterations: iterations, parallelism: lanes, hashLength: length)
+    Isolate.run(() async => Uint8List.fromList(await (await DartArgon2id(
+                memory: memory, iterations: iterations, parallelism: lanes, hashLength: length, maxIsolates: 0, blocksPerProcessingChunk: -1)
             .deriveKey(secretKey: SecretKey(password), nonce: salt))
         .extractBytes()));
 
+/// Chống máy tính lượng tử: kho, bản sao lưu, tệp đồng bộ và tệp xuất chỉ dùng mật mã đối xứng (Argon2id rồi AES-256-GCM),
+/// không có trao đổi khoá hay chữ ký công khai nào để thuật toán Shor phá. Thuật toán Grover giảm độ khó dò khoá 256 bit
+/// xuống còn khoảng 2^128 bước nối tiếp, vẫn ngoài tầm. Chỗ yếu nhất luôn là mật khẩu, và Argon2id bắt mỗi lần đoán tốn 64
+/// MiB nên máy lượng tử cũng không được lợi. Phần duy nhất có khoá công khai là ghép máy, xem `pairing.dart` và `mlkem.dart`.
 final _aes = AesGcm.with256bits();
 
 /// AES-256-GCM. Kết quả gồm nonce (12 byte), bản mã và thẻ xác thực (16 byte).
