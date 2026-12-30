@@ -155,11 +155,18 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
           child: Semantics(
             label: context.l10n.nextCode(groupCode(_next, settings.grouping)),
             excludeSemantics: true,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.chevron_right, size: 16, color: c.onSurfaceVariant),
-              Text(groupCode(_next, settings.grouping),
-                  style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant, fontWeight: FontWeight.w500)),
-            ]),
+            // Chữ to trên máy hẹp: thu nhỏ vừa chỗ chứ không tràn ra ngoài thẻ.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 84),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.chevron_right, size: 16, color: c.onSurfaceVariant),
+                  Text(groupCode(_next, settings.grouping),
+                      style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant, fontWeight: FontWeight.w500)),
+                ]),
+              ),
+            ),
           ),
         );
       },
@@ -195,13 +202,16 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
             _nextCode(),
           ])
         : null;
-    final icon = Tooltip(
-      message: l.more,
-      excludeFromSemantics: true,
-      child: InkResponse(
-          onTap: widget.selected == null ? widget.onMenu : widget.onPick,
-          radius: compact ? 24 : 30,
-          child: ServiceIcon(issuer: a.title, icon: a.icon, size: compact ? 36 : 44)),
+    // Thẻ thường đã có nút "Thêm" ở cuối nên trình đọc màn hình bỏ qua biểu tượng; thẻ gọn thì đây là lối duy nhất.
+    final icon = ExcludeSemantics(
+      excluding: !compact || widget.selected != null,
+      child: Tooltip(
+        message: l.more,
+        child: InkResponse(
+            onTap: widget.selected == null ? widget.onMenu : widget.onPick,
+            radius: compact ? 24 : 30,
+            child: ServiceIcon(issuer: a.title, icon: a.icon, size: compact ? 36 : 44)),
+      ),
     );
     final content = compact
         ? LayoutBuilder(

@@ -47,8 +47,9 @@ class _PasswordPageState extends State<PasswordPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                child: SizedBox(
-                  height: 84,
+                // Mật khẩu dài với chữ to cần nhiều hơn ba dòng, đừng để phần cuối bị khuất.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 84),
                   child: Center(
                     child: SelectableText.rich(
                       TextSpan(

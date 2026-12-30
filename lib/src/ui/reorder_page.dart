@@ -36,7 +36,7 @@ class _ReorderPageState extends State<ReorderPage> {
                 itemBuilder: (_, i) => ListTile(
                   key: ValueKey(_list[i].id),
                   leading: ServiceIcon(issuer: _list[i].title, icon: _list[i].icon, size: 38),
-                  title: Text(_list[i].title),
+                  title: Text(_list[i].title.isEmpty ? context.l10n.unnamed : _list[i].title),
                   subtitle: Text(_list[i].name),
                 ),
               ),

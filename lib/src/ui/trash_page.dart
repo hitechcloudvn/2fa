@@ -41,7 +41,7 @@ class TrashPage extends StatelessWidget {
                     for (final a in items)
                       ListTile(
                         leading: ServiceIcon(issuer: a.title, icon: a.icon, size: 38),
-                        title: Text(a.title),
+                        title: Text(a.title.isEmpty ? l.unnamed : a.title),
                         subtitle: Text([
                           if (a.name.isNotEmpty) a.name,
                           l.daysLeft(trashRetention.inDays -
