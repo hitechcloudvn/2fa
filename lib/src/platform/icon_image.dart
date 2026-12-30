@@ -17,7 +17,7 @@ Future<String?> makeIcon(Uint8List bytes) => Isolate.run(() {
         final straight = img.bakeOrientation(source), side = min(straight.width, straight.height);
         final small = img.copyResizeCropSquare(straight, size: min(side, _side), interpolation: img.Interpolation.average);
         return '$_prefix${base64.encode(img.encodePng(small, level: 9))}';
-      } on Exception {
+      } on Object {
         return null;
       }
     });

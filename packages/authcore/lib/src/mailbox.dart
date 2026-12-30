@@ -62,7 +62,7 @@ class MemoryMailbox implements Mailbox {
   @override
   Future<void> put(String slot, Uint8List bytes) async {
     final s = _slots.putIfAbsent(slot, _Slot.new);
-    if (s.arrived.isCompleted) throw PairingExpired();
+    if (_closed || s.arrived.isCompleted) throw PairingExpired();
     s
       ..bytes = bytes
       ..arrived.complete();
@@ -140,6 +140,8 @@ class PartCodec {
     final body = _body;
     if (body == null || part[0] & 0x7F != _next & 0x7F) throw const FormatException('part');
     _next++;
+    // Mẩu nối mà rỗng thì chẳng bao giờ xong, chỉ tốn bộ nhớ.
+    if (from == 1 && part.length == 1) throw const FormatException('part');
     body.add(Uint8List.sublistView(part, from));
     if (body.length > _length) throw const FormatException('part');
     if (body.length < _length) return null;
@@ -149,10 +151,12 @@ class PartCodec {
 }
 
 /// Máy mời: trả lời máy khách ở đầu kia của [link] bằng nội dung trong [box]. [id] là mã số lời mời, hỏi sai mã số
-/// thì coi như không có gì.
+/// thì coi như không có gì. Máy khách thật hỏi xong câu này mới tới câu sau, nên hỏi dồn là phá: ngắt luôn, kẻo hàng chờ
+/// phình ra không giới hạn.
 void serveMailbox(PartLink link, Mailbox box, String id) {
   final codec = PartCodec(), mine = hexDecode(id);
   var working = Future<void>.value();
+  var waiting = 0;
 
   Future<void> answer(Uint8List m) async {
     var status = _nothing;
@@ -188,7 +192,10 @@ void serveMailbox(PartLink link, Mailbox box, String id) {
     } on FormatException {
       return link.close();
     }
-    if (m != null) working = working.then((_) => answer(m!)).catchError((Object _) => link.close());
+    if (m == null) return;
+    if (waiting >= 2) return link.close();
+    waiting++;
+    working = working.then((_) => answer(m!)).catchError((Object _) => link.close()).whenComplete(() => waiting--);
   }, onError: (Object _) {});
 }
 
@@ -239,7 +246,8 @@ class LinkMailbox implements Mailbox {
         for (final p in PartCodec.split(message, _link.partSize)) {
           await _link.send(p);
         }
-        return await answer.future.timeout(Duration(minutes: 2, seconds: wait));
+        final r = await answer.future.timeout(Duration(minutes: 2, seconds: wait));
+        return r.isEmpty ? throw const FormatException('answer') : r;
       } on RemoteException {
         rethrow;
       } on Exception {

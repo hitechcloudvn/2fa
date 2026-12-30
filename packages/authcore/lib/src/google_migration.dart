@@ -17,14 +17,12 @@ class MigrationBatch {
 
 bool isMigrationUri(String text) => text.trim().toLowerCase().startsWith('otpauth-migration://');
 
-/// Đọc `otpauth-migration://offline?data=...`. Mọi kiểu dữ liệu hỏng đều ra [FormatException], vì mã QR là của người lạ.
+/// Đọc `otpauth-migration://offline?data=...`. Mã hỏng kiểu gì cũng ném [FormatException].
 MigrationBatch parseMigration(String text) {
   try {
     return _parseMigration(text);
-  } on TypeError {
-    // Trường có số hiệu đúng mà sai kiểu.
-    throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
-  } on ArgumentError {
+  } on Error {
+    // Trường sai kiểu hoặc phần trăm sai chuẩn.
     throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
   }
 }
@@ -106,36 +104,48 @@ bool canMigrateToGoogle(Account a) =>
     (a.digits == 6 || a.digits == 8);
 
 /// Tạo loạt mã QR để Google Authenticator (và ứng dụng tương thích) quét. Tài khoản không
-/// biểu diễn được bị bỏ qua, xem [canMigrateToGoogle].
+/// biểu diễn được bị bỏ qua, xem [canMigrateToGoogle]. Mỗi mã nhiều nhất [perCode] tài khoản và [_maxCode] byte:
+/// tên dài mà dồn đủ mười thì quá sức chứa của mã QR.
 List<String> buildMigration(List<Account> accounts, {int perCode = 10}) {
-  final ok = accounts.where(canMigrateToGoogle).toList();
-  final size = (ok.length + perCode - 1) ~/ perCode;
+  final groups = <List<Uint8List>>[];
+  var used = 0;
+  for (final a in accounts.where(canMigrateToGoogle)) {
+    final p = _Writer()
+      ..bytes(1, a.secret)
+      ..bytes(2, utf8.encode(a.name))
+      ..bytes(3, utf8.encode(a.issuer))
+      ..varint(4, a.algorithm.index + 1)
+      ..varint(5, a.digits == 8 ? 2 : 1)
+      ..varint(6, a.type == OtpType.hotp ? 1 : 2);
+    if (a.type == OtpType.hotp) p.varint(7, a.counter);
+    final one = p.out.toBytes();
+    if (groups.isEmpty || groups.last.length >= perCode || used + one.length > _maxCode) {
+      groups.add([]);
+      used = 0;
+    }
+    groups.last.add(one);
+    used += one.length;
+  }
   final r = randomBytes(4);
   final batchId = ((r[0] & 0x7F) << 24) | (r[1] << 16) | (r[2] << 8) | r[3];
   return [
-    for (var i = 0; i < size; i++)
+    for (final (i, group) in groups.indexed)
       () {
         final w = _Writer();
-        for (final a in ok.skip(i * perCode).take(perCode)) {
-          final p = _Writer()
-            ..bytes(1, a.secret)
-            ..bytes(2, utf8.encode(a.name))
-            ..bytes(3, utf8.encode(a.issuer))
-            ..varint(4, a.algorithm.index + 1)
-            ..varint(5, a.digits == 8 ? 2 : 1)
-            ..varint(6, a.type == OtpType.hotp ? 1 : 2);
-          if (a.type == OtpType.hotp) p.varint(7, a.counter);
-          w.bytes(1, p.out.toBytes());
+        for (final one in group) {
+          w.bytes(1, one);
         }
         w
           ..varint(2, 1)
-          ..varint(3, size)
+          ..varint(3, groups.length)
           ..varint(4, i)
           ..varint(5, batchId);
         return 'otpauth-migration://offline?data=${Uri.encodeComponent(base64.encode(w.out.toBytes()))}';
       }()
   ];
 }
+
+const _maxCode = 1200;
 
 class _Reader {
   _Reader(this.data);

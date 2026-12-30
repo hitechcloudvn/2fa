@@ -86,7 +86,7 @@ class _CodePageState extends State<CodePage> {
                     ),
                   ] else
                     OutlinedButton.icon(
-                        onPressed: () => unawaited(s.vault.update(a.copyWith(counter: a.counter + 1))),
+                        onPressed: () => unawaited(s.vault.edit([a], (x) => x.copyWith(counter: x.counter + 1))),
                         icon: const Icon(Icons.refresh),
                         label: Text(l.newCode)),
                 ]),

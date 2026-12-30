@@ -40,10 +40,12 @@ Account parseOtpAuth(String text) {
     'yaotp' => OtpType.yandex,
     final t => throw FormatException(tr('Loại mã không được hỗ trợ: {0}', 'Unsupported code type: {0}', [t])),
   };
-  final label = _decode(uri.path.startsWith('/') ? uri.path.substring(1) : uri.path);
-  final colon = label.indexOf(':');
-  final prefix = colon < 0 ? '' : label.substring(0, colon).trim();
-  final name = (colon < 0 ? label : label.substring(colon + 1)).trim();
+  // Dấu hai chấm để trần mới là chỗ ngăn, dấu đã mã hoá có thể thuộc về tên. Chỉ khi không có dấu trần nào mới tách
+  // ở dấu đã mã hoá, vì nhiều dịch vụ mã hoá cả nhãn.
+  final path = uri.path.startsWith('/') ? uri.path.substring(1) : uri.path;
+  final label = path.contains(':') ? path : _decode(path), colon = label.indexOf(':');
+  String part(String s) => (path.contains(':') ? _decode(s) : s).trim();
+  final prefix = colon < 0 ? '' : part(label.substring(0, colon)), name = part(label.substring(colon + 1));
   final issuer = (q['issuer'] ?? '').trim();
   final algorithm = OtpAlgorithm.tryParse(q['algorithm'] ?? 'SHA1');
   if (algorithm == null) {
@@ -57,15 +59,19 @@ Account parseOtpAuth(String text) {
     type: type,
     algorithm: algorithm,
     digits: checkDigits(_int(q['digits'], 6)),
-    period: checkPeriod(_int(q['period'], 30)),
+    // HOTP không có chu kỳ, vài nơi ghi 0.
+    period: type == OtpType.hotp ? 30 : checkPeriod(_int(q['period'], 30)),
     counter: _int(q['counter'], 0),
     // Aegis ghi PIN của Yandex ở dạng Base32.
     pin: type == OtpType.yandex ? utf8.decode(base32Decode(q['pin'] ?? ''), allowMalformed: true) : '',
   );
 }
 
-int _int(String? s, int fallback) =>
-    s == null || s.isEmpty ? fallback : int.parse(s.trim());
+int _int(String? s, int fallback) {
+  if (s == null || s.trim().isEmpty) return fallback;
+  final n = int.tryParse(s.trim());
+  return n != null && n >= 0 ? n : throw FormatException(tr('Không phải số: {0}', 'Not a number: {0}', [s]));
+}
 
 Uint8List _secret(String s) {
   final bytes = base32Decode(s);
@@ -76,8 +82,8 @@ Uint8List _secret(String s) {
 String _decode(String s) {
   try {
     return Uri.decodeComponent(s);
-  } on ArgumentError {
-    return s; // Nhãn có dấu % không theo chuẩn.
+  } on Object {
+    return s; // Dấu % không theo chuẩn, hoặc không phải UTF-8.
   }
 }
 

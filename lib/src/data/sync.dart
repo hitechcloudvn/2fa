@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:authcore/authcore.dart';
@@ -93,13 +94,18 @@ class SyncService extends ChangeNotifier {
   RemoteStore _open(Map<String, Object?> c) {
     String s(String k) => c[k] as String? ?? '';
     final provider = s('provider');
+    var mine = jsonEncode(c);
     OAuthSession session() => OAuthSession(
           oauthConfig(provider) ??
               (throw RemoteException(tr('Bản dựng này chưa hỗ trợ {0}', '{0} is not available in this build', [provider]))),
           OAuthToken.fromJson((c['token'] as Map).cast()),
           onRefresh: (t) async {
+            // Chỉ lưu khi kho vẫn dùng đúng cấu hình này: lượt chạy cũ mà về muộn sau khi nối nơi khác thì không được
+            // ghi đè, và cấu hình đang nối thử thì [connect] tự lưu khi thành công.
+            final current = vault.status == VaultStatus.unlocked && jsonEncode(config) == mine;
             c['token'] = t.toJson();
-            if (enabled && vault.status == VaultStatus.unlocked) await vault.setLocal(_configKey, c);
+            mine = jsonEncode(c);
+            if (current) await vault.setLocal(_configKey, c);
           },
         );
     return switch (provider) {
@@ -249,7 +255,13 @@ class SyncService extends ChangeNotifier {
   /// Đổi mật khẩu sao lưu. Nếu đang đồng bộ thì mã hoá lại bản trên đám mây ngay.
   Future<void> changePassword(String password) async {
     final c = config;
-    final old = vault.localValue(BackupService.passwordKey) as String?;
+    var old = vault.localValue(BackupService.passwordKey) as String?;
+    if (c != null && old != null && vault.localValue(_pendingKey) != null) {
+      // Lần đổi trước còn dang dở: biết chắc trên đó đang dùng mật khẩu nào đã, đừng ghi đè mất mật khẩu đang chờ.
+      await _done(await _syncOrRecover(c, old));
+      _checkUnlocked();
+      old = vault.localValue(BackupService.passwordKey) as String?;
+    }
     if (c != null && old != null && old != password) {
       await vault.setLocal(_pendingKey, password);
       final r = await syncOnce(

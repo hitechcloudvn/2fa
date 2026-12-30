@@ -65,9 +65,23 @@ class AccountHealth {
 }
 
 const _plain = {
-  'àáảãạăằắẳẵặâầấẩẫậ': 'a', 'èéẻẽẹêềếểễệ': 'e', 'ìíỉĩị': 'i', 'òóỏõọôồốổỗộơờớởỡợ': 'o', 'ùúủũụưừứửữự': 'u', 'ỳýỷỹỵ': 'y', 'đ': 'd',
+  'àáảãạăằắẳẵặâầấẩẫậäåāą': 'a', 'èéẻẽẹêềếểễệëēėęě': 'e', 'ìíỉĩịîïīįı': 'i', 'òóỏõọôồốổỗộơờớởỡợöøōő': 'o', 'ùúủũụưừứửữựûüūůű': 'u',
+  'ỳýỷỹỵÿ': 'y', 'đď': 'd', 'çćč': 'c', 'ğ': 'g', 'łľĺ': 'l', 'ñńň': 'n', 'řŕ': 'r', 'şșśš': 's', 'ţțť': 't', 'žźż': 'z', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe',
 };
-final _fold = {for (final e in _plain.entries) for (final c in e.key.split('')) c: e.value};
+final _fold = {for (final e in _plain.entries) for (final c in e.key.codeUnits) c: e.value};
 
 /// Chữ thường không dấu, để gõ "ca nhan" vẫn tìm thấy "Cá nhân".
-String foldText(String s) => s.toLowerCase().split('').map((c) => _fold[c] ?? c).join();
+///
+/// Chữ chép từ máy Apple hay để dấu rời khỏi chữ cái (U+0300 tới U+036F), bỏ luôn các dấu rời đó.
+String foldText(String s) {
+  final out = StringBuffer();
+  for (final c in s.toLowerCase().codeUnits) {
+    if (c < 0x80) {
+      out.writeCharCode(c);
+    } else if (c < 0x300 || c > 0x36F) {
+      final plain = _fold[c];
+      plain == null ? out.writeCharCode(c) : out.write(plain);
+    }
+  }
+  return '$out';
+}

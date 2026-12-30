@@ -128,11 +128,11 @@ Future<int> receiveAccounts(Vault v, PairingPayload p, String from, {bool host =
 
     if (host) {
       final drop = {for (final a in twins(p.accounts, mine)) a.id};
-      await v.applySync([for (final a in p.accounts) drop.contains(a.id) ? a.copyWith(deletedAt: () => now).edited() : a]);
+      await v.applySync([for (final a in p.accounts) drop.contains(a.id) ? a.copyWith(deletedAt: () => now).edited() : a], content: true);
     } else {
       final drop = twins(mine, p.accounts);
       if (drop.isNotEmpty) await v.moveToTrash(drop);
-      await v.applySync(p.accounts);
+      await v.applySync(p.accounts, content: true);
     }
   }
   final added = v.accounts.where((a) => !before.contains(a.id)).length;

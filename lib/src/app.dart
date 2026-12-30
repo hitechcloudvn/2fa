@@ -100,6 +100,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     if (hasTray || hasHomeShortcuts) Bridge.listen(_onSystem);
     if (Platform.isAndroid) _onSystem('shared', '');
     if (Platform.isIOS) unawaited(_takeLink());
+    if (isDesktop) HardwareKeyboard.instance.addHandler(_onKey);
     if (isDesktop) _idle = Timer.periodic(const Duration(seconds: 5), (_) => _checkIdle());
   }
 
@@ -109,6 +110,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     widget.settings.removeListener(_applySettings);
     _vault.removeListener(_onVault);
     _links?.cancel();
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _idle?.cancel();
     _awayTimer?.cancel();
     _quick.dispose();
@@ -189,7 +191,11 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     if (_vault.status == _status) return;
     _status = _vault.status;
     // Khoá kho thì đóng mọi trang và hộp thoại đang mở.
-    if (_status != VaultStatus.unlocked) _navigator.currentState?.popUntil((r) => r.isFirst);
+    if (_status != VaultStatus.unlocked) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+      // Thông báo mang tên tài khoản và nút Hoàn tác cũng phải biến mất.
+      if (_navigator.currentContext case final context?) ScaffoldMessenger.of(context).clearSnackBars();
+    }
     setState(() {});
     if (_status == VaultStatus.unlocked) WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingLink());
   }
@@ -223,6 +229,12 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   Duration get _lockAfter {
     final chosen = Duration(seconds: widget.settings.lockAfter), pause = _vault.pauseLimit;
     return pause > chosen ? pause : chosen;
+  }
+
+  /// Gõ phím cũng là đang dùng máy: đang nhập dở mà bị khoá là mất hết.
+  bool _onKey(KeyEvent _) {
+    _lastInput = Elapsed();
+    return false;
   }
 
   void _checkIdle() {
@@ -270,6 +282,9 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         child: Listener(
           onPointerDown: (_) => _lastInput = Elapsed(),
           onPointerHover: (_) => _lastInput = Elapsed(),
+          onPointerMove: (_) => _lastInput = Elapsed(),
+          onPointerSignal: (_) => _lastInput = Elapsed(),
+          onPointerPanZoomUpdate: (_) => _lastInput = Elapsed(),
           child: ListenableBuilder(
             listenable: widget.settings,
             builder: (context, _) => MaterialApp(

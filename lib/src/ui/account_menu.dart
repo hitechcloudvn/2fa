@@ -51,7 +51,7 @@ Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onS
               if (await reauthenticate(context) && context.mounted) await context.push<void>(RecoveryPage(id: a.id));
             }),
             item(a.pinned ? Icons.push_pin : Icons.push_pin_outlined, a.pinned ? l.unpin : l.pin,
-                () => unawaited(v.update(a.copyWith(pinned: !a.pinned)))),
+                () => unawaited(v.edit([a], (x) => x.copyWith(pinned: !a.pinned)))),
             item(Icons.edit_outlined, l.edit, () => context.push(EditPage(account: a))),
             item(Icons.qr_code_2, l.showQr, () async {
               if (!await reauthenticate(context)) return;
@@ -59,7 +59,7 @@ Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onS
               if (context.mounted) await showAccountQr(context, a);
             }),
             item(a.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, a.hidden ? l.unhide : l.hide, () async {
-              await v.update(a.copyWith(hidden: !a.hidden));
+              await v.edit([a], (x) => x.copyWith(hidden: !a.hidden));
               if (context.mounted) context.toast(a.hidden ? l.unhidden(a.title) : l.hiddenDone(a.title));
             }),
             item(Icons.send_to_mobile_outlined, l.sendToDevice, () => unawaited(inviteDevice(context, only: [a]))),

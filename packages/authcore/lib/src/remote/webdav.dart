@@ -19,9 +19,10 @@ class WebDavStore implements RemoteStore {
   Map<String, String> get _auth =>
       {'authorization': 'Basic ${base64.encode(utf8.encode('$user:$password'))}'};
 
+  // Xin bản không nén: Apache thêm "-gzip" vào ETag của bản nén rồi không nhận lại thẻ đó, nginx thì hạ thành thẻ yếu.
   @override
   Future<RemoteBlob?> read() async {
-    final r = await send(_client, bodyRequest('GET', _file, _auth), accept: {404, 409});
+    final r = await send(_client, bodyRequest('GET', _file, {..._auth, 'accept-encoding': 'identity'}), accept: {404, 409});
     if (r.statusCode == 404 || r.statusCode == 409) return null;
     return RemoteBlob(r.bodyBytes, revision: r.headers['etag']);
   }

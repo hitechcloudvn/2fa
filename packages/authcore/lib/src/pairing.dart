@@ -231,12 +231,20 @@ class _Keys {
   }
 }
 
-/// Chờ một gói tới hết [limit].
-Future<Uint8List> waitFor(Mailbox mail, String slot, Duration limit) async {
+/// Chờ một gói tới hết [limit]. Mạng chập một nhịp (điện thoại đổi Wi-Fi) thì nghỉ [pause] rồi hỏi lại, chỉ bỏ cuộc khi
+/// hỏng năm lần liền.
+Future<Uint8List> waitFor(Mailbox mail, String slot, Duration limit, {Duration pause = const Duration(seconds: 2)}) async {
   final clock = Stopwatch()..start();
+  var failures = 0;
   while (clock.elapsed < limit) {
-    final b = await mail.take(slot);
-    if (b != null) return b;
+    try {
+      final b = await mail.take(slot);
+      if (b != null) return b;
+      failures = 0;
+    } on RemoteException catch (e) {
+      if (e.status != null || ++failures >= 5) rethrow;
+      await Future<void>.delayed(pause);
+    }
   }
   throw PairingExpired();
 }

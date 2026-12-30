@@ -46,6 +46,18 @@ class ImportCollector {
     }
   }
 
+  /// Các mục đúng kiểu trong [items]. Mục lạ được ghi lại rồi bỏ qua, nhưng toàn mục lạ thì là nhận nhầm định dạng.
+  Iterable<Map> maps(Object? items) sync* {
+    if ((items as List).isNotEmpty && !items.any((e) => e is Map)) throw TypeError();
+    for (final e in items) {
+      if (e is Map) {
+        yield e;
+      } else {
+        add('', () => throw TypeError());
+      }
+    }
+  }
+
   ImportResult finish(String source) => ImportResult(source, accounts, errors);
 }
 
@@ -58,11 +70,20 @@ Future<ImportResult> importBytes(Uint8List bytes, {String? password}) async {
   }
   final String text;
   try {
-    text = utf8.decode(bytes).replaceFirst('\uFEFF', '').trim();
+    text = (_utf16(bytes) ?? utf8.decode(bytes)).replaceFirst('\uFEFF', '').trim();
   } on FormatException {
     throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
   }
   return importText(text, password: password);
+}
+
+/// "Unicode Text" của Excel và Notepad. Null nếu không mang dấu UTF-16.
+String? _utf16(Uint8List b) {
+  if (b.length < 2 || b.length.isOdd) return null;
+  final little = b[0] == 0xFF && b[1] == 0xFE;
+  if (!little && !(b[0] == 0xFE && b[1] == 0xFF)) return null;
+  final d = ByteData.sublistView(b), order = little ? Endian.little : Endian.big;
+  return String.fromCharCodes([for (var i = 0; i < b.length; i += 2) d.getUint16(i, order)]);
 }
 
 String _need(String? password, String source) =>
@@ -83,9 +104,9 @@ Future<ImportResult> importText(String text, {String? password}) async {
       throw FormatException(tr('Tệp thiếu dữ liệu hoặc sai cấu trúc', 'The file has missing data or a wrong structure'));
     }
   }
-  if (RegExp(r'^\s*(otpauth|otpauth-migration|steam|motp)://', multiLine: true, caseSensitive: false)
-          .hasMatch(text) &&
-      !text.split('\n').first.contains(',')) {
+  // Dòng đầu là tên cột thì là CSV, dù các ô bên dưới chứa địa chỉ.
+  final uri = RegExp(r'^\s*(otpauth|otpauth-migration|steam|motp)://', multiLine: true, caseSensitive: false).firstMatch(text);
+  if (uri != null && (uri.start == 0 || !text.split('\n').first.contains(','))) {
     return importUriList(text);
   }
   final csv = importCsv(text);
@@ -101,7 +122,13 @@ ImportResult importUriList(String text, {String source = 'otpauth'}) {
     n++;
     if (line.trim().isEmpty) continue;
     if (isMigrationUri(line)) {
-      final b = parseMigration(line);
+      final MigrationBatch b;
+      try {
+        b = parseMigration(line);
+      } on FormatException catch (e) {
+        c.errors.add('${tr('Dòng {0}', 'Line {0}', [n])}: ${e.message}');
+        continue;
+      }
       c.accounts.addAll(b.accounts);
       if (b.skipped > 0) c.errors.add(tr('Dòng {0}: {1} tài khoản dùng thuật toán không hỗ trợ', 'Line {0}: {1} accounts use an unsupported algorithm', [n, b.skipped]));
       source = 'Google Authenticator';

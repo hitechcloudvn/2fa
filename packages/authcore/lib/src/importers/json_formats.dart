@@ -48,7 +48,7 @@ Account _make({
     type: t,
     algorithm: t == OtpType.motp ? OtpAlgorithm.sha1 : _alg(algorithm),
     digits: checkDigits(_i(digits, 6)),
-    period: checkPeriod(_i(period, 30)),
+    period: t == OtpType.hotp ? 30 : checkPeriod(_i(period, 30)),
     counter: _i(counter, 0),
     note: _s(note),
     pin: _s(pin),
@@ -62,12 +62,12 @@ ImportResult importAegis(Map db) {
   final groups = {
     for (final g in db['groups'] as List? ?? const []) (g as Map)['uuid']: _s(g['name'])
   };
-  for (final e in db['entries'] as List) {
-    e as Map;
-    final info = e['info'] as Map;
+  for (final e in c.maps(db['entries'])) {
     c.add(
         '${_s(e['issuer'])} ${_s(e['name'])}',
-        () => _make(
+        () {
+          final info = e['info'] as Map;
+          return _make(
               issuer: e['issuer'],
               name: e['name'],
               secret: info['secret'],
@@ -82,8 +82,8 @@ ImportResult importAegis(Map db) {
               tags: [
                 for (final id in e['groups'] as List? ?? const []) ?groups[id],
                 if (e['group'] != null) _s(e['group']),
-              ],
-            ));
+              ]);
+        });
   }
   return c.finish('Aegis');
 }
@@ -91,12 +91,12 @@ ImportResult importAegis(Map db) {
 ImportResult import2fas(List services, List groups) {
   final c = ImportCollector();
   final names = {for (final g in groups) (g as Map)['id']: _s(g['name'])};
-  for (final s in services) {
-    s as Map;
-    final otp = s['otp'] as Map? ?? const {};
+  for (final s in c.maps(services)) {
     c.add(
         _s(s['name']),
-        () => _make(
+        () {
+          final otp = s['otp'] as Map? ?? const {};
+          return _make(
               issuer: _s(otp['issuer']).isNotEmpty ? otp['issuer'] : s['name'],
               name: _s(otp['account']).isNotEmpty ? otp['account'] : otp['label'],
               secret: s['secret'],
@@ -105,8 +105,8 @@ ImportResult import2fas(List services, List groups) {
               digits: otp['digits'],
               period: otp['period'],
               counter: otp['counter'],
-              tags: [?names[s['groupId']]],
-            ));
+              tags: [?names[s['groupId']]]);
+        });
   }
   return c.finish('2FAS');
 }
@@ -114,9 +114,8 @@ ImportResult import2fas(List services, List groups) {
 ImportResult importBitwarden(Map j) {
   final c = ImportCollector();
   final folders = {for (final f in j['folders'] as List? ?? const []) (f as Map)['id']: _s(f['name'])};
-  for (final item in j['items'] as List) {
-    item as Map;
-    final login = item['login'] as Map? ?? const {};
+  for (final item in c.maps(j['items'])) {
+    final login = switch (item['login']) { final Map m => m, _ => const {} };
     final totp = _s(login['totp']);
     if (totp.isEmpty) continue;
     c.add(
@@ -138,8 +137,7 @@ Account accountFromTotpField(String totp, {required String issuer, required Stri
 
 ImportResult importAndOtp(List list) {
   final c = ImportCollector();
-  for (final e in list) {
-    e as Map;
+  for (final e in c.maps(list)) {
     c.add(
         _s(e['label']),
         () => _make(
@@ -159,8 +157,7 @@ ImportResult importAndOtp(List list) {
 
 ImportResult importRaivo(List list) {
   final c = ImportCollector();
-  for (final e in list) {
-    e as Map;
+  for (final e in c.maps(list)) {
     c.add(
         _s(e['issuer']),
         () => _make(
@@ -180,8 +177,7 @@ ImportResult importRaivo(List list) {
 
 ImportResult importLastPass(Map j) {
   final c = ImportCollector();
-  for (final e in j['accounts'] as List) {
-    e as Map;
+  for (final e in c.maps(j['accounts'])) {
     c.add(
         _s(e['issuerName']),
         () => _make(
@@ -199,10 +195,9 @@ ImportResult importLastPass(Map j) {
 
 ImportResult importProton(Map j) {
   final c = ImportCollector();
-  for (final e in j['entries'] as List) {
-    e as Map;
-    final content = e['content'] as Map;
-    c.add(_s(content['name']), () {
+  for (final e in c.maps(j['entries'])) {
+    c.add(switch (e['content']) { final Map m => _s(m['name']), _ => '' }, () {
+      final content = e['content'] as Map;
       final a = parseOtpAuth(_s(content['uri']));
       return a.copyWith(name: a.name.isEmpty ? _s(content['name']) : null, note: _s(e['note']));
     });
@@ -218,8 +213,7 @@ ImportResult importStratum(Map j) {
     final name = names[(x as Map)['CategoryId']];
     if (name != null) tags.putIfAbsent(_s(x['AuthenticatorSecret']), () => []).add(name);
   }
-  for (final e in j['Authenticators'] as List) {
-    e as Map;
+  for (final e in c.maps(j['Authenticators'])) {
     c.add(
         _s(e['Issuer']),
         () => _make(
@@ -246,8 +240,7 @@ ImportResult importStratum(Map j) {
 
 ImportResult importFreeOtp(Map j) {
   final c = ImportCollector();
-  for (final e in j['tokens'] as List) {
-    e as Map;
+  for (final e in c.maps(j['tokens'])) {
     c.add(
         _s(e['label']),
         () => _make(
