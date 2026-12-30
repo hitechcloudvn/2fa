@@ -35,7 +35,11 @@ class Settings extends ChangeNotifier {
     notifyListeners();
     final text = jsonEncode(_m);
     _writing = _writing
-        .then((_) => _file.writeAsString(text, flush: true))
+        .then((_) async {
+          // Ghi ra tệp tạm rồi mới thay: mất điện giữa chừng mà hỏng tệp là mất hết tuỳ chọn, kể cả số lần nhập sai.
+          final tmp = await File('${_file.path}.tmp').writeAsString(text, flush: true);
+          await tmp.rename(_file.path);
+        })
         .then((_) {}, onError: (Object e) => debugPrint('Không lưu được tuỳ chọn: $e'));
   }
 
