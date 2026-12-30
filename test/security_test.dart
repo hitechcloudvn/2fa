@@ -133,6 +133,8 @@ void main() {
     expect([s.failures, s.retryIn > Duration.zero], [5, true]);
     s.passwordAccepted();
     expect([s.failures, s.retryIn], [0, Duration.zero]);
+    // Chờ ghi xong rồi thư mục tạm mới được xoá.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
   });
 
   test('chỉnh lùi đồng hồ không kéo dài được thời gian chưa khoá', () {
