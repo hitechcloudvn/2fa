@@ -1,0 +1,100 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:authcore/authcore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hitechcloud_2fa/src/data/activity.dart';
+import 'package:hitechcloud_2fa/src/data/browser.dart';
+import 'package:hitechcloud_2fa/src/data/settings.dart';
+import 'package:hitechcloud_2fa/src/data/vault.dart';
+
+import 'fake_device.dart';
+
+Account acc(String issuer, int seed, {bool hidden = false}) =>
+    Account(issuer: issuer, name: 'an@hitechcloud.vn', secret: Uint8List.fromList([seed, 2, 3, 4, 5, 6, 7, 8, 9, 10]), hidden: hidden);
+
+Future<int> post(Map<String, String> headers, {String method = 'POST', String body = '{}'}) async {
+  final client = HttpClient();
+  try {
+    final r = await client.openUrl(method, Uri.parse('http://127.0.0.1:${BrowserService.ports.first}/v1/ask'));
+    headers.forEach(r.headers.set);
+    r.write(body);
+    return (await r.close()).statusCode;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+void main() {
+  late Directory dir;
+  late Vault vault;
+  late Settings settings;
+  late BrowserService browser;
+
+  setUp(() async {
+    dir = Directory.systemTemp.createTempSync('htc2fa');
+    vault = Vault(FakeDevice(dir), dir);
+    await vault.init();
+    await vault.create();
+    await vault.add([acc('GitHub', 1), acc('Google', 2), acc('Ẩn', 3, hidden: true)]);
+    settings = await Settings.load(dir);
+    browser = BrowserService(vault, settings);
+  });
+  tearDown(() {
+    browser.dispose();
+    dir.deleteSync(recursive: true);
+  });
+
+  test('cổng cho trình duyệt: chỉ mở khi cần, chặn trang web và tên miền lạ', () async {
+    await expectLater(post({}), throwsA(isA<SocketException>()));
+    expect(await browser.invite(), isTrue);
+    expect(await post({'origin': 'https://trang-la.example'}), 403);
+    expect(await post({'origin': 'null'}), 403);
+    expect(await post({'host': 'trang-la.example:47280'}), 403);
+    expect(await post({'origin': 'chrome-extension://abc'}, method: 'PUT'), 405);
+    expect(await post({'origin': 'chrome-extension://abc'}), 401);
+    expect(await post({}, body: 'x' * 70000), 400);
+    // Không trình duyệt nào kết nối thì đóng lại.
+    await browser.cancelInvite();
+    await expectLater(post({}), throwsA(isA<SocketException>()));
+  });
+
+  test('khoá kho là bỏ mã kết nối đang chờ và không trả lời gì', () async {
+    await vault.setLock(password: 'mật khẩu', deviceAuth: false);
+    await browser.saveBrowser(LinkedBrowser(id: 'a', name: 'Chrome', key: Uint8List(32), added: 1));
+    await browser.invite();
+    await vault.lock();
+    expect(browser.pending, isNull);
+    expect(await post({'origin': 'moz-extension://abc'}, body: jsonEncode({'id': 'a', 'd': ''})), 423);
+  });
+
+  test('tài khoản ẩn không ra khỏi ứng dụng; nhật ký ghi lượt kết nối; gỡ thì tắt cổng', () async {
+    expect([for (final a in browser.accounts) a.issuer], ['GitHub', 'Google']);
+    await browser.saveBrowser(LinkedBrowser(id: 'a', name: 'Chrome', key: Uint8List(32), added: 1));
+    expect(vault.activity.first, isA<(DateTime, Event, String)>().having((e) => (e.$2, e.$3), 'ghi', (Event.browser, 'Chrome')));
+    expect(settings.browserLink, isTrue);
+    await browser.removeBrowser('a');
+    expect([settings.browserLink, browser.browsers], [false, isEmpty]);
+  });
+
+  // Cần Node và Playwright: THU_TIEN_ICH=1 flutter test test/browser_test.dart
+  test('tiện ích thật trong Chromium: kết nối, điền mã, nhớ trang, từ chối', () async {
+    settings.browserAsk = true;
+    final answers = [true, false], asked = <String>[];
+    browser.onAsk = (name, a, site) async {
+      asked.add('${a.issuer} $site');
+      return answers.removeAt(0);
+    };
+    await browser.invite();
+    final r = await Process.run('node', ['tool/thu-tien-ich.js', '${browser.pending}'], environment: {
+      for (final a in vault.accounts.where((a) => !a.hidden)) 'MA_${a.issuer.toUpperCase()}': base32Encode(a.secret),
+    });
+    printOnFailure('${r.stdout}${r.stderr}');
+    expect(r.exitCode, 0);
+    // Lượt điền sau nằm trong một phút đã đồng ý nên không hỏi lại; tài khoản khác thì hỏi.
+    expect(asked, ['GitHub 127.0.0.1', 'Google 127.0.0.1']);
+    expect(browser.sites.keys, ['127.0.0.1']);
+    expect(browser.browsers.single.name, 'Chromium');
+  }, skip: Platform.environment['THU_TIEN_ICH'] == null, timeout: const Timeout(Duration(minutes: 2)));
+}

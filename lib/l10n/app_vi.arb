@@ -973,5 +973,144 @@
     }
   },
   "copy": "Chép",
-  "pairDone": "Hoàn tất"
+  "pairDone": "Hoàn tất",
+  "browsers": "Tiện ích trình duyệt",
+  "browsersBody": "Điền mã thẳng vào trang web trên máy này",
+  "browsersHelp": "Trình duyệt chỉ nhận tên tài khoản và từng mã bạn chọn, không bao giờ nhận khoá bí mật. Tài khoản ẩn không hiện trong trình duyệt. Ứng dụng đang khoá thì không gửi gì.",
+  "browsersGet": "Tải tiện ích",
+  "browserLink": "Kết nối trình duyệt",
+  "browserLinkBody": "Bấm biểu tượng HiTechCloud 2FA trong trình duyệt rồi dán mã này vào. Mã chỉ dùng được một lần.",
+  "browserCopy": "Chép mã",
+  "browserLinked": "Đã kết nối {name}",
+  "@browserLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browserRemove": "Gỡ {name}?",
+  "@browserRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browserRemoveBody": "Trình duyệt này sẽ không lấy được mã nữa cho tới khi kết nối lại.",
+  "remove": "Gỡ",
+  "browserNone": "Chưa kết nối trình duyệt nào",
+  "browserAdded": "Kết nối lúc {time}",
+  "@browserAdded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "browserLast": "Dùng lần cuối {time}",
+  "@browserLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "browserAsk": "Hỏi trước khi gửi mã",
+  "browserAskBody": "Mỗi lần điền mã phải bấm đồng ý trong ứng dụng",
+  "browserAskTitle": "Gửi mã {name}?",
+  "@browserAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browserAskText": "{browser} xin mã để điền vào trang {site}. Chỉ đồng ý nếu bạn vừa bấm điền mã.",
+  "@browserAskText": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "browserAskNoSite": "{browser} xin mã cho một trang không xác định được địa chỉ. Chỉ đồng ý nếu bạn vừa bấm điền mã.",
+  "@browserAskNoSite": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      }
+    }
+  },
+  "browserSend": "Gửi mã",
+  "browserSites": "Trang web đã nhớ",
+  "browserPortBusy": "Không mở được cổng kết nối trên máy này. Hãy khởi động lại máy rồi thử lại.",
+  "evBrowser": "Kết nối trình duyệt {name}",
+  "@evBrowser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evLent": "Cho mượn mã {name}",
+  "@evLent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lend": "Cho mượn mã",
+  "lendBody": "Người nhận chỉ đăng nhập được trong khoảng thời gian này. Họ không có khoá nên không tính được mã nào khác.",
+  "lendFor": "Trong bao lâu",
+  "lendFrom": "Bắt đầu",
+  "lendNow": "Ngay bây giờ",
+  "lendPick": "Chọn giờ",
+  "lendUntil": "Dùng được từ {start} đến {end}",
+  "@lendUntil": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "lendCopy": "Chép danh sách mã",
+  "lendCopied": "Đã chép danh sách mã. Gửi cho người nhận qua kênh riêng tư.",
+  "directory": "Bật 2FA ở đâu",
+  "directoryHelp": "Chạm để mở trang cài đặt của dịch vụ trong trình duyệt. Dịch vụ có thể đổi địa chỉ này bất cứ lúc nào.",
+  "directoryHave": "Đã có trong ứng dụng",
+  "update": "Xem có bản mới",
+  "updateBody": "Chỉ hỏi GitHub khi bạn bấm, không gửi dữ liệu nào của bạn",
+  "updateNone": "Bạn đang dùng bản mới nhất",
+  "updateFound": "Đã có bản {version}",
+  "@updateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFoundBody": "Hãy sao lưu trước, rồi tải bản mới và cài đè lên bản đang dùng.",
+  "updateOpen": "Mở trang tải về",
+  "updateFailed": "Không hỏi được GitHub. Hãy kiểm tra kết nối mạng.",
+  "listGroup": "Gom nhóm danh sách",
+  "listGroupNone": "Không gom",
+  "listGroupTag": "Theo nhãn",
+  "listGroupService": "Theo dịch vụ",
+  "listNoTag": "Chưa có nhãn",
+  "codeSize": "Cỡ mã",
+  "codeSizeNormal": "Vừa",
+  "codeSizeLarge": "Lớn",
+  "codeSizeHuge": "Rất lớn",
+  "mergeTwins": "Gộp các mục trùng",
+  "mergeTwinsBody": "Mỗi nhóm trùng giữ lại một mục, gồm nhãn, ghi chú và mã dự phòng của cả nhóm. Các mục thừa vào thùng rác.",
+  "mergedTwins": "Đã gộp các mục trùng",
+  "copyNth": "Chép mã thứ 1 đến 9 trong danh sách"
 }

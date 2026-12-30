@@ -9,18 +9,23 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitechcloud_2fa/src/app.dart';
+import 'package:hitechcloud_2fa/src/data/backup.dart';
+import 'package:hitechcloud_2fa/src/data/browser.dart';
 import 'package:hitechcloud_2fa/src/data/pairing.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
 import 'package:hitechcloud_2fa/src/ui/account_card.dart';
 import 'package:hitechcloud_2fa/src/ui/activity_page.dart';
+import 'package:hitechcloud_2fa/src/ui/browser_page.dart';
 import 'package:hitechcloud_2fa/src/ui/devices_page.dart';
+import 'package:hitechcloud_2fa/src/ui/directory_page.dart';
 import 'package:hitechcloud_2fa/src/ui/edit_page.dart';
 import 'package:hitechcloud_2fa/src/ui/export_page.dart';
 import 'package:hitechcloud_2fa/src/ui/health_page.dart';
 import 'package:hitechcloud_2fa/src/ui/home_page.dart';
 import 'package:hitechcloud_2fa/src/ui/import_page.dart';
 import 'package:hitechcloud_2fa/src/ui/languages.dart';
+import 'package:hitechcloud_2fa/src/ui/lend_page.dart';
 import 'package:hitechcloud_2fa/src/ui/password_page.dart';
 import 'package:hitechcloud_2fa/src/ui/settings_page.dart';
 import 'package:hitechcloud_2fa/src/ui/shares_page.dart';
@@ -408,10 +413,16 @@ void main() {
     await type(t, 'Nhập lại mật khẩu', 'mật khẩu sao lưu');
     await tap(t, find.text('Đồng ý'));
     await until(t, find.text('Các bản sao lưu trên máy'));
+    // Coi bản vừa ghi là của hôm trước: bản trong ngày bị ghi đè ngay sau khi xoá.
+    while (settings.lastBackup == 0) {
+      await wait(t);
+    }
+    final folder = BackupService.defaultFolder(dir), file = (await BackupService.list(folder)).single;
+    file.renameSync('${folder.path}/${BackupService.fileName(DateTime(2026, 1, 2))}');
     await vault.deleteForever(vault.accounts.take(2).toList());
     await tap(t, find.text('Các bản sao lưu trên máy'));
     await shot(t, '70-ban-sao-luu');
-    await tap(t, find.byIcon(Icons.restore));
+    await tap(t, find.byIcon(Icons.restore).last);
     await tap(t, find.widgetWithText(FilledButton, 'Khôi phục'));
     await until(t, find.byType(AccountCard));
     expect(vault.accounts, hasLength(sample.length));
@@ -544,6 +555,134 @@ void main() {
     expect(find.text('mật khẩu sao lưu'), findsOneWidget);
   });
 
+  testWidgets('gom nhóm, cỡ mã, phím tắt, ghim và ẩn cả nhóm, gộp mục trùng', (t) async {
+    await start(t);
+    await vault.create();
+    await vault.add(sample);
+    settings.hideBackupHint = true;
+    await wait(t);
+    await tap(t, find.byTooltip('Sắp xếp'));
+    await tap(t, find.widgetWithText(CheckedPopupMenuItem<Object>, 'Theo nhãn'));
+    await tap(t, find.byTooltip('Sắp xếp'));
+    await tap(t, find.widgetWithText(CheckedPopupMenuItem<Object>, 'Theo tên'));
+    // Nhóm Cá nhân đứng trước nhóm Công việc.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.digit4);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await wait(t);
+    final fourth = vault.accounts.firstWhere((a) => a.issuer == 'GitHub');
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, generateCode(fourth, DateTime.now()));
+    // Lên đầu danh sách, chờ thông báo đã chép tắt đi.
+    await t.drag(find.byType(CustomScrollView), const Offset(0, 600));
+    await wait(t, 5000);
+    await shot(t, '90-gom-nhom', fresh: true);
+    settings
+      ..codeSize = 150
+      ..theme = ThemeMode.dark;
+    await shot(t, '91-co-ma', fresh: true);
+    await binding.setSurfaceSize(const Size(320, 640));
+    binding.platformDispatcher.textScaleFactorTestValue = 1.6;
+    await shot(t, '92-co-ma-chu-lon');
+    binding.platformDispatcher.clearTextScaleFactorTestValue();
+    await binding.setSurfaceSize(const Size(400, 840));
+    settings
+      ..codeSize = 100
+      ..listGroup = ListGroup.none
+      ..theme = ThemeMode.light;
+
+    await t.ensureVisible(find.text('Cloudflare'));
+    await wait(t);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, 600));
+    await wait(t, 1000);
+    await t.longPress(find.text('Cloudflare'));
+    await wait(t);
+    await tap(t, find.text('GitHub'));
+    await tap(t, find.byType(PopupMenuButton<VoidCallback>));
+    await tap(t, find.text('Ghim lên đầu'));
+    expect([for (final a in vault.accounts) if (a.pinned) a.issuer], unorderedEquals(['Cloudflare', 'GitHub']));
+    await t.ensureVisible(find.text('Cloudflare'));
+    await wait(t);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, 600));
+    await wait(t, 1000);
+    await t.longPress(find.text('Cloudflare'));
+    await wait(t);
+    await tap(t, find.text('GitHub'));
+    await tap(t, find.byType(PopupMenuButton<VoidCallback>));
+    await tap(t, find.text('Ẩn khỏi danh sách'));
+    expect(find.byType(AccountCard), findsNWidgets(4));
+
+    // Cùng một khoá nằm ở hai mục: gộp lại, mục thừa vào thùng rác.
+    await vault.add([Account(issuer: 'Google', name: 'bản cũ', secret: sample[2].secret, tags: const ['Cũ'])]);
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Kiểm tra bảo mật'));
+    await tap(t, find.text('Gộp các mục trùng'));
+    await tap(t, find.widgetWithText(FilledButton, 'Gộp các mục trùng'));
+    await until(t, find.text('Đã gộp các mục trùng'));
+    expect(vault.trash, hasLength(1));
+    expect(vault.accounts.singleWhere((a) => a.issuer == 'Google').tags, unorderedEquals(['Cá nhân', 'Cũ']));
+  });
+
+  testWidgets('cho mượn mã, danh bạ dịch vụ, kết nối trình duyệt và hỏi trước khi gửi', (t) async {
+    await start(t, size: const Size(1180, 760));
+    await vault.create();
+    await vault.add(sample);
+    settings.hideBackupHint = true;
+    await wait(t);
+    await binding.setSurfaceSize(const Size(400, 840));
+    await wait(t);
+    await tap(t, find.byTooltip('Thao tác khác').first);
+    await tap(t, find.text('Cho mượn mã'));
+    await tap(t, find.text('15 phút'));
+    await shot(t, '93-cho-muon');
+    await tap(t, find.text('Chép danh sách mã'));
+    final lines = (await Clipboard.getData(Clipboard.kTextPlain))!.text!.split('\n');
+    expect(lines.length, inInclusiveRange(32, 33));
+    expect(lines.last, endsWith(generateCode(sample.first, DateTime.now().add(const Duration(minutes: 15)))));
+    await tap(t, find.byType(BackButton));
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Bật 2FA ở đâu'));
+    await shot(t, '94-danh-ba');
+    await type(t, 'Tìm kiếm', 'cloudfl');
+    await tap(t, find.text('Cloudflare'));
+    expect(device.opened.single, startsWith('https://dash.cloudflare.com'));
+    await tap(t, find.byType(BackButton));
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Tiện ích trình duyệt'));
+    await tap(t, find.widgetWithText(FilledButton, 'Kết nối trình duyệt'));
+    await until(t, find.byType(SelectableText));
+    await shot(t, '95-ma-trinh-duyet');
+    final code = t.widget<SelectableText>(find.byType(SelectableText)).data!.replaceAll('-', '');
+    Future<String> post(String path, Map<String, Object?> body) async {
+      final r = await (await HttpClient().post('127.0.0.1', BrowserService.ports.first, path)
+            ..write(jsonEncode(body)))
+          .close();
+      return utf8.decodeStream(r);
+    }
+
+    final nonce = randomBytes(16), pairKey = await BrowserLink.pairKey(code, nonce);
+    final paired = await BrowserLink.decode(pairKey, 'paired',
+        await post('/v1/pair', {'n': base64.encode(nonce), 'd': await BrowserLink.encode(pairKey, 'pair', {'name': 'Firefox'})}));
+    await until(t, find.text('Đã kết nối Firefox'));
+    await tap(t, find.text('Hỏi trước khi gửi mã'));
+    final key = base64.decode(paired['key'] as String), github = vault.accounts.firstWhere((a) => a.issuer == 'GitHub');
+    final answer = post('/v1/ask', {
+      'id': paired['id'],
+      'd': await BrowserLink.encode(key, 'ask',
+          {'op': 'code', 'account': github.id, 'host': 'github.com', 'r': 'mot', 't': DateTime.now().millisecondsSinceEpoch}),
+    });
+    await until(t, find.text('Gửi mã GitHub (hitechcloudvn)?'));
+    await shot(t, '96-hoi-truoc');
+    await tap(t, find.text('Gửi mã'));
+    expect((await BrowserLink.decode(key, 'answer|mot', await answer))['code'], hasLength(6));
+    await wait(t, 4500);
+    await shot(t, '97-trinh-duyet');
+    await tap(t, find.text('Gỡ'));
+    await tap(t, find.widgetWithText(FilledButton, 'Gỡ'));
+    await until(t, find.text('Chưa kết nối trình duyệt nào'));
+  });
+
   testWidgets('mọi ngôn ngữ hiện đủ, không tràn trên màn hình hẹp', (t) async {
     await start(t, size: const Size(340, 720));
     await vault.create();
@@ -553,7 +692,7 @@ void main() {
       await wait(t);
       await shot(t, 'lang-$key');
       final context = t.element(find.byType(HomePage));
-      for (final page in const [SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage(), DevicesPage(), PasswordPage(), JoinSharesPage()]) {
+      for (final page in [const SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage(), DevicesPage(), PasswordPage(), const JoinSharesPage(), const BrowserPage(), const DirectoryPage(), LendPage(account: vault.accounts.first)]) {
         // Bỏ hiệu ứng chuyển trang và nhảy từng khung nhìn, cho kịp đi hết mọi ngôn ngữ.
         unawaited(Navigator.of(context).push(PageRouteBuilder<void>(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, _, _) => page)));
         await wait(t, 120);

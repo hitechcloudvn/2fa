@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Bilgisayarınızdaki HiTechCloud 2FA uygulamasından iki adımlı kodları doldurur."
+  },
+  "code": {
+    "message": "Bağlantı kodu"
+  },
+  "connect": {
+    "message": "Bağla"
+  },
+  "connectBody": {
+    "message": "Bu bilgisayarda HiTechCloud 2FA'yı açın, “Tarayıcı uzantısı” bölümünde “Tarayıcı bağla” seçeneğini seçin ve kodu buraya yapıştırın."
+  },
+  "badCode": {
+    "message": "Kod yanlış veya süresi dolmuş. Uygulamada yeni bir kod oluşturun."
+  },
+  "noApp": {
+    "message": "Uygulama bulunamadı. Bu bilgisayarda HiTechCloud 2FA'yı açın."
+  },
+  "locked": {
+    "message": "Uygulama kilitli. Kilidini açıp tekrar deneyin."
+  },
+  "unlinked": {
+    "message": "Bu tarayıcı uygulamadan kaldırıldı. Yeniden bağlayın."
+  },
+  "refused": {
+    "message": "Uygulamada reddettiniz."
+  },
+  "retry": {
+    "message": "Tekrar dene"
+  },
+  "waiting": {
+    "message": "Lütfen HiTechCloud 2FA uygulamasında onaylayın."
+  },
+  "filled": {
+    "message": "Kod dolduruldu"
+  },
+  "noField": {
+    "message": "Bu sayfada kod alanı bulunamadı. Kodu kopyalayıp kendiniz yapıştırın."
+  },
+  "others": {
+    "message": "Diğer hesaplar"
+  },
+  "newSite": {
+    "message": "Bu site henüz bir hesapla ilişkili değil. Seçmeden önce yukarıdaki adresi dikkatle okuyun: sahte siteler genellikle benzer adresler kullanır."
+  },
+  "copy": {
+    "message": "Kodu kopyala"
+  },
+  "copied": {
+    "message": "Kod kopyalandı"
+  },
+  "search": {
+    "message": "Ara"
+  },
+  "none": {
+    "message": "Eşleşen hesap yok"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Inserisce i codici a due fattori da HiTechCloud 2FA sul tuo computer."
+  },
+  "code": {
+    "message": "Codice di collegamento"
+  },
+  "connect": {
+    "message": "Collega"
+  },
+  "connectBody": {
+    "message": "Su questo computer apri HiTechCloud 2FA, vai in “Estensione del browser”, scegli “Collega un browser” e incolla qui il codice."
+  },
+  "badCode": {
+    "message": "Il codice è errato o scaduto. Creane uno nuovo nell’app."
+  },
+  "noApp": {
+    "message": "App non trovata. Apri HiTechCloud 2FA su questo computer."
+  },
+  "locked": {
+    "message": "L’app è bloccata. Sbloccala e riprova."
+  },
+  "unlinked": {
+    "message": "Questo browser è stato rimosso dall’app. Ricollegalo."
+  },
+  "refused": {
+    "message": "Hai rifiutato nell’app."
+  },
+  "retry": {
+    "message": "Riprova"
+  },
+  "waiting": {
+    "message": "Approva nell’app HiTechCloud 2FA."
+  },
+  "filled": {
+    "message": "Codice inserito"
+  },
+  "noField": {
+    "message": "Nessun campo per il codice in questa pagina. Copia il codice e incollalo tu."
+  },
+  "others": {
+    "message": "Altri account"
+  },
+  "newSite": {
+    "message": "Questo sito non è ancora associato a un account. Controlla bene l’indirizzo qui sopra prima di scegliere: i siti falsi usano spesso indirizzi simili."
+  },
+  "copy": {
+    "message": "Copia codice"
+  },
+  "copied": {
+    "message": "Codice copiato"
+  },
+  "search": {
+    "message": "Cerca"
+  },
+  "none": {
+    "message": "Nessun account corrispondente"
+  }
+}

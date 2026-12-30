@@ -167,7 +167,8 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final a = widget.account, c = context.colors, l = context.l10n;
-    final compact = context.services.settings.compact, picked = widget.selected ?? false;
+    final settings = context.services.settings, compact = settings.compact, picked = widget.selected ?? false;
+    final scale = settings.codeSize / 100;
     final hasName = a.issuer.isNotEmpty && a.name.isNotEmpty;
     final title = Row(children: [
       Flexible(
@@ -207,7 +208,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [title, ?name])),
             const SizedBox(width: 8),
-            ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .42), child: _codeRow(21)),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .42), child: _codeRow(21 * scale)),
             const SizedBox(width: 10),
             _trailing(28),
           ]))
@@ -219,7 +220,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
                 title,
                 ?name,
                 const SizedBox(height: 6),
-                _codeRow(28),
+                _codeRow(28 * scale),
               ]),
             ),
             const SizedBox(width: 8),

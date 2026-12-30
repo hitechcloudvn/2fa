@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "從您電腦上的 HiTechCloud 2FA 填入兩步驟驗證碼。"
+  },
+  "code": {
+    "message": "連接代碼"
+  },
+  "connect": {
+    "message": "連接"
+  },
+  "connectBody": {
+    "message": "在這台電腦上開啟 HiTechCloud 2FA，進入「瀏覽器擴充功能」，選擇「連接瀏覽器」，然後將代碼貼到這裡。"
+  },
+  "badCode": {
+    "message": "代碼錯誤或已過期。請在應用程式中建立新代碼。"
+  },
+  "noApp": {
+    "message": "找不到應用程式。請在這台電腦上開啟 HiTechCloud 2FA。"
+  },
+  "locked": {
+    "message": "應用程式已鎖定。請解鎖後再試。"
+  },
+  "unlinked": {
+    "message": "此瀏覽器已從應用程式中移除。請重新連接。"
+  },
+  "refused": {
+    "message": "您已在應用程式中拒絕。"
+  },
+  "retry": {
+    "message": "重試"
+  },
+  "waiting": {
+    "message": "請在 HiTechCloud 2FA 應用程式中同意。"
+  },
+  "filled": {
+    "message": "已填入驗證碼"
+  },
+  "noField": {
+    "message": "此頁面上找不到驗證碼輸入欄。請複製後自行貼上。"
+  },
+  "others": {
+    "message": "其他帳戶"
+  },
+  "newSite": {
+    "message": "此網站尚未關聯任何帳戶。選擇前請仔細核對上方的網址，仿冒網站的網址往往非常相似。"
+  },
+  "copy": {
+    "message": "複製代碼"
+  },
+  "copied": {
+    "message": "已複製驗證碼"
+  },
+  "search": {
+    "message": "搜尋"
+  },
+  "none": {
+    "message": "沒有符合的帳號"
+  }
+}

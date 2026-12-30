@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Fügt Zwei-Faktor-Codes aus HiTechCloud 2FA auf Ihrem Computer ein."
+  },
+  "code": {
+    "message": "Verbindungscode"
+  },
+  "connect": {
+    "message": "Verbinden"
+  },
+  "connectBody": {
+    "message": "Öffnen Sie auf diesem Computer HiTechCloud 2FA, dann „Browser-Erweiterung“, wählen Sie „Browser verbinden“ und fügen Sie den Code hier ein."
+  },
+  "badCode": {
+    "message": "Der Code ist falsch oder abgelaufen. Erstellen Sie in der App einen neuen."
+  },
+  "noApp": {
+    "message": "Die App wurde nicht gefunden. Öffnen Sie HiTechCloud 2FA auf diesem Computer."
+  },
+  "locked": {
+    "message": "Die App ist gesperrt. Entsperren Sie sie und versuchen Sie es erneut."
+  },
+  "unlinked": {
+    "message": "Dieser Browser wurde aus der App entfernt. Verbinden Sie ihn erneut."
+  },
+  "refused": {
+    "message": "Sie haben in der App abgelehnt."
+  },
+  "retry": {
+    "message": "Erneut versuchen"
+  },
+  "waiting": {
+    "message": "Bitte in der App HiTechCloud 2FA bestätigen."
+  },
+  "filled": {
+    "message": "Code eingefügt"
+  },
+  "noField": {
+    "message": "Auf dieser Seite wurde kein Codefeld gefunden. Kopieren Sie den Code und fügen Sie ihn selbst ein."
+  },
+  "others": {
+    "message": "Andere Konten"
+  },
+  "newSite": {
+    "message": "Diese Website ist noch keinem Konto zugeordnet. Prüfen Sie oben die Adresse genau, bevor Sie wählen: Gefälschte Seiten nutzen oft ähnliche Adressen."
+  },
+  "copy": {
+    "message": "Code kopieren"
+  },
+  "copied": {
+    "message": "Code kopiert"
+  },
+  "search": {
+    "message": "Suchen"
+  },
+  "none": {
+    "message": "Keine passenden Konten"
+  }
+}

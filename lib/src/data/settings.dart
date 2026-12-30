@@ -6,6 +6,9 @@ import 'package:path/path.dart' as p;
 
 enum SortMode { manual, name, recent, mostUsed }
 
+/// Cách chia danh sách thành từng nhóm.
+enum ListGroup { none, tag, service }
+
 /// Màu nhấn của giao diện.
 enum Accent { ocean, jade, violet, rose, graphite }
 
@@ -58,6 +61,21 @@ class Settings extends ChangeNotifier {
   /// Thẻ một hàng, xem được nhiều mã hơn.
   bool get compact => _get('compact', false);
   set compact(bool v) => _set('compact', v);
+
+  ListGroup get listGroup => ListGroup.values.asNameMap()[_m['listGroup']] ?? ListGroup.none;
+  set listGroup(ListGroup v) => _set('listGroup', v.name);
+
+  /// Cỡ mã trong danh sách, tính theo phần trăm cỡ thường.
+  int get codeSize => _get('codeSize', 100);
+  set codeSize(int v) => _set('codeSize', v);
+
+  /// Đã có trình duyệt kết nối: mở cổng cho tiện ích ngay khi ứng dụng chạy.
+  bool get browserLink => _get('browserLink', false);
+  set browserLink(bool v) => _set('browserLink', v);
+
+  /// Hỏi trong ứng dụng trước mỗi lần đưa mã cho trình duyệt.
+  bool get browserAsk => _get('browserAsk', false);
+  set browserAsk(bool v) => _set('browserAsk', v);
 
   /// Số chữ số mỗi nhóm khi hiện mã. 0 là không chia.
   int get grouping => _get('grouping', 3);

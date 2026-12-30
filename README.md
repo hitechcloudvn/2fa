@@ -27,13 +27,15 @@ HiTechCloud 2FA is an authenticator app for Android, iOS, HarmonyOS, Windows, ma
 | | |
 | --- | --- |
 | **Codes** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Preview of the next code, tap to copy, full-screen view, time correction when the clock is wrong |
+| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox. Fills a code into a website with one click; secret keys never leave the app. [How to install](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
 | **Pairing** | An installed device shows a QR code; the new one scans it or types a 14-character code. Merge both devices, or send only a few accounts. Works over Wi-Fi, or over the Internet with a relay server |
 | **Sync** | An edit on one device appears on the others. Three ways: a computer as a station on the local network, [your own relay](docs/MAY-CHU-KET-NOI.md), or cloud storage |
 | **Cloud storage** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, a folder on a computer |
 | **Import** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords and others |
 | **Backup** | Automatic password-protected backups kept for 10 days. Export to file, QR or paper. Split the backup password into shares |
+| **Lending codes** | Give someone the codes for the next 5 to 60 minutes without giving them the key |
 | **Protection** | Password, fingerprint, face, auto lock, screenshot blocking, hidden accounts, wipe after 10 wrong attempts, security check, activity log |
-| **Convenience** | Search without accents, labels, pins, multi-select, recovery codes, password generator, 16 languages, five accent colours, pure black theme, keyboard shortcuts |
+| **Convenience** | Search without accents, labels, pins, grouping, multi-select, merging duplicates, a directory of where to turn on 2FA, three code sizes, recovery codes, password generator, 16 languages, five accent colours, pure black theme, keyboard shortcuts |
 
 Google Drive, OneDrive and Dropbox work only in builds that include a [registration code](docs/OAUTH.md) from each provider.
 
@@ -48,6 +50,7 @@ From the [Releases](https://github.com/hitechcloudvn/2fa/releases) page. Check d
 | macOS 12 or later | `hitechcloud-2fa-macos.zip` | Not notarised: allow the first start in System Settings, Privacy & Security |
 | Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Needs GTK 3 and libsecret |
 | iOS 15 or later | `hitechcloud-2fa-ios-unsigned.ipa` | Not signed: sign it again with your own Apple account before installing, see the [user guide](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) (Vietnamese) |
+| Browser on a computer | `hitechcloud-2fa-tien-ich-trinh-duyet.zip` | Install by [these steps](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
 | HarmonyOS | [Build it yourself](docs/HARMONYOS.md) | The code is written but has never been compiled |
 
 ## Run from source
@@ -71,6 +74,7 @@ flutter run
 | `lib/src/data` | Vault, settings, backups, sync |
 | `lib/src/platform` | Code that depends on the operating system |
 | `lib/src/ui` | Interface |
+| `extension` | Browser extension |
 | `ohos` | HarmonyOS part |
 
 ## Documentation
@@ -78,6 +82,7 @@ flutter run
 These documents are in Vietnamese.
 
 - [User guide](docs/HUONG-DAN.md)
+- [Browser extension](docs/TIEN-ICH-TRINH-DUYET.md)
 - [Security design and limits](docs/BAO-MAT.md)
 - [Relay server](docs/MAY-CHU-KET-NOI.md)
 - [Registering cloud storage providers](docs/OAUTH.md)
@@ -86,7 +91,7 @@ These documents are in Vietnamese.
 
 ## Planned
 
-- A browser extension that fills in codes on a computer.
+- Publishing the browser extension in the browser stores.
 - Home screen widget and watch app.
 - One-tap sign-in to HiTechCloud services, which needs support on the server side.
 - Passkeys (FIDO2).

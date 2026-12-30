@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "お使いのパソコンの HiTechCloud 2FA から 2 段階認証コードを入力します。"
+  },
+  "code": {
+    "message": "接続コード"
+  },
+  "connect": {
+    "message": "接続"
+  },
+  "connectBody": {
+    "message": "このパソコンで HiTechCloud 2FA を開き、「ブラウザ拡張機能」で「ブラウザを接続」を選び、コードをここに貼り付けてください。"
+  },
+  "badCode": {
+    "message": "コードが違うか、期限が切れています。アプリで新しいコードを作成してください。"
+  },
+  "noApp": {
+    "message": "アプリが見つかりません。このパソコンで HiTechCloud 2FA を開いてください。"
+  },
+  "locked": {
+    "message": "アプリがロックされています。解除してもう一度お試しください。"
+  },
+  "unlinked": {
+    "message": "このブラウザはアプリから解除されました。もう一度接続してください。"
+  },
+  "refused": {
+    "message": "アプリで拒否されました。"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "waiting": {
+    "message": "HiTechCloud 2FA アプリで承認してください。"
+  },
+  "filled": {
+    "message": "コードを入力しました"
+  },
+  "noField": {
+    "message": "このページにコード入力欄が見つかりません。コピーして貼り付けてください。"
+  },
+  "others": {
+    "message": "その他のアカウント"
+  },
+  "newSite": {
+    "message": "このサイトはまだどのアカウントとも関連付けられていません。偽サイトは似たアドレスを使うので、上のアドレスをよく確認してから選んでください。"
+  },
+  "copy": {
+    "message": "コードをコピー"
+  },
+  "copied": {
+    "message": "コードをコピーしました"
+  },
+  "search": {
+    "message": "検索"
+  },
+  "none": {
+    "message": "一致するアカウントはありません"
+  }
+}

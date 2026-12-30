@@ -1,0 +1,44 @@
+# Tiện ích trình duyệt
+
+Điền mã xác thực vào trang web chỉ bằng một lần bấm, lấy từ ứng dụng HiTechCloud 2FA đang mở trên cùng máy tính. Dùng được với Windows, macOS và Linux.
+
+<p>
+<img src="images/tien-ich-trang-moi.png" width="32%" alt="Trang chưa gắn với tài khoản nào">
+<img src="images/tien-ich-da-nho.png" width="32%" alt="Trang đã nhớ, tài khoản đúng nằm trên cùng">
+<img src="images/hoi-truoc.png" width="32%" alt="Ứng dụng hỏi trước khi gửi mã">
+</p>
+
+## Cài
+
+Tiện ích chưa có trên các chợ. Tải `hitechcloud-2fa-tien-ich-trinh-duyet.zip` ở trang [Releases](https://github.com/hitechcloudvn/2fa/releases) rồi giải nén vào một thư mục cố định.
+
+| Trình duyệt | Cách cài |
+| --- | --- |
+| Chrome, Edge, Brave, Opera | Mở `chrome://extensions`, bật **Chế độ nhà phát triển**, bấm **Tải tiện ích đã giải nén**, chọn thư mục vừa giải nén |
+| Firefox 128 trở lên | Mở `about:debugging#/runtime/this-firefox`, bấm **Tải tiện ích tạm thời**, chọn tệp `manifest.json`. Firefox gỡ tiện ích loại này mỗi khi đóng |
+
+## Kết nối
+
+1. Trong ứng dụng, mở **Trình đơn**, **Tiện ích trình duyệt**, bấm **Kết nối trình duyệt**. Mã kết nối có hiệu lực 5 phút.
+2. Bấm biểu tượng HiTechCloud 2FA trên thanh trình duyệt, dán mã vào.
+
+## Dùng
+
+Ở trang đang hỏi mã, bấm biểu tượng hoặc nhấn **Ctrl Shift U** (**⌘ Shift U** trên Mac), rồi chọn tài khoản. Lần sau vào lại trang đó, tài khoản đúng nằm sẵn trên cùng, chỉ cần nhấn **Enter**.
+
+Trang không có ô nhập mã mà tiện ích nhận ra thì mã hiện lên để bạn chép.
+
+Tiện ích báo ứng dụng đang khoá quá thường xuyên thì tăng thời gian ở **Cài đặt**, **Tự khoá sau khi rời ứng dụng**. Trên máy tính chọn được tới 60 phút.
+
+**Chống trang giả:** tiện ích chỉ đưa tài khoản lên đầu khi địa chỉ trang khớp dịch vụ hoặc khớp trang bạn từng chọn. Trang quen mà bỗng hiện lời nhắc "chưa gắn với tài khoản nào" thì hãy dừng lại đọc kỹ địa chỉ.
+
+## An toàn ra sao
+
+- Trình duyệt nhận tên tài khoản và từng mã bạn chọn. Nó không bao giờ nhận khoá bí mật.
+- Hai bên chỉ nói chuyện trong nội bộ máy tính, qua `127.0.0.1` cổng 47280 đến 47284. Nội dung mã hoá AES-256-GCM bằng khoá riêng cho từng trình duyệt. Trang web gọi vào cổng này thì bị từ chối.
+- Ứng dụng đang khoá thì không trả lời. Tài khoản ẩn không hiện trong trình duyệt.
+- Bật **Hỏi trước khi gửi mã** để mỗi lần điền phải bấm đồng ý trong ứng dụng.
+- Gỡ một trình duyệt khỏi danh sách là nó mất quyền ngay. Không còn trình duyệt nào thì ứng dụng đóng cổng.
+- Tiện ích chỉ chạm vào trang khi bạn bấm, không đọc lịch sử, không gọi máy chủ nào.
+
+Phần mềm độc hại chạy dưới tài khoản của bạn vẫn đọc được khoá kết nối trong hồ sơ trình duyệt. Lo ngại điều này thì hãy bật **Hỏi trước khi gửi mã**.

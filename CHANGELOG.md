@@ -1,5 +1,25 @@
 # Các phiên bản
 
+## 1.3.0
+
+### Mới
+
+- **Tiện ích trình duyệt** cho Chrome, Edge, Brave, Opera và Firefox: điền mã vào trang web chỉ bằng một lần bấm, lấy thẳng từ ứng dụng trên máy tính. Khoá bí mật không rời ứng dụng. Xem [cách cài và dùng](https://github.com/hitechcloudvn/2fa/blob/v1.3.0/docs/TIEN-ICH-TRINH-DUYET.md).
+- **Cho mượn mã** trong 5 đến 60 phút, bắt đầu ngay hoặc từ giờ bạn chọn. Người nhận có danh sách mã của khoảng đó, không có khoá.
+- **Bật 2FA ở đâu:** danh bạ 65 dịch vụ, chạm là mở đúng trang cài đặt, đánh dấu dịch vụ đã có trong ứng dụng.
+- **Xem có bản mới** ngay trong Cài đặt, chỉ hỏi khi bạn bấm.
+- **Gom nhóm danh sách** theo nhãn hoặc theo dịch vụ.
+- **Cỡ mã** lớn và rất lớn.
+- **Gộp các mục trùng** từ trang Kiểm tra bảo mật, giữ đủ nhãn, ghi chú và mã dự phòng.
+- Ghim hoặc ẩn nhiều tài khoản cùng lúc. Ctrl 1 đến 9 (⌘ trên Mac) chép mã theo thứ tự trong danh sách.
+- Android: lối tắt quét mã và tạo mật khẩu khi nhấn giữ biểu tượng, ô mở nhanh trong bảng cài đặt nhanh.
+- Máy tính: có thể chờ tới 60 phút mới tự khoá.
+
+### Bảo mật
+
+- Cổng nội bộ cho tiện ích chỉ mở khi đã kết nối một trình duyệt, từ chối mọi trang web, mã hoá bằng khoá riêng cho từng trình duyệt. Có thể bật hỏi trước mỗi lần gửi mã.
+- Nhật ký ghi thêm lần kết nối trình duyệt và lần cho mượn mã.
+
 ## 1.2.1
 
 Bản đầu tiên có tệp cài trên trang Releases, gồm toàn bộ tính năng của [1.1.0 và 1.2.0](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/CHANGELOG.md):

@@ -9,6 +9,7 @@ import 'common.dart';
 import 'code_page.dart';
 import 'devices_page.dart';
 import 'edit_page.dart';
+import 'lend_page.dart';
 import 'recovery_page.dart';
 import 'service_icon.dart';
 
@@ -62,6 +63,10 @@ Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onS
               if (context.mounted) context.toast(a.hidden ? l.unhidden(a.title) : l.hiddenDone(a.title));
             }),
             item(Icons.send_to_mobile_outlined, l.sendToDevice, () => unawaited(inviteDevice(context, only: [a]))),
+            if (a.isTimeBased)
+              item(Icons.schedule_send_outlined, l.lend, () async {
+                if (await reauthenticate(context) && context.mounted) await context.push<void>(LendPage(account: a));
+              }),
             if (onSelect != null) item(Icons.checklist, l.select, onSelect),
             item(Icons.delete_outline, l.moveToTrash, () => unawaited(trashWithUndo(context, [a])), color: context.colors.error),
             const SizedBox(height: 8),

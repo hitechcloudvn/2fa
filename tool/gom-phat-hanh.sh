@@ -7,6 +7,8 @@ T=$PWD/phat-hanh/tep
 find tai-ve/linux tai-ve/apple -type f -exec cp {} "$T" \;
 # Ghi chú là phần của phiên bản này trong nhật ký.
 v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+grep -q "\"version\": \"$v\"" extension/manifest.json || { echo "extension/manifest.json chưa phải phiên bản $v" >&2; exit 1; }
+(cd extension && zip -qr "$T/hitechcloud-2fa-tien-ich-trinh-duyet.zip" .)
 awk -v v="## $v" 'index($0,"## ")==1{on=($0==v);next} on' CHANGELOG.md > phat-hanh/ghi-chu.md
 [ -s phat-hanh/ghi-chu.md ] || { echo "CHANGELOG.md chưa có mục ## $v" >&2; exit 1; }
 if [ -d tai-ve/android ]; then

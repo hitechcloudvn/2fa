@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "Điền mã xác thực hai lớp từ HiTechCloud 2FA trên chính máy tính của bạn."
+  },
+  "code": {
+    "message": "Mã kết nối"
+  },
+  "connect": {
+    "message": "Kết nối"
+  },
+  "connectBody": {
+    "message": "Trên máy tính này, mở HiTechCloud 2FA, vào Tiện ích trình duyệt, bấm Kết nối trình duyệt rồi dán mã vào đây."
+  },
+  "badCode": {
+    "message": "Mã không đúng hoặc đã hết hạn. Hãy tạo mã mới trong ứng dụng."
+  },
+  "noApp": {
+    "message": "Không thấy ứng dụng. Hãy mở HiTechCloud 2FA trên máy tính này."
+  },
+  "locked": {
+    "message": "Ứng dụng đang khoá. Hãy mở khoá rồi thử lại."
+  },
+  "unlinked": {
+    "message": "Trình duyệt này đã bị gỡ khỏi ứng dụng. Hãy kết nối lại."
+  },
+  "refused": {
+    "message": "Bạn đã từ chối trong ứng dụng."
+  },
+  "retry": {
+    "message": "Thử lại"
+  },
+  "waiting": {
+    "message": "Hãy bấm đồng ý trong ứng dụng HiTechCloud 2FA."
+  },
+  "filled": {
+    "message": "Đã điền mã"
+  },
+  "noField": {
+    "message": "Không thấy ô nhập mã trên trang này. Bạn chép mã rồi tự dán vào nhé."
+  },
+  "others": {
+    "message": "Tài khoản khác"
+  },
+  "newSite": {
+    "message": "Trang này chưa gắn với tài khoản nào. Hãy đọc kỹ địa chỉ ở trên trước khi chọn, vì trang giả mạo thường có địa chỉ gần giống."
+  },
+  "copy": {
+    "message": "Chép mã"
+  },
+  "copied": {
+    "message": "Đã chép mã"
+  },
+  "search": {
+    "message": "Tìm kiếm"
+  },
+  "none": {
+    "message": "Không có tài khoản nào khớp"
+  }
+}

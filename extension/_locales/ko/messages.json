@@ -1,0 +1,59 @@
+{
+  "about": {
+    "message": "내 컴퓨터의 HiTechCloud 2FA에서 2단계 인증 코드를 입력합니다."
+  },
+  "code": {
+    "message": "연결 코드"
+  },
+  "connect": {
+    "message": "연결"
+  },
+  "connectBody": {
+    "message": "이 컴퓨터에서 HiTechCloud 2FA를 열고 ‘브라우저 확장 프로그램’에서 ‘브라우저 연결’을 선택한 다음 코드를 여기에 붙여넣으세요."
+  },
+  "badCode": {
+    "message": "코드가 틀렸거나 만료되었습니다. 앱에서 새 코드를 만드세요."
+  },
+  "noApp": {
+    "message": "앱을 찾을 수 없습니다. 이 컴퓨터에서 HiTechCloud 2FA를 여세요."
+  },
+  "locked": {
+    "message": "앱이 잠겨 있습니다. 잠금을 해제하고 다시 시도하세요."
+  },
+  "unlinked": {
+    "message": "이 브라우저가 앱에서 해제되었습니다. 다시 연결하세요."
+  },
+  "refused": {
+    "message": "앱에서 거부했습니다."
+  },
+  "retry": {
+    "message": "다시 시도"
+  },
+  "waiting": {
+    "message": "HiTechCloud 2FA 앱에서 승인하세요."
+  },
+  "filled": {
+    "message": "코드를 입력했습니다"
+  },
+  "noField": {
+    "message": "이 페이지에서 코드 입력란을 찾지 못했습니다. 코드를 복사해 직접 붙여넣으세요."
+  },
+  "others": {
+    "message": "다른 계정"
+  },
+  "newSite": {
+    "message": "이 사이트는 아직 어떤 계정과도 연결되지 않았습니다. 가짜 사이트는 비슷한 주소를 쓰는 경우가 많으니 위 주소를 잘 확인한 후 선택하세요."
+  },
+  "copy": {
+    "message": "코드 복사"
+  },
+  "copied": {
+    "message": "코드를 복사했습니다"
+  },
+  "search": {
+    "message": "검색"
+  },
+  "none": {
+    "message": "일치하는 계정이 없습니다"
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_qr">QR कोड स्कैन करें</string>
+    <string name="password_maker">पासवर्ड जनरेटर</string>
+</resources>
