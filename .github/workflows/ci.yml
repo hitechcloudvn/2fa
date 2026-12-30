@@ -1,0 +1,96 @@
+# Kiểm thử, rồi dựng HiTechCloud 2FA cho Android, iOS, Windows, macOS và Linux.
+name: HiTechCloud 2FA
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  OAUTH_JSON: ${{ secrets.HTC_OAUTH_JSON }}
+jobs:
+  test:
+    name: Kiểm thử
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter
+      - run: flutter analyze
+      - run: flutter test test
+      - run: cd packages/authcore && dart pub get && dart test
+      - name: Đồng bộ với máy chủ WebDAV và S3 thật
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/r.zip" https://downloads.rclone.org/v1.71.0/rclone-v1.71.0-linux-amd64.zip
+          unzip -qj "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP/bin"
+          PATH="$RUNNER_TEMP/bin:$PATH" sh packages/authcore/tool/remote_integration.sh
+  linux:
+    name: Linux, đi trọn các luồng trên ứng dụng thật
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends clang cmake ninja-build lld pkg-config libgtk-3-dev libsecret-1-dev xvfb
+      - uses: ./.github/actions/flutter
+      - run: SHOTS=$PWD/shots xvfb-run -a -s "-screen 0 1400x1000x24" flutter test integration_test/app_test.dart -d linux
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anh-man-hinh, path: shots, if-no-files-found: ignore }
+      - run: flutter build linux --release --dart-define-from-file=config/oauth.json
+      - run: tar -C build/linux/x64/release/bundle -czf hitechcloud-2fa-linux-x64.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "*.tar.gz" }
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    env:
+      KEYSTORE: ${{ secrets.HTC_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: ./.github/actions/flutter
+      - name: Khoá ký phát hành, nếu kho mã đã khai báo
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "HTC_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - run: |
+          flutter build apk --release --split-per-abi --dart-define-from-file=config/oauth.json
+          flutter build appbundle --release --dart-define-from-file=config/oauth.json
+        env:
+          HTC_KEYSTORE_PASSWORD: ${{ secrets.HTC_KEYSTORE_PASSWORD }}
+          HTC_KEY_ALIAS: ${{ secrets.HTC_KEY_ALIAS }}
+          HTC_KEY_PASSWORD: ${{ secrets.HTC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            build/app/outputs/flutter-apk/*-release.apk
+            build/app/outputs/bundle/release/*.aab
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter
+      - run: flutter test integration_test/app_test.dart -d windows
+      - run: flutter build windows --release --dart-define-from-file=config/oauth.json
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: build/windows/x64/runner/Release }
+  apple:
+    name: macOS và iOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter
+      - run: flutter build macos --release --dart-define-from-file=config/oauth.json
+      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/*.app hitechcloud-2fa-macos.zip
+      # Chưa ký: cần tài khoản Apple Developer mới cài được lên iPhone.
+      - run: flutter build ios --release --no-codesign --dart-define-from-file=config/oauth.json
+      - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app hitechcloud-2fa-ios-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: apple, path: "*.zip" }
