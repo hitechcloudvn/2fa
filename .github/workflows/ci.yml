@@ -62,27 +62,27 @@ jobs:
     name: Android
     runs-on: ubuntu-24.04
     env:
-      KEYSTORE: ${{ secrets.HTC_KEYSTORE_BASE64 }}
+      # Một dòng: mật khẩu, dấu cách, tệp khoá ở dạng base64. Tên khoá là hitechcloud.
+      KHOA: ${{ secrets.HTC_KHOA_ANDROID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: ./.github/actions/flutter
       - name: Khoá ký phát hành, nếu kho mã đã khai báo
-        if: env.KEYSTORE != ''
+        if: env.KHOA != ''
         run: |
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-          echo "HTC_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          MK=${KHOA%% *}
+          echo "::add-mask::$MK"
+          echo "${KHOA#* }" | base64 -d > "$RUNNER_TEMP/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$MK" -alias hitechcloud > /dev/null
+          { echo "HTC_KEYSTORE=$RUNNER_TEMP/release.jks"; echo "HTC_KEYSTORE_PASSWORD=$MK"; echo "HTC_KEY_ALIAS=hitechcloud"; } >> "$GITHUB_ENV"
       - run: |
           flutter build apk --release --split-per-abi --dart-define-from-file=config/oauth.json
           flutter build appbundle --release --dart-define-from-file=config/oauth.json
-        env:
-          HTC_KEYSTORE_PASSWORD: ${{ secrets.HTC_KEYSTORE_PASSWORD }}
-          HTC_KEY_ALIAS: ${{ secrets.HTC_KEY_ALIAS }}
-          HTC_KEY_PASSWORD: ${{ secrets.HTC_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.KEYSTORE != '' && 'android' || 'android-ky-thu' }}
+          name: ${{ env.KHOA != '' && 'android' || 'android-ky-thu' }}
           path: |
             build/app/outputs/flutter-apk/*-release.apk
             build/app/outputs/bundle/release/*.aab
@@ -129,9 +129,10 @@ jobs:
       - run: sh tool/gom-phat-hanh.sh
       - uses: actions/upload-artifact@v4
         with: { name: phat-hanh, path: "phat-hanh/", if-no-files-found: error }
+  # Gộp vào main một phiên bản chưa phát hành là tự phát hành, sau khi mọi kiểm thử và bản dựng đều đạt.
   release:
-    name: Bản nháp trên trang Releases
-    if: startsWith(github.ref, 'refs/tags/v')
+    name: Phát hành
+    if: github.event_name == 'push'
     needs: [test, package]
     runs-on: ubuntu-24.04
     permissions:
@@ -140,18 +141,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: phat-hanh }
-      # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
-      # Nếu người phát hành đã tạo bản này trên web thì chỉ bổ sung tệp và ghi chú còn thiếu, không ghi đè.
-      - run: |
-          LOAI=
-          if ls tep/ky-thu-*.apk >/dev/null 2>&1; then LOAI=--prerelease; fi
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" tep/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
-          elif [ "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')" = 0 ]; then
-            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
-              gh release edit "$GITHUB_REF_NAME" --notes-file ghi-chu.md
-            fi
-            gh release upload "$GITHUB_REF_NAME" tep/*
-          fi
+        with: { name: phat-hanh, path: phat-hanh }
+      - run: sh tool/phat-hanh.sh

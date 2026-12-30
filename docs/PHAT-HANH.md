@@ -58,7 +58,7 @@ keytool -genkeypair -v -keystore hitechcloud-2fa.jks -alias hitechcloud -keyalg 
 ```
 
 - **Dựng tại máy:** đặt `android/key.properties` với `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
-- **GitHub Actions:** đặt các secret `HTC_KEYSTORE_BASE64`, `HTC_KEYSTORE_PASSWORD`, `HTC_KEY_ALIAS`, `HTC_KEY_PASSWORD`.
+- **GitHub Actions:** đặt secret `HTC_KHOA_ANDROID` gồm một dòng: mật khẩu, dấu cách, rồi tệp khoá ở dạng base64. Tên khoá phải là `hitechcloud`.
 
 Chưa có khoá thì APK ký bằng khoá thử, tên tệp có chữ `ky-thu`. Mỗi lần dựng một khoá khác, nên chỉ dùng để cài thử.
 
@@ -66,12 +66,9 @@ Chưa có khoá thì APK ký bằng khoá thử, tên tệp có chữ `ky-thu`. 
 
 1. Tăng `version` trong `pubspec.yaml`, `versionCode` và `versionName` trong `ohos/AppScope/app.json5`, `version` trong `extension/manifest.json`.
 2. Thêm mục cho phiên bản mới ở đầu `CHANGELOG.md`. Nội dung mục này thành ghi chú phát hành.
-3. Gắn thẻ `v` cùng số phiên bản rồi đẩy lên. GitHub Actions kiểm thử, dựng, tính `SHA256SUMS` và soạn **bản nháp** ở trang Releases.
-4. Xem lại bản nháp rồi công bố.
+3. Gộp vào `main`. GitHub Actions kiểm thử, dựng, ký, tính `SHA256SUMS`, gắn thẻ rồi **phát hành luôn** ở trang Releases, nếu số phiên bản đó chưa có.
 
-Không có máy để gắn thẻ thì tạo bản phát hành ngay trên trang Releases, đặt tên thẻ mới và để trống phần ghi chú. GitHub Actions sẽ tự gắn tệp và ghi chú vào sau khi dựng xong.
-
-Bản dựng không có khoá ký Android tự được đánh dấu là bản thử nghiệm.
+Gộp mà không tăng số phiên bản thì không phát hành gì. Chưa đặt khoá ký Android thì cũng dừng lại, vì tệp ký bằng khoá thử không cài đè lên bản cũ được. Đặt khoá xong, bấm **Re-run all jobs** ở lần chạy đó là phát hành.
 
 ## Còn phải có để lên các chợ
 
