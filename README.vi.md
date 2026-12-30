@@ -1,0 +1,98 @@
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="HiTechCloud 2FA: Mã xác thực hai lớp nằm trên máy của bạn, được mã hoá, tự đồng bộ mà không cần tài khoản"></p>
+
+# HiTechCloud 2FA
+
+[English](README.md) · **Tiếng Việt**
+
+HiTechCloud 2FA là ứng dụng xác thực hai lớp cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trong kho mã hoá trên máy, không cần tài khoản. Muốn dùng nhiều máy thì quét một mã QR; các máy tự đồng bộ qua Wi-Fi, qua máy chủ kết nối bạn tự dựng, hoặc qua kho lưu trữ của bạn. Giao diện có 16 ngôn ngữ.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/2fa-vi.pptx), [PDF](docs/presentation/2fa-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Dùng được những gì: Năm loại mã; Ghép máy bằng QR; Ba cách đồng bộ; Tự sao lưu; Chia mảnh khôi phục; Khoá ứng dụng"></p>
+
+<p align="center">
+<img src="docs/images/danh-sach.png" width="32%" alt="Danh sách mã, kèm mã kế tiếp">
+<img src="docs/images/ket-noi.png" width="32%" alt="Kết nối thiết bị bằng QR hoặc mã gõ tay">
+<img src="docs/images/so-ma.png" width="32%" alt="So sáu chữ số trước khi đồng ý">
+<img src="docs/images/kiem-tra.png" width="32%" alt="Kiểm tra bảo mật kho mã">
+<img src="docs/images/may-tinh.png" width="32%" alt="Bản máy tính, giao diện tối">
+</p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Máy mời hiện mã QR → Máy mới kết nối → Hai bên so 6 chữ số → Cả hai cùng đồng ý"></p>
+
+## Có gì
+
+| | |
+| --- | --- |
+| **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai |
+| **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối |
+| **Đồng bộ nhiều máy** | Sửa ở một máy, máy khác đổi theo ngay. Ba cách: máy tính làm trạm trong mạng nội bộ, [máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) của riêng bạn, hoặc kho đám mây |
+| **Kho đám mây** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, thư mục trên máy tính |
+| **Chuyển từ ứng dụng khác** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords… |
+| **Sao lưu** | Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, in giấy. Chia mật khẩu sao lưu thành nhiều mảnh |
+| **Bảo vệ** | Mật khẩu, vân tay, khuôn mặt, tự khoá, chặn chụp màn hình, tài khoản ẩn, xoá dữ liệu sau 10 lần nhập sai, kiểm tra bảo mật, nhật ký |
+| **Tiện dụng** | Tìm không cần dấu, nhãn, ghim, chọn nhiều, mã dự phòng, tạo mật khẩu, 16 ngôn ngữ, năm màu nhấn, nền đen tuyền, phím tắt |
+
+Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [mã đăng ký](docs/OAUTH.md) của từng nhà cung cấp.
+
+## Tải về
+
+Ở trang [Releases](https://github.com/hitechcloudvn/2fa/releases). Đối chiếu tệp tải về với `SHA256SUMS`.
+
+| Hệ điều hành | Tệp | Ghi chú |
+| --- | --- | --- |
+| Android 7 trở lên | `app-arm64-v8a-release.apk` | Tệp có chữ `ky-thu` chỉ để cài thử, xem [Dựng và phát hành](docs/PHAT-HANH.md) |
+| Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Giải nén rồi chạy `hitechcloud_2fa.exe`. Chưa ký số nên Windows sẽ hỏi lại |
+| macOS 12 trở lên | `hitechcloud-2fa-macos.zip` | Chưa công chứng: mở lần đầu trong Cài đặt hệ thống, Quyền riêng tư và bảo mật |
+| Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Cần GTK 3 và libsecret |
+| iOS 15 trở lên | Tự dựng | Cần tài khoản Apple Developer để cài lên máy |
+| HarmonyOS | [Tự dựng](docs/HARMONYOS.md) | Mã đã viết, chưa từng biên dịch thử |
+
+## Chạy từ mã nguồn
+
+Cần [Flutter 3.47](https://docs.flutter.dev/get-started/install).
+
+```bash
+flutter pub get
+```
+
+```bash
+flutter run
+```
+
+## Bố cục mã
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `packages/authcore` | Lõi thuần Dart: sinh mã, nhập xuất, mã hoá, ghép nối, đồng bộ |
+| `packages/relay` | Máy chủ kết nối. Ứng dụng cũng dùng nó để hai máy gặp nhau trong mạng nội bộ |
+| `lib/src/data` | Kho dữ liệu, cài đặt, sao lưu, đồng bộ |
+| `lib/src/platform` | Phần phụ thuộc hệ điều hành |
+| `lib/src/ui` | Giao diện |
+| `ohos` | Phần riêng của HarmonyOS |
+
+## Hướng làm tiếp
+
+- Tiện ích trình duyệt tự điền mã trên máy tính.
+- Tiện ích màn hình chính và ứng dụng đồng hồ.
+- Đăng nhập một chạm vào các dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
+- Passkey (FIDO2).
+
+## Tài liệu
+
+- [Hướng dẫn sử dụng](docs/HUONG-DAN.md)
+- [Thiết kế bảo mật và giới hạn](docs/BAO-MAT.md)
+- [Máy chủ kết nối](docs/MAY-CHU-KET-NOI.md)
+- [Đăng ký với nhà cung cấp kho đám mây](docs/OAUTH.md)
+- [Dựng và phát hành](docs/PHAT-HANH.md), [HarmonyOS](docs/HARMONYOS.md)
+- Bản trình bày chi tiết: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [trang giới thiệu](docs/showcase.html)
+
+## Giấy phép
+
+Công khai mã nguồn, chỉ dùng cho mục đích phi thương mại, xem [LICENSE](LICENSE). Phông chữ đi kèm và thành phần của bên thứ ba giữ giấy phép riêng của chúng.
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)

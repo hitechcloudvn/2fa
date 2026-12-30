@@ -1,50 +1,58 @@
-<p align="center"><img src="docs/images/bia.png" alt="HiTechCloud 2FA"></p>
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud 2FA: Two-factor codes kept encrypted on your own devices, synced between them without an account"></p>
 
 # HiTechCloud 2FA
 
-Ứng dụng xác thực hai lớp của HiTechCloud, cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trên máy của bạn, được mã hoá, không cần tài khoản. Muốn dùng nhiều máy thì quét một mã QR là các máy tự đồng bộ.
+**English** · [Tiếng Việt](README.vi.md)
 
-[Hướng dẫn sử dụng](docs/HUONG-DAN.md) · [Bảo mật](docs/BAO-MAT.md) · [Máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) · [Dựng và phát hành](docs/PHAT-HANH.md) · [Showcase](docs/showcase.html) · Bài trình bày: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf) · [Các phiên bản](CHANGELOG.md)
+HiTechCloud 2FA is an authenticator app for Android, iOS, HarmonyOS, Windows, macOS and Linux. Codes stay on your device in an encrypted vault and no account is needed. To use several devices, scan one QR code and they keep each other in sync over Wi-Fi, through a relay you host, or through your own cloud storage. The interface comes in 16 languages.
 
-<p>
-<img src="docs/images/danh-sach.png" width="24%" alt="Danh sách mã">
-<img src="docs/images/ket-noi.png" width="24%" alt="Kết nối thiết bị bằng QR hoặc mã">
-<img src="docs/images/so-ma.png" width="24%" alt="So mã trên hai máy trước khi đồng ý">
-<img src="docs/images/kiem-tra.png" width="24%" alt="Kiểm tra bảo mật">
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/2fa-en.pptx), [PDF](docs/presentation/2fa-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What you can do with it: Five code types; Pair by QR; Three ways to sync; Automatic backups; Recovery shares; App protection"></p>
+
+<p align="center">
+<img src="docs/images/danh-sach.png" width="32%" alt="Account list with current and next code">
+<img src="docs/images/ket-noi.png" width="32%" alt="Pair a device by QR or typed code">
+<img src="docs/images/so-ma.png" width="32%" alt="Compare six digits before approving">
+<img src="docs/images/kiem-tra.png" width="32%" alt="Security check of the vault">
+<img src="docs/images/may-tinh.png" width="32%" alt="Desktop app, dark theme">
 </p>
-<img src="docs/images/may-tinh.png" width="97%" alt="Bản máy tính, giao diện tối">
 
-## Có gì
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Host shows a QR code → New device joins → Both compare 6 digits → Both approve"></p>
+
+## Features
 
 | | |
 | --- | --- |
-| **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai |
-| **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối |
-| **Đồng bộ nhiều máy** | Sửa ở một máy, máy khác đổi theo ngay. Ba cách: máy tính làm trạm trong mạng nội bộ, [máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) của riêng bạn, hoặc kho đám mây |
-| **Kho đám mây** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, thư mục trên máy tính |
-| **Chuyển từ ứng dụng khác** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords… |
-| **Sao lưu** | Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, in giấy. Chia mật khẩu sao lưu thành nhiều mảnh |
-| **Bảo vệ** | Mật khẩu, vân tay, khuôn mặt, tự khoá, chặn chụp màn hình, tài khoản ẩn, xoá dữ liệu sau 10 lần nhập sai, kiểm tra bảo mật, nhật ký |
-| **Tiện dụng** | Tìm không cần dấu, nhãn, ghim, chọn nhiều, mã dự phòng, tạo mật khẩu, 16 ngôn ngữ, năm màu nhấn, nền đen tuyền, phím tắt |
+| **Codes** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Preview of the next code, tap to copy, full-screen view, time correction when the clock is wrong |
+| **Pairing** | An installed device shows a QR code; the new one scans it or types a 14-character code. Merge both devices, or send only a few accounts. Works over Wi-Fi, or over the Internet with a relay server |
+| **Sync** | An edit on one device appears on the others. Three ways: a computer as a station on the local network, [your own relay](docs/MAY-CHU-KET-NOI.md), or cloud storage |
+| **Cloud storage** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, a folder on a computer |
+| **Import** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords and others |
+| **Backup** | Automatic password-protected backups kept for 10 days. Export to file, QR or paper. Split the backup password into shares |
+| **Protection** | Password, fingerprint, face, auto lock, screenshot blocking, hidden accounts, wipe after 10 wrong attempts, security check, activity log |
+| **Convenience** | Search without accents, labels, pins, multi-select, recovery codes, password generator, 16 languages, five accent colours, pure black theme, keyboard shortcuts |
 
-Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [mã đăng ký](docs/OAUTH.md) của từng nhà cung cấp.
+Google Drive, OneDrive and Dropbox work only in builds that include a [registration code](docs/OAUTH.md) from each provider.
 
-## Tải về
+## Download
 
-Ở trang [Releases](https://github.com/hitechcloudvn/2fa/releases). Đối chiếu tệp tải về với `SHA256SUMS`.
+From the [Releases](https://github.com/hitechcloudvn/2fa/releases) page. Check downloads against `SHA256SUMS`.
 
-| Hệ điều hành | Tệp | Ghi chú |
+| System | File | Note |
 | --- | --- | --- |
-| Android 7 trở lên | `app-arm64-v8a-release.apk` | Tệp có chữ `ky-thu` chỉ để cài thử, xem [Dựng và phát hành](docs/PHAT-HANH.md) |
-| Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Giải nén rồi chạy `hitechcloud_2fa.exe`. Chưa ký số nên Windows sẽ hỏi lại |
-| macOS 12 trở lên | `hitechcloud-2fa-macos.zip` | Chưa công chứng: mở lần đầu trong Cài đặt hệ thống, Quyền riêng tư và bảo mật |
-| Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Cần GTK 3 và libsecret |
-| iOS 15 trở lên | Tự dựng | Cần tài khoản Apple Developer để cài lên máy |
-| HarmonyOS | [Tự dựng](docs/HARMONYOS.md) | Mã đã viết, chưa từng biên dịch thử |
+| Android 7 or later | `app-arm64-v8a-release.apk` | Files with `ky-thu` in the name are for trials only, see [Build and release](docs/PHAT-HANH.md) |
+| Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Unpack and run `hitechcloud_2fa.exe`. Not signed, so Windows asks for confirmation |
+| macOS 12 or later | `hitechcloud-2fa-macos.zip` | Not notarised: allow the first start in System Settings, Privacy & Security |
+| Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Needs GTK 3 and libsecret |
+| iOS 15 or later | Build it yourself | An Apple Developer account is needed to install it on a device |
+| HarmonyOS | [Build it yourself](docs/HARMONYOS.md) | The code is written but has never been compiled |
 
-## Chạy từ mã nguồn
+## Run from source
 
-Cần [Flutter 3.47](https://docs.flutter.dev/get-started/install).
+You need [Flutter 3.47](https://docs.flutter.dev/get-started/install).
 
 ```bash
 flutter pub get
@@ -54,20 +62,39 @@ flutter pub get
 flutter run
 ```
 
-## Bố cục mã
+## Code layout
 
-| Thư mục | Nội dung |
+| Folder | Content |
 | --- | --- |
-| `packages/authcore` | Lõi thuần Dart: sinh mã, nhập xuất, mã hoá, ghép nối, đồng bộ |
-| `packages/relay` | Máy chủ kết nối. Ứng dụng cũng dùng nó để hai máy gặp nhau trong mạng nội bộ |
-| `lib/src/data` | Kho dữ liệu, cài đặt, sao lưu, đồng bộ |
-| `lib/src/platform` | Phần phụ thuộc hệ điều hành |
-| `lib/src/ui` | Giao diện |
-| `ohos` | Phần riêng của HarmonyOS |
+| `packages/authcore` | Pure Dart core: code generation, import and export, encryption, pairing, sync |
+| `packages/relay` | Relay server. The app also uses it so that two devices can meet on a local network |
+| `lib/src/data` | Vault, settings, backups, sync |
+| `lib/src/platform` | Code that depends on the operating system |
+| `lib/src/ui` | Interface |
+| `ohos` | HarmonyOS part |
 
-## Hướng làm tiếp
+## Documentation
 
-- Tiện ích trình duyệt tự điền mã trên máy tính.
-- Tiện ích màn hình chính và ứng dụng đồng hồ.
-- Đăng nhập một chạm vào các dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
-- Passkey (FIDO2).
+These documents are in Vietnamese.
+
+- [User guide](docs/HUONG-DAN.md)
+- [Security design and limits](docs/BAO-MAT.md)
+- [Relay server](docs/MAY-CHU-KET-NOI.md)
+- [Registering cloud storage providers](docs/OAUTH.md)
+- [Build and release](docs/PHAT-HANH.md), [HarmonyOS](docs/HARMONYOS.md)
+- Detailed Vietnamese presentation: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [showcase page](docs/showcase.html)
+
+## Planned
+
+- A browser extension that fills in codes on a computer.
+- Home screen widget and watch app.
+- One-tap sign-in to HiTechCloud services, which needs support on the server side.
+- Passkeys (FIDO2).
+
+## Licence
+
+Source available for non-commercial use, see [LICENSE](LICENSE). Bundled fonts and third-party components keep their own licences.
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
