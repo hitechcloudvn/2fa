@@ -47,7 +47,7 @@ From the [Releases](https://github.com/hitechcloudvn/2fa/releases) page. Check d
 | Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Unpack and run `hitechcloud_2fa.exe`. Not signed, so Windows asks for confirmation |
 | macOS 12 or later | `hitechcloud-2fa-macos.zip` | Not notarised: allow the first start in System Settings, Privacy & Security |
 | Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Needs GTK 3 and libsecret |
-| iOS 15 or later | Build it yourself | An Apple Developer account is needed to install it on a device |
+| iOS 15 or later | `hitechcloud-2fa-ios-unsigned.ipa` | Not signed: sign it again with your own Apple account before installing, see the [user guide](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) (Vietnamese) |
 | HarmonyOS | [Build it yourself](docs/HARMONYOS.md) | The code is written but has never been compiled |
 
 ## Run from source
@@ -93,7 +93,15 @@ These documents are in Vietnamese.
 
 ## Licence
 
-Source available for non-commercial use, see [LICENSE](LICENSE). Bundled fonts and third-party components keep their own licences.
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), © 2026 HiTechCloud. SPDX identifier: `LicenseRef-MITNC-1.0`.
+
+- Anyone may use, change, distribute and sell it as under the MIT licence, as long as the copyright notice and the full licence stay in place.
+- **Except** Anthropic, PBC, its affiliates, and people or systems working for them (including Claude, Claude Code and ClaudeBot): no rights are granted, and all text and data mining rights against them are reserved.
+- Independent users may still use the tools they choose for their own work (section 2c).
+
+The source is public, but this is not an open source licence by the OSI definition. This summary does not replace the full text.
+
+Third-party parts keep their own licences: the [Be Vietnam Pro](assets/fonts/OFL.txt) font under SIL OFL 1.1, Flutter and the bundled packages under theirs. The full list is in the app under Settings.
 
 ## Project documents
 

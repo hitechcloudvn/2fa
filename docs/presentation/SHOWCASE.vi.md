@@ -81,7 +81,7 @@ docker build -t hitechcloud-2fa-relay packages/relay
 
 - **Chưa có kiểm định độc lập.** Mã nguồn do nhóm phát triển tự rà soát, chưa có bên thứ ba nào kiểm định.
 - **Bản máy tính chưa ký số.** Windows sẽ hỏi lại khi mở; macOS phải cho phép trong Cài đặt hệ thống vì chưa công chứng.
-- **iOS, HarmonyOS phải tự dựng.** iOS cần tài khoản Apple Developer. Mã HarmonyOS chưa từng biên dịch thử.
+- **iOS, HarmonyOS cần làm thêm.** Tệp iOS chưa ký, phải ký bằng tài khoản Apple của bạn. Mã HarmonyOS chưa từng biên dịch thử.
 - **Mã sáu số vẫn bị lừa lấy được.** Trang giả có thể lừa bạn gõ mã. Dịch vụ nào có passkey thì nên dùng passkey.
 
 ## Xem trước bài giới thiệu

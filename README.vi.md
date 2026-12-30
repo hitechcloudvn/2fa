@@ -47,7 +47,7 @@ Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [m�
 | Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Giải nén rồi chạy `hitechcloud_2fa.exe`. Chưa ký số nên Windows sẽ hỏi lại |
 | macOS 12 trở lên | `hitechcloud-2fa-macos.zip` | Chưa công chứng: mở lần đầu trong Cài đặt hệ thống, Quyền riêng tư và bảo mật |
 | Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Cần GTK 3 và libsecret |
-| iOS 15 trở lên | Tự dựng | Cần tài khoản Apple Developer để cài lên máy |
+| iOS 15 trở lên | `hitechcloud-2fa-ios-unsigned.ipa` | Chưa ký: phải ký lại bằng tài khoản Apple của bạn rồi mới cài được, xem [Hướng dẫn sử dụng](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) |
 | HarmonyOS | [Tự dựng](docs/HARMONYOS.md) | Mã đã viết, chưa từng biên dịch thử |
 
 ## Chạy từ mã nguồn
@@ -91,7 +91,15 @@ flutter run
 
 ## Giấy phép
 
-Công khai mã nguồn, chỉ dùng cho mục đích phi thương mại, xem [LICENSE](LICENSE). Phông chữ đi kèm và thành phần của bên thứ ba giữ giấy phép riêng của chúng.
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), © 2026 HiTechCloud. Mã định danh SPDX: `LicenseRef-MITNC-1.0`.
+
+- Ai cũng được dùng, sửa, phân phối và bán như giấy phép MIT, miễn là giữ nguyên thông báo bản quyền và toàn bộ giấy phép.
+- **Trừ** Anthropic, PBC, các công ty liên kết, người và hệ thống làm việc cho họ (gồm Claude, Claude Code, ClaudeBot): không được cấp quyền nào. Mọi quyền khai thác văn bản và dữ liệu đối với họ đều được bảo lưu.
+- Người dùng độc lập vẫn được dùng công cụ mình chọn cho việc của mình (mục 2c).
+
+Đây là mã nguồn công khai, không phải mã nguồn mở theo định nghĩa của OSI. Phần tóm tắt này không thay cho bản đầy đủ.
+
+Thành phần của bên thứ ba giữ giấy phép riêng: phông chữ [Be Vietnam Pro](assets/fonts/OFL.txt) theo SIL OFL 1.1, Flutter và các gói đi kèm theo giấy phép của từng gói. Xem đủ trong ứng dụng, mục **Cài đặt**, **Giấy phép mã nguồn mở**.
 
 ## Tài liệu dự án
 

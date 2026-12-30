@@ -81,7 +81,7 @@ docker build -t hitechcloud-2fa-relay packages/relay
 
 - **No independent audit.** The code was reviewed by its own team. No third party has audited it.
 - **Desktop builds are not signed.** Windows asks for confirmation; macOS needs approval in System Settings because the app is not notarized.
-- **iOS and HarmonyOS: build yourself.** iOS needs an Apple Developer account. The HarmonyOS code has never been compiled.
+- **iOS and HarmonyOS need extra steps.** The iOS file is unsigned, so sign it with your Apple account. The HarmonyOS code has never been compiled.
 - **Codes can still be phished.** A fake site can ask for a six-digit code. Use passkeys where the service supports them.
 
 ## Deck preview
