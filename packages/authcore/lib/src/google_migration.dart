@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'account.dart';
+import 'messages.dart';
 import 'otp.dart';
 
 /// Một mã QR trong loạt mã "Chuyển tài khoản" của Google Authenticator.
@@ -20,7 +21,7 @@ bool isMigrationUri(String text) => text.trim().toLowerCase().startsWith('otpaut
 MigrationBatch parseMigration(String text) {
   final raw = Uri.parse(text.trim()).query.split('&').firstWhere(
       (p) => p.startsWith('data='),
-      orElse: () => throw const FormatException('Mã chuyển tài khoản thiếu dữ liệu'));
+      orElse: () => throw FormatException(tr('Mã chuyển tài khoản thiếu dữ liệu', 'The transfer code has no data')));
   var data = Uri.decodeComponent(raw.substring(5)).replaceAll(' ', '+');
   data = data.padRight((data.length + 3) ~/ 4 * 4, '=');
   final accounts = <Account>[];
@@ -133,7 +134,7 @@ class _Reader {
   int _varint() {
     var result = 0, shift = 0;
     while (true) {
-      if (_pos >= data.length || shift > 63) throw const FormatException('Dữ liệu bị hỏng');
+      if (_pos >= data.length || shift > 63) throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
       final b = data[_pos++];
       result |= (b & 0x7F) << shift;
       if (b < 0x80) return result;
@@ -149,7 +150,7 @@ class _Reader {
           visit(tag >> 3, _varint());
         case 2:
           final n = _varint();
-          if (n < 0 || _pos + n > data.length) throw const FormatException('Dữ liệu bị hỏng');
+          if (n < 0 || _pos + n > data.length) throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
           visit(tag >> 3, Uint8List.sublistView(data, _pos, _pos + n));
           _pos += n;
         case 1:
@@ -157,7 +158,7 @@ class _Reader {
         case 5:
           _pos += 4;
         default:
-          throw const FormatException('Dữ liệu bị hỏng');
+          throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
       }
     }
   }

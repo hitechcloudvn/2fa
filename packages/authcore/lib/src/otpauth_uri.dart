@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'account.dart';
 import 'base32.dart';
+import 'messages.dart';
 import 'otp.dart';
 
 /// Đọc `otpauth://`, `steam://` và `motp://`.
@@ -12,7 +13,7 @@ Account parseOtpAuth(String text) {
     final [label, ...rest] = text.substring(7).split('?');
     final colon = label.indexOf(':');
     final secret = RegExp('(?:^|&)secret=([0-9a-fA-F]+)').firstMatch(rest.join('?'))?[1];
-    if (secret == null) throw const FormatException('Thiếu khoá bí mật');
+    if (secret == null) throw FormatException(tr('Thiếu khoá bí mật', 'The secret key is missing'));
     return Account(
         issuer: _decode(colon < 0 ? label : label.substring(0, colon)),
         name: colon < 0 ? '' : _decode(label.substring(colon + 1)),
@@ -20,21 +21,21 @@ Account parseOtpAuth(String text) {
         type: OtpType.motp);
   }
   final uri = Uri.tryParse(text);
-  if (uri == null) throw const FormatException('Không phải địa chỉ hợp lệ');
+  if (uri == null) throw FormatException(tr('Không phải địa chỉ hợp lệ', 'Not a valid address'));
   if (uri.scheme == 'steam') {
     // Uri.host tự chuyển về chữ thường, Base32 không phân biệt hoa thường nên vẫn đúng.
     return Account(
         issuer: 'Steam', name: '', secret: _secret(uri.host), type: OtpType.steam);
   }
   if (uri.scheme != 'otpauth') {
-    throw FormatException('Không phải mã xác thực hai lớp: ${uri.scheme}');
+    throw FormatException(tr('Không phải mã xác thực hai lớp: ${uri.scheme}', 'Not a two-factor code: ${uri.scheme}'));
   }
   final q = {for (final e in _query(uri).entries) e.key.toLowerCase(): e.value};
   var type = switch (uri.host.toLowerCase()) {
     'totp' => OtpType.totp,
     'hotp' => OtpType.hotp,
     'steam' => OtpType.steam,
-    final t => throw FormatException('Loại mã không được hỗ trợ: $t'),
+    final t => throw FormatException(tr('Loại mã không được hỗ trợ: $t', 'Unsupported code type: $t')),
   };
   final label = _decode(uri.path.startsWith('/') ? uri.path.substring(1) : uri.path);
   final colon = label.indexOf(':');
@@ -43,7 +44,7 @@ Account parseOtpAuth(String text) {
   final issuer = (q['issuer'] ?? '').trim();
   final algorithm = OtpAlgorithm.tryParse(q['algorithm'] ?? 'SHA1');
   if (algorithm == null) {
-    throw FormatException('Thuật toán không được hỗ trợ: ${q['algorithm']}');
+    throw FormatException(tr('Thuật toán không được hỗ trợ: ${q['algorithm']}', 'Unsupported algorithm: ${q['algorithm']}'));
   }
   if (q['encoder']?.toLowerCase() == 'steam') type = OtpType.steam;
   return Account(
@@ -63,7 +64,7 @@ int _int(String? s, int fallback) =>
 
 Uint8List _secret(String s) {
   final bytes = base32Decode(s);
-  if (bytes.isEmpty) throw const FormatException('Thiếu khoá bí mật');
+  if (bytes.isEmpty) throw FormatException(tr('Thiếu khoá bí mật', 'The secret key is missing'));
   return bytes;
 }
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'account.dart';
 import 'envelope.dart';
+import 'messages.dart';
 
 /// Nội dung kho trên máy.
 class VaultData {
@@ -35,7 +36,7 @@ class VaultFile {
   factory VaultFile.parse(Uint8List bytes) {
     final j = jsonDecode(utf8.decode(bytes)) as Map;
     if (j['format'] != _format || j['version'] != 1) {
-      throw const FormatException('Tệp kho không hợp lệ hoặc thuộc phiên bản mới hơn');
+      throw FormatException(tr('Tệp kho không hợp lệ hoặc thuộc phiên bản mới hơn', 'The vault file is invalid or from a newer version'));
     }
     final slot = j['password'] as Map?;
     return VaultFile._(

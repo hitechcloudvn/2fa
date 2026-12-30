@@ -8,6 +8,7 @@ export 'src/exporters.dart';
 export 'src/google_migration.dart';
 export 'src/importers/importer.dart';
 export 'src/merge.dart';
+export 'src/messages.dart';
 export 'src/otp.dart';
 export 'src/otpauth_uri.dart';
 export 'src/remote/drive.dart';

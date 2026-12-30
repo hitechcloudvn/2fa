@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'messages.dart';
+
 const _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 /// Giải mã Base32 (RFC 4648). Bỏ qua khoảng trắng, dấu gạch và dấu `=`,
@@ -10,7 +12,7 @@ Uint8List base32Decode(String input) {
   var buffer = 0, bits = 0;
   for (var i = 0; i < text.length; i++) {
     final v = _alphabet.indexOf(text[i]);
-    if (v < 0) throw FormatException('Khoá Base32 có ký tự không hợp lệ', input, i);
+    if (v < 0) throw FormatException(tr('Khoá Base32 có ký tự không hợp lệ', 'The Base32 key contains an invalid character'), input, i);
     buffer = ((buffer << 5) | v) & 0xFFFF;
     bits += 5;
     if (bits >= 8) {
@@ -38,7 +40,7 @@ String base32Encode(List<int> bytes) {
 }
 
 Uint8List hexDecode(String hex) {
-  if (hex.length.isOdd) throw const FormatException('Chuỗi hex có độ dài lẻ');
+  if (hex.length.isOdd) throw FormatException(tr('Khoá hex không hợp lệ', 'Invalid hex key'));
   return Uint8List.fromList([
     for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
   ]);

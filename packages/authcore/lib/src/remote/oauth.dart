@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
 import '../account.dart';
+import '../messages.dart';
 import 'remote_store.dart';
 
 /// Cấu hình OAuth 2.0 của một nhà cung cấp. Ứng dụng là client công khai nên dùng PKCE.
@@ -74,9 +75,9 @@ class OAuthRequest {
   /// Đổi địa chỉ trả về lấy mã truy cập.
   Future<OAuthToken> finish(Uri callback, {http.Client? client}) async {
     final q = callback.queryParameters;
-    if (q['state'] != state) throw RemoteException('Phản hồi đăng nhập không khớp, hãy thử lại');
+    if (q['state'] != state) throw RemoteException(tr('Phản hồi đăng nhập không khớp, hãy thử lại', 'The sign-in response does not match, please try again'));
     final code = q['code'];
-    if (code == null) throw RemoteException('Đăng nhập bị từ chối: ${q['error'] ?? 'không rõ lý do'}');
+    if (code == null) throw RemoteException(tr('Đăng nhập bị từ chối: ${q['error'] ?? 'không rõ lý do'}', 'Sign-in was refused: ${q['error'] ?? 'unknown reason'}'));
     return OAuthToken._request(client ?? http.Client(), config, {
       'grant_type': 'authorization_code',
       'code': code,
@@ -114,7 +115,7 @@ class OAuthToken {
           },
         accept: {400});
     if (r.statusCode == 400) {
-      throw RemoteException('Phiên đăng nhập đám mây đã hết hạn, hãy kết nối lại', status: 401);
+      throw RemoteException(tr('Phiên đăng nhập đám mây đã hết hạn, hãy kết nối lại', 'The cloud sign-in has expired, please connect again'), status: 401);
     }
     final j = jsonDecode(r.body) as Map;
     return OAuthToken(
@@ -145,7 +146,7 @@ class OAuthSession {
     if (r.statusCode == 401) {
       await _refresh();
       r = await go();
-      if (r.statusCode == 401) throw RemoteException('Máy chủ từ chối đăng nhập (401)', status: 401);
+      if (r.statusCode == 401) throw RemoteException(tr('Máy chủ từ chối đăng nhập (401)', 'The server refused the sign-in (401)'), status: 401);
     }
     return r;
   }

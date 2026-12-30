@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../messages.dart';
 import 'oauth.dart';
 import 'remote_store.dart';
 
@@ -15,7 +16,7 @@ class DropboxStore implements RemoteStore {
         headers: {'dropbox-api-arg': jsonEncode({'path': '/$remoteFileName'})}, accept: {409});
     if (r.statusCode == 409) {
       if (r.body.contains('not_found')) return null;
-      throw RemoteException('Dropbox báo lỗi: ${r.body}', status: 409);
+      throw RemoteException(tr('Dropbox báo lỗi: ${r.body}', 'Dropbox returned an error: ${r.body}'), status: 409);
     }
     final meta = jsonDecode(r.headers['dropbox-api-result']!) as Map;
     return RemoteBlob(r.bodyBytes, revision: meta['rev'] as String);

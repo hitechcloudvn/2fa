@@ -1,15 +1,17 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../messages.dart';
+
 /// Bộ đọc SQLite tối giản, chỉ đọc: duyệt toàn bộ một bảng thường. Đủ để nhập dữ liệu từ ứng dụng
 /// khác mà không phải kèm thư viện gốc cho từng hệ điều hành.
 class SqliteReader {
   SqliteReader(this._b) : _d = ByteData.sublistView(_b) {
     final size = _d.getUint16(16);
     _page = size == 1 ? 65536 : size;
-    if (_page < 512) throw const FormatException('Cơ sở dữ liệu bị hỏng');
+    if (_page < 512) throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
     _usable = _page - _b[20];
-    if (_d.getUint32(56) > 1) throw const FormatException('Cơ sở dữ liệu dùng bảng mã chưa hỗ trợ');
+    if (_d.getUint32(56) > 1) throw FormatException(tr('Cơ sở dữ liệu dùng bảng mã chưa hỗ trợ', 'The database uses an unsupported text encoding'));
   }
 
   final Uint8List _b;
@@ -33,7 +35,7 @@ class SqliteReader {
       }
       return null;
     } on RangeError {
-      throw const FormatException('Cơ sở dữ liệu bị hỏng hoặc bị cắt cụt');
+      throw FormatException(tr('Cơ sở dữ liệu bị hỏng hoặc bị cắt cụt', 'The database is corrupted or truncated'));
     }
   }
 
@@ -64,7 +66,7 @@ class SqliteReader {
   }
 
   Iterable<(int, List<Object?>)> _scan(int number, int depth) sync* {
-    if (depth > 20) throw const FormatException('Cơ sở dữ liệu bị hỏng');
+    if (depth > 20) throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
     final base = (number - 1) * _page;
     final h = number == 1 ? base + 100 : base;
     final kind = _b[h], count = _d.getUint16(h + 3);
@@ -81,13 +83,13 @@ class SqliteReader {
         yield (rowId, _record(_payload(p2, size)));
       }
     } else {
-      throw const FormatException('Cơ sở dữ liệu bị hỏng');
+      throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
     }
   }
 
   /// Ghép phần dữ liệu tràn sang các trang khác.
   Uint8List _payload(int pos, int size) {
-    if (size < 0 || size > _b.length) throw const FormatException('Cơ sở dữ liệu bị hỏng');
+    if (size < 0 || size > _b.length) throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
     final maxLocal = _usable - 35;
     if (size <= maxLocal) return Uint8List.sublistView(_b, pos, pos + size);
     final minLocal = (_usable - 12) * 32 ~/ 255 - 23;

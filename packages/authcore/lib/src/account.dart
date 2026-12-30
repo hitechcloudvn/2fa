@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'messages.dart';
 import 'otp.dart';
 
 final _random = Random.secure();
@@ -159,7 +160,7 @@ class Account {
     final algorithm = OtpAlgorithm.tryParse(j['algorithm'] as String? ?? 'SHA1');
     final type = OtpType.values.asNameMap()[j['type']];
     if (algorithm == null || type == null) {
-      throw FormatException('Loại mã không được hỗ trợ: ${j['type']} ${j['algorithm']}');
+      throw FormatException(tr('Loại mã không được hỗ trợ: ${j['type']} ${j['algorithm']}', 'Unsupported code type: ${j['type']} ${j['algorithm']}'));
     }
     return Account(
       id: j['id'] as String,
@@ -187,7 +188,7 @@ class Account {
 }
 
 int checkDigits(int d) =>
-    d >= 4 && d <= 10 ? d : throw FormatException('Số chữ số không hợp lệ: $d');
+    d >= 4 && d <= 10 ? d : throw FormatException(tr('Số chữ số không hợp lệ: $d', 'Invalid number of digits: $d'));
 
 int checkPeriod(int p) =>
-    p >= 1 && p <= 86400 ? p : throw FormatException('Chu kỳ không hợp lệ: $p');
+    p >= 1 && p <= 86400 ? p : throw FormatException(tr('Chu kỳ không hợp lệ: $p', 'Invalid period: $p'));

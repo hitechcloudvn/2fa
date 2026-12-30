@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
+import '../messages.dart';
 import 'remote_store.dart';
 
 /// Lưu trữ đối tượng tương thích S3: HiTechCloud Object Storage, MinIO, AWS, Cloudflare R2...
@@ -38,7 +39,7 @@ class S3Store implements RemoteStore {
     final r = await send(_client, _signed('GET', const []), accept: {404});
     if (r.statusCode == 404) {
       // Thiếu tệp là bình thường ở lần đầu, thiếu bucket thì phải báo.
-      if (r.body.contains('NoSuchBucket')) throw RemoteException('Không có bucket "$bucket"', status: 404);
+      if (r.body.contains('NoSuchBucket')) throw RemoteException(tr('Không có bucket "$bucket"', 'There is no bucket "$bucket"'), status: 404);
       return null;
     }
     return RemoteBlob(r.bodyBytes, revision: r.headers['etag']);

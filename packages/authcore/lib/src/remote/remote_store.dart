@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../messages.dart';
+
 const remoteFileName = 'hitechcloud-2fa.htc2fa';
 
 class RemoteBlob {
@@ -16,7 +18,7 @@ class RemoteBlob {
 /// Tệp trên máy chủ đã đổi kể từ lần đọc gần nhất.
 class RemoteConflict implements Exception {
   @override
-  String toString() => 'Một thiết bị khác vừa đồng bộ, hãy thử lại';
+  String toString() => tr('Một thiết bị khác vừa đồng bộ, hãy thử lại', 'Another device has just synced, please try again');
 }
 
 class RemoteException implements Exception {
@@ -51,16 +53,16 @@ Future<http.Response> send(http.Client client, http.BaseRequest request,
   } on RemoteException {
     rethrow;
   } on Exception catch (e) {
-    throw RemoteException('Không kết nối được tới ${request.url.host}: $e');
+    throw RemoteException(tr('Không kết nối được tới ${request.url.host}: $e', 'Could not connect to ${request.url.host}: $e'));
   }
   if ((r.statusCode >= 200 && r.statusCode < 300) || accept.contains(r.statusCode)) return r;
   if (r.statusCode == 409 || r.statusCode == 412) throw RemoteConflict();
   throw RemoteException(
       switch (r.statusCode) {
-        401 || 403 => 'Máy chủ từ chối đăng nhập (${r.statusCode})',
-        404 => 'Không tìm thấy đường dẫn trên máy chủ (404)',
-        507 => 'Dung lượng lưu trữ đã đầy (507)',
-        _ => 'Máy chủ ${request.url.host} trả lỗi ${r.statusCode}',
+        401 || 403 => tr('Máy chủ từ chối đăng nhập (${r.statusCode})', 'The server refused the sign-in (${r.statusCode})'),
+        404 => tr('Không tìm thấy đường dẫn trên máy chủ (404)', 'Path not found on the server (404)'),
+        507 => tr('Dung lượng lưu trữ đã đầy (507)', 'The storage is full (507)'),
+        _ => tr('Máy chủ ${request.url.host} trả lỗi ${r.statusCode}', '${request.url.host} returned error ${r.statusCode}'),
       },
       status: r.statusCode);
 }

@@ -111,6 +111,14 @@ void main() {
       final r = await syncOnce(store: s, local: [acc('đây')], password: 'p');
       expect(r.accounts.map((a) => a.id).toSet(), {'kia', 'đây'});
     });
+    test('đổi mật khẩu thì mã hoá lại bản trên mây', () async {
+      final s = MemoryStore();
+      await syncOnce(store: s, local: [acc('1')], password: 'cũ');
+      await syncOnce(store: s, local: [acc('1')], password: 'cũ', newPassword: 'mới');
+      final (list, _) = await BackupEnvelope.decrypt(s.bytes!, 'mới');
+      expect(list, hasLength(1));
+      await expectLater(BackupEnvelope.decrypt(s.bytes!, 'cũ'), throwsA(isA<WrongPasswordException>()));
+    });
     test('sai mật khẩu thì không ghi đè dữ liệu trên mây', () async {
       final s = MemoryStore();
       await syncOnce(store: s, local: [acc('1')], password: 'p');

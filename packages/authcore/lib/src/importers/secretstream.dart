@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 
 import '../envelope.dart';
+import '../messages.dart';
 
 int _rotl(int v, int n) => ((v << n) & 0xFFFFFFFF) | (v >> (32 - n));
 
@@ -57,7 +58,7 @@ const _sigma = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574];
 
 /// Mở một khối `crypto_secretstream_xchacha20poly1305` của libsodium.
 Future<Uint8List> secretStreamOpen(Uint8List key, Uint8List header, Uint8List input) async {
-  if (header.length != 24 || input.length < 17) throw const FormatException('Dữ liệu mã hoá quá ngắn');
+  if (header.length != 24 || input.length < 17) throw FormatException(tr('Dữ liệu mã hoá quá ngắn', 'The encrypted data is too short'));
   final h = _chacha(Uint32List.fromList([..._sigma, ..._words(key), ..._words(header.sublist(0, 16))]),
       add: false);
   final sub = [...h.sublist(0, 4), ...h.sublist(12, 16)];

@@ -5,11 +5,12 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 
 import 'account.dart';
+import 'messages.dart';
 
 /// Sai mật khẩu, hoặc tệp đã bị sửa.
 class WrongPasswordException implements Exception {
   @override
-  String toString() => 'Sai mật khẩu hoặc tệp đã bị hỏng';
+  String toString() => tr('Sai mật khẩu hoặc tệp đã bị hỏng', 'Wrong password, or the file is corrupted');
 }
 
 /// Tham số Argon2id dùng để suy khoá từ mật khẩu.
@@ -29,11 +30,11 @@ class Kdf {
       {'name': 'argon2id', 'm': memory, 't': iterations, 'p': lanes, 'salt': base64.encode(salt)};
 
   factory Kdf.fromJson(Map<String, Object?> j) {
-    if (j['name'] != 'argon2id') throw FormatException('Không hỗ trợ cách suy khoá ${j['name']}');
+    if (j['name'] != 'argon2id') throw FormatException(tr('Không hỗ trợ cách suy khoá ${j['name']}', 'Unsupported key derivation ${j['name']}'));
     final m = j['m'] as int, t = j['t'] as int, p = j['p'] as int;
     // Chặn tệp cố ý khai báo tham số quá lớn để làm treo máy.
     if (m < 8 || m > 262144 || t < 1 || t > 16 || p < 1 || p > 8) {
-      throw const FormatException('Tham số suy khoá không hợp lệ');
+      throw FormatException(tr('Tham số suy khoá không hợp lệ', 'Invalid key derivation parameters'));
     }
     return Kdf(salt: base64.decode(j['salt'] as String), memory: m, iterations: t, lanes: p);
   }
@@ -59,14 +60,14 @@ Future<Uint8List> seal(Uint8List key, List<int> plain, {List<int> aad = const []
 }
 
 Future<Uint8List> unseal(Uint8List key, Uint8List sealed, {List<int> aad = const []}) async {
-  if (sealed.length < 28) throw const FormatException('Dữ liệu mã hoá quá ngắn');
+  if (sealed.length < 28) throw FormatException(tr('Dữ liệu mã hoá quá ngắn', 'The encrypted data is too short'));
   return aesGcmOpen(key, sealed.sublist(0, 12), sealed.sublist(12), aad: aad);
 }
 
 /// Mở AES-GCM với thẻ xác thực nằm ở cuối [cipherAndTag].
 Future<Uint8List> aesGcmOpen(Uint8List key, Uint8List nonce, Uint8List cipherAndTag,
     {List<int> aad = const []}) async {
-  if (cipherAndTag.length < 16) throw const FormatException('Dữ liệu mã hoá quá ngắn');
+  if (cipherAndTag.length < 16) throw FormatException(tr('Dữ liệu mã hoá quá ngắn', 'The encrypted data is too short'));
   final n = cipherAndTag.length - 16;
   try {
     return Uint8List.fromList(await _aes.decrypt(
@@ -119,9 +120,9 @@ class BackupEnvelope {
   static Future<(List<Account>, DerivedKey)> decrypt(Uint8List bytes, String password,
       {DerivedKey? cached}) async {
     final j = jsonDecode(utf8.decode(bytes));
-    if (!looksLike(j)) throw const FormatException('Không phải tệp sao lưu HiTechCloud 2FA');
+    if (!looksLike(j)) throw FormatException(tr('Không phải tệp sao lưu HiTechCloud 2FA', 'Not a HiTechCloud 2FA backup'));
     if (j['version'] != version) {
-      throw const FormatException('Tệp được tạo bởi phiên bản mới hơn, hãy cập nhật ứng dụng');
+      throw FormatException(tr('Tệp được tạo bởi phiên bản mới hơn, hãy cập nhật ứng dụng', 'The file was made by a newer version, please update the app'));
     }
     final kdf = Kdf.fromJson((j['kdf'] as Map).cast());
     final key = cached != null && cached.matches(password, kdf)

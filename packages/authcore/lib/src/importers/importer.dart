@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../account.dart';
 import '../envelope.dart';
 import '../google_migration.dart';
+import '../messages.dart';
 import '../otpauth_uri.dart';
 import 'csv.dart';
 import 'encrypted.dart';
@@ -36,12 +37,12 @@ class ImportCollector {
     try {
       final a = read();
       if (a == null) return;
-      if (a.secret.isEmpty) throw const FormatException('Thiếu khoá bí mật');
+      if (a.secret.isEmpty) throw FormatException(tr('Thiếu khoá bí mật', 'The secret key is missing'));
       accounts.add(a);
     } on FormatException catch (e) {
-      errors.add('${label.isEmpty ? '(không tên)' : label}: ${e.message}');
+      errors.add('${label.isEmpty ? tr('(không tên)', '(no name)') : label}: ${e.message}');
     } on TypeError {
-      errors.add('${label.isEmpty ? '(không tên)' : label}: thiếu thông tin');
+      errors.add('${label.isEmpty ? tr('(không tên)', '(no name)') : label}${tr(': thiếu thông tin', ': missing information')}');
     }
   }
 
@@ -59,7 +60,7 @@ Future<ImportResult> importBytes(Uint8List bytes, {String? password}) async {
   try {
     text = utf8.decode(bytes).replaceFirst('\uFEFF', '').trim();
   } on FormatException {
-    throw const FormatException('Không nhận ra định dạng tệp này');
+    throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
   }
   return importText(text, password: password);
 }
@@ -74,12 +75,12 @@ Future<ImportResult> importText(String text, {String? password}) async {
     try {
       json = jsonDecode(text);
     } on FormatException {
-      throw const FormatException('Tệp JSON bị hỏng hoặc chưa tải xong');
+      throw FormatException(tr('Tệp JSON bị hỏng hoặc chưa tải xong', 'The JSON file is corrupted or incomplete'));
     }
     try {
       return await _importJson(json, password);
     } on TypeError {
-      throw const FormatException('Tệp thiếu dữ liệu hoặc sai cấu trúc');
+      throw FormatException(tr('Tệp thiếu dữ liệu hoặc sai cấu trúc', 'The file has missing data or a wrong structure'));
     }
   }
   if (RegExp(r'^\s*(otpauth|otpauth-migration|steam|motp)://', multiLine: true, caseSensitive: false)
@@ -89,7 +90,7 @@ Future<ImportResult> importText(String text, {String? password}) async {
   }
   final csv = importCsv(text);
   if (csv != null) return csv;
-  throw const FormatException('Không nhận ra định dạng tệp này');
+  throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
 }
 
 /// Danh sách `otpauth://` mỗi dòng một mục (Ente, WinAuth, FreeOTP+, 2FAuth...).
@@ -102,11 +103,11 @@ ImportResult importUriList(String text, {String source = 'otpauth'}) {
     if (isMigrationUri(line)) {
       final b = parseMigration(line);
       c.accounts.addAll(b.accounts);
-      if (b.skipped > 0) c.errors.add('Dòng $n: ${b.skipped} tài khoản dùng thuật toán không hỗ trợ');
+      if (b.skipped > 0) c.errors.add(tr('Dòng $n: ${b.skipped} tài khoản dùng thuật toán không hỗ trợ', 'Line $n: ${b.skipped} accounts use an unsupported algorithm'));
       source = 'Google Authenticator';
       continue;
     }
-    c.add('Dòng $n', () => _withEnteDisplay(line));
+    c.add(tr('Dòng $n', 'Line $n'), () => _withEnteDisplay(line));
   }
   return c.finish(source);
 }
@@ -131,11 +132,11 @@ Account? _withEnteDisplay(String line) {
 
 Future<ImportResult> _importJson(Object? j, String? password) async {
   if (j is List) {
-    if (j.isEmpty) throw const FormatException('Tệp không có tài khoản nào');
+    if (j.isEmpty) throw FormatException(tr('Tệp không có tài khoản nào', 'The file has no accounts'));
     final first = j.first;
     if (first is Map && first.containsKey('kind') && first.containsKey('timer')) return importRaivo(j);
     if (first is Map && first.containsKey('secret')) return importAndOtp(j);
-    throw const FormatException('Không nhận ra định dạng tệp này');
+    throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
   }
   j as Map;
   if (BackupEnvelope.looksLike(j)) {
@@ -159,8 +160,8 @@ Future<ImportResult> _importJson(Object? j, String? password) async {
   if (j.containsKey('encrypted') && (j.containsKey('items') || j.containsKey('data'))) {
     if (j['encrypted'] == true) {
       if (j['passwordProtected'] != true) {
-        throw const FormatException(
-            'Tệp Bitwarden này khoá theo tài khoản. Hãy xuất lại và chọn "Password protected" hoặc JSON thường');
+        throw FormatException(
+            tr('Tệp Bitwarden này khoá theo tài khoản. Hãy xuất lại và chọn "Password protected" hoặc JSON thường', 'This Bitwarden file is locked to an account. Export again as "Password protected" or plain JSON'));
       }
       return importBitwarden(jsonDecode(await openBitwarden(j, _need(password, 'Bitwarden'))) as Map);
     }
@@ -171,7 +172,7 @@ Future<ImportResult> _importJson(Object? j, String? password) async {
   if (j['accounts'] is List) return importLastPass(j);
   if (j['entries'] is List) return importProton(j);
   if (j.containsKey('salt') && j.containsKey('content')) {
-    throw const FormatException('Hãy xuất lại từ Proton Authenticator và không đặt mật khẩu');
+    throw FormatException(tr('Hãy xuất lại từ Proton Authenticator và không đặt mật khẩu', 'Export again from Proton Authenticator without a password'));
   }
-  throw const FormatException('Không nhận ra định dạng tệp này');
+  throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
 }

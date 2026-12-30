@@ -1,5 +1,6 @@
 import '../account.dart';
 import '../base32.dart';
+import '../messages.dart';
 import '../otp.dart';
 import '../otpauth_uri.dart';
 import 'importer.dart';
@@ -9,16 +10,16 @@ String _s(Object? v) => v?.toString().trim() ?? '';
 int _i(Object? v, int fallback) => switch (v) {
       null || '' => fallback,
       final num n => n.toInt(),
-      _ => int.tryParse('$v') ?? (throw FormatException('Không phải số: $v')),
+      _ => int.tryParse('$v') ?? (throw FormatException(tr('Không phải số: $v', 'Not a number: $v'))),
     };
 
 OtpAlgorithm _alg(Object? v) => _s(v).isEmpty
     ? OtpAlgorithm.sha1
-    : OtpAlgorithm.tryParse(_s(v)) ?? (throw FormatException('Thuật toán không được hỗ trợ: $v'));
+    : OtpAlgorithm.tryParse(_s(v)) ?? (throw FormatException(tr('Thuật toán không được hỗ trợ: $v', 'Unsupported algorithm: $v')));
 
 OtpType _type(Object? v) =>
     OtpType.values.asNameMap()[_s(v).toLowerCase()] ??
-    (throw FormatException('Loại mã không được hỗ trợ: $v'));
+    (throw FormatException(tr('Loại mã không được hỗ trợ: $v', 'Unsupported code type: $v')));
 
 Account _make({
   required Object? issuer,
@@ -230,7 +231,7 @@ ImportResult importStratum(Map j) {
                 2 => 'totp',
                 3 => 'motp',
                 4 => 'steam',
-                _ => throw const FormatException('Loại mã không được hỗ trợ'),
+                _ => throw FormatException(tr('Loại mã không được hỗ trợ', 'Unsupported code type')),
               },
               algorithm: switch (e['Algorithm']) { 1 => 'SHA256', 2 => 'SHA512', _ => 'SHA1' },
               digits: e['Digits'],

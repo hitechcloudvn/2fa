@@ -8,10 +8,11 @@ import 'package:pointycastle/export.dart' show Scrypt, ScryptParameters;
 
 import '../base32.dart';
 import '../envelope.dart';
+import '../messages.dart';
 import 'secretstream.dart';
 
 Future<Uint8List> _pbkdf2(String password, List<int> salt, int iterations, {bool sha1 = false}) {
-  if (iterations < 1 || iterations > 10000000) throw const FormatException('Số vòng lặp không hợp lệ');
+  if (iterations < 1 || iterations > 10000000) throw FormatException(tr('Số vòng lặp không hợp lệ', 'Invalid iteration count'));
   return Isolate.run(() async => Uint8List.fromList(await (await Pbkdf2(
               macAlgorithm: sha1 ? Hmac.sha1() : Hmac.sha256(), iterations: iterations, bits: 256)
           .deriveKey(secretKey: SecretKey(utf8.encode(password)), nonce: salt))
@@ -19,7 +20,7 @@ Future<Uint8List> _pbkdf2(String password, List<int> salt, int iterations, {bool
 }
 
 void _checkMemory(int bytes) {
-  if (bytes < 0 || bytes > 1 << 30) throw const FormatException('Tệp đòi quá nhiều bộ nhớ để mở');
+  if (bytes < 0 || bytes > 1 << 30) throw FormatException(tr('Tệp đòi quá nhiều bộ nhớ để mở', 'The file needs too much memory to open'));
 }
 
 /// Aegis: scrypt bọc khoá chính, khoá chính mã hoá cơ sở dữ liệu bằng AES-GCM.
@@ -54,7 +55,7 @@ Future<Map> openAegis(Map j, String password) async {
 /// 2FAS: "bản mã:muối:nonce", PBKDF2-SHA256 10.000 vòng, AES-GCM.
 Future<String> open2fas(String text, String password) async {
   final parts = text.split(':').map(base64.decode).toList();
-  if (parts.length < 3) throw const FormatException('Tệp 2FAS bị hỏng');
+  if (parts.length < 3) throw FormatException(tr('Tệp 2FAS bị hỏng', 'The 2FAS file is corrupted'));
   final key = await _pbkdf2(password, parts[1], 10000);
   return utf8.decode(await aesGcmOpen(key, parts[2], parts[0]));
 }
@@ -97,7 +98,7 @@ Future<String> openBitwarden(Map j, String password) async {
   }
   List<int> expand(String info) => c.Hmac(c.sha256, base).convert([...utf8.encode(info), 1]).bytes;
   final m = RegExp(r'^2\.([^|]+)\|([^|]+)\|(.+)$').firstMatch(j['data'] as String);
-  if (m == null) throw const FormatException('Tệp Bitwarden dùng kiểu mã hoá chưa hỗ trợ');
+  if (m == null) throw FormatException(tr('Tệp Bitwarden dùng kiểu mã hoá chưa hỗ trợ', 'The Bitwarden file uses an unsupported encryption type'));
   final iv = base64.decode(m[1]!), ct = base64.decode(m[2]!), mac = base64.decode(m[3]!);
   if (!_equal(c.Hmac(c.sha256, expand('mac')).convert([...iv, ...ct]).bytes, mac)) {
     throw WrongPasswordException();
