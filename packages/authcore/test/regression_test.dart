@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:authcore/authcore.dart';
 import 'package:authcore/src/importers/csv.dart';
+import 'package:http/http.dart' as http;
+import 'package:relay/relay.dart';
 import 'package:test/test.dart';
 
 import 'vault_test.dart' show MemoryStore;
@@ -197,6 +199,21 @@ void main() {
     final store = WebDavStore(folder: 'http://127.0.0.1:${server.port}/', user: 'a', password: 'b');
     await store.write(Uint8List.fromList([9]), previous: await store.read());
     expect(body, [9]);
+  });
+
+  test('máy chủ chuyển tiếp: hỏi các hộp thư không có thật không chiếm chỗ của người khác', () async {
+    final relay = RelayServer(maxBoxes: 3);
+    await relay.start(InternetAddress.loopbackIPv4, 0);
+    addTearDown(relay.close);
+    HttpMailbox box(String id) => HttpMailbox('http://127.0.0.1:${relay.port}', id, http.Client());
+    // Hai máy cùng chờ một hộp thật, một máy hết giờ trước: máy kia vẫn phải nhận được.
+    final id = newId(), slow = box(id).take('hello', wait: 4), quick = box(id).take('hello', wait: 1);
+    expect(await quick, isNull);
+    await Future.wait([for (var i = 0; i < 2; i++) box(newId()).take('hello', wait: 1)]);
+    final host = newId();
+    await box(host).put('offer', Uint8List.fromList([1]));
+    await box(id).put('hello', Uint8List.fromList([2]));
+    expect([await slow, await box(host).take('offer')], [[2], [1]]);
   });
 
   group('ghép máy', () {
