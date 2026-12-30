@@ -11,9 +11,10 @@
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true">
         <activity
-            android:name=".MainActivity"
+            android:name=".AppActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -28,13 +29,6 @@
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -49,6 +43,79 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+
+        <!-- Mỗi biểu tượng một mục, chỉ bật một, xem AppIcon.kt. Mục đầu mang tên cũ của màn hình chính, để biểu
+             tượng người dùng đã đặt từ các bản trước vẫn còn nguyên chỗ sau khi cập nhật. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".AppActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_night"
+            android:targetActivity=".AppActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconOcean"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_ocean"
+            android:targetActivity=".AppActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconJade"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_jade"
+            android:targetActivity=".AppActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconKey"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_key"
+            android:targetActivity=".AppActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Nhận kết quả đăng nhập đám mây. Giá trị lấy từ config/oauth.json, xem build.gradle.kts. -->
         <activity
@@ -65,10 +132,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Tiện ích màn hình chính. -->
+        <!-- Tiện ích màn hình chính: danh sách tài khoản, và hàng nút. -->
         <receiver
             android:name=".QuickWidget"
-            android:exported="false">
+            android:exported="false"
+            android:label="@string/widget_codes">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -77,12 +145,34 @@
                 android:resource="@xml/quick_widget" />
         </receiver>
 
-        <!-- Ô trong bảng cài đặt nhanh. Chỉ hệ thống được gọi. -->
+        <receiver
+            android:name=".BarWidget"
+            android:exported="false"
+            android:label="@string/widget_bar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/bar_widget" />
+        </receiver>
+
+        <!-- Ô trong bảng cài đặt nhanh: mở, và khoá ứng dụng. Chỉ hệ thống được gọi. -->
         <service
             android:name=".OpenTile"
             android:exported="true"
             android:icon="@drawable/ic_tile"
             android:label="HiTechCloud 2FA"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".LockTile"
+            android:exported="true"
+            android:icon="@drawable/ic_lock"
+            android:label="@string/lock_now"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

@@ -10,7 +10,7 @@
             android:action="android.intent.action.VIEW"
             android:data="hitechcloud-2fa://scan"
             android:targetPackage="vn.hitechcloud.authenticator"
-            android:targetClass="vn.hitechcloud.authenticator.MainActivity" />
+            android:targetClass="vn.hitechcloud.authenticator.AppActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="password"
@@ -21,6 +21,6 @@
             android:action="android.intent.action.VIEW"
             android:data="hitechcloud-2fa://password"
             android:targetPackage="vn.hitechcloud.authenticator"
-            android:targetClass="vn.hitechcloud.authenticator.MainActivity" />
+            android:targetClass="vn.hitechcloud.authenticator.AppActivity" />
     </shortcut>
 </shortcuts>

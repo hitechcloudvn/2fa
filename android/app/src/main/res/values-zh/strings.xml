@@ -4,4 +4,8 @@
     <string name="password_maker">密码生成器</string>
     <string name="widget_empty">请在设置中开启“从主屏幕获取验证码”</string>
     <string name="widget_about">点按账户即可复制验证码</string>
+    <string name="lock_now">立即锁定</string>
+    <string name="widget_codes">常用验证码</string>
+    <string name="widget_bar">快捷按钮</string>
+    <string name="widget_bar_about">扫描二维码、生成密码、锁定应用</string>
 </resources>

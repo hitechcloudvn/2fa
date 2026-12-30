@@ -4,4 +4,8 @@
     <string name="password_maker">Password generator</string>
     <string name="widget_empty">Turn on Get codes from the home screen in Settings</string>
     <string name="widget_about">Tap an account to copy its code</string>
+    <string name="lock_now">Lock now</string>
+    <string name="widget_codes">Frequent codes</string>
+    <string name="widget_bar">Quick buttons</string>
+    <string name="widget_bar_about">Scan a QR code, create a password, lock the app</string>
 </resources>

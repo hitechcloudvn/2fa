@@ -4,4 +4,8 @@
     <string name="password_maker">ตัวสร้างรหัสผ่าน</string>
     <string name="widget_empty">เปิด “รับรหัสจากหน้าจอหลัก” ในการตั้งค่า</string>
     <string name="widget_about">แตะบัญชีเพื่อคัดลอกรหัส</string>
+    <string name="lock_now">ล็อกเลย</string>
+    <string name="widget_codes">รหัสที่ใช้บ่อย</string>
+    <string name="widget_bar">ปุ่มลัด</string>
+    <string name="widget_bar_about">สแกนคิวอาร์โค้ด สร้างรหัสผ่าน ล็อกแอป</string>
 </resources>

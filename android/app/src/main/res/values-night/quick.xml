@@ -4,4 +4,5 @@
     <color name="quick_surface">#FF161C27</color>
     <color name="quick_text">#FFE6EAF2</color>
     <color name="quick_accent">#FF8AB4FF</color>
+    <color name="quick_button">#FF24344F</color>
 </resources>

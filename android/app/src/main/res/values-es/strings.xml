@@ -4,4 +4,8 @@
     <string name="password_maker">Generador de contraseñas</string>
     <string name="widget_empty">Activa «Obtener códigos desde la pantalla de inicio» en Ajustes</string>
     <string name="widget_about">Toca una cuenta para copiar su código</string>
+    <string name="lock_now">Bloquear ahora</string>
+    <string name="widget_codes">Códigos frecuentes</string>
+    <string name="widget_bar">Botones rápidos</string>
+    <string name="widget_bar_about">Escanear un código QR, crear una contraseña, bloquear la aplicación</string>
 </resources>

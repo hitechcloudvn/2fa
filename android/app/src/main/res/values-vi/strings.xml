@@ -4,4 +4,8 @@
     <string name="password_maker">Tạo mật khẩu</string>
     <string name="widget_empty">Bật Lấy mã từ màn hình chính trong Cài đặt</string>
     <string name="widget_about">Chạm một tài khoản để chép mã</string>
+    <string name="lock_now">Khoá ngay</string>
+    <string name="widget_codes">Mã hay dùng</string>
+    <string name="widget_bar">Nút bấm nhanh</string>
+    <string name="widget_bar_about">Quét mã QR, tạo mật khẩu, khoá ứng dụng</string>
 </resources>

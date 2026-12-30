@@ -4,4 +4,8 @@
     <string name="password_maker">पासवर्ड जनरेटर</string>
     <string name="widget_empty">सेटिंग में “होम स्क्रीन से कोड पाएँ” चालू करें</string>
     <string name="widget_about">कोड कॉपी करने के लिए खाते पर टैप करें</string>
+    <string name="lock_now">अभी लॉक करें</string>
+    <string name="widget_codes">अक्सर इस्तेमाल होने वाले कोड</string>
+    <string name="widget_bar">त्वरित बटन</string>
+    <string name="widget_bar_about">QR कोड स्कैन करें, पासवर्ड बनाएँ, ऐप लॉक करें</string>
 </resources>
