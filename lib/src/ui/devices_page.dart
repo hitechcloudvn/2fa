@@ -545,6 +545,12 @@ class _InvitePageState extends State<_InvitePage> {
                 child: Text(l.nfcTapHint, textAlign: TextAlign.center, style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
               ),
             _BluetoothHint(i.bluetooth.status, onRetry: _again),
+            // Linux chỉ tìm được máy khác chứ không phát được cho máy khác tìm.
+            if (Bluetooth.shared case Bluetooth(canJoin: true, canHost: false))
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(l.bluetoothJoinOnly, textAlign: TextAlign.center, style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              ),
             const SizedBox(height: 20),
             if (widget.only == null)
               Section(children: [

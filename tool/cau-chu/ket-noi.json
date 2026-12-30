@@ -686,6 +686,24 @@
    "vi": "Máy này cần nối Wi-Fi hoặc mạng nội bộ thì mới bật được.",
    "zh": "此功能需要本设备连接到 Wi-Fi 或局域网。",
    "zh_Hant": "此功能需要本裝置連接到 Wi-Fi 或區域網路。"
+  },
+  "bluetoothJoinOnly": {
+   "de": "Dieser Computer ist über Bluetooth nicht auffindbar. Haben die Geräte kein gemeinsames Netzwerk, zeigen Sie den Code auf dem anderen Gerät an und geben Sie ihn hier ein.",
+   "en": "This computer cannot be found over Bluetooth. If the devices share no network, show the code on the other device and enter it here.",
+   "es": "Este ordenador no se puede encontrar por Bluetooth. Si los dispositivos no comparten red, muestra el código en el otro dispositivo e introdúcelo aquí.",
+   "fr": "Cet ordinateur ne peut pas être détecté en Bluetooth. Si les appareils n’ont aucun réseau commun, affichez le code sur l’autre appareil et saisissez-le ici.",
+   "hi": "यह कंप्यूटर Bluetooth से नहीं मिल सकता। दोनों डिवाइस एक नेटवर्क पर न हों तो दूसरे डिवाइस पर कोड दिखाएँ और यहाँ लिखें।",
+   "id": "Komputer ini tidak bisa ditemukan lewat Bluetooth. Jika kedua perangkat tidak berada di jaringan yang sama, tampilkan kode di perangkat lain lalu masukkan di sini.",
+   "it": "Questo computer non può essere trovato tramite Bluetooth. Se i dispositivi non hanno una rete in comune, mostra il codice sull’altro dispositivo e inseriscilo qui.",
+   "ja": "このパソコンは Bluetooth では見つけられません。共通のネットワークがない場合は、もう一方の端末でコードを表示し、ここに入力してください。",
+   "ko": "이 컴퓨터는 블루투스로 찾을 수 없습니다. 두 기기가 같은 네트워크에 없다면 다른 기기에서 코드를 표시하고 여기에 입력하세요.",
+   "pt": "Este computador não pode ser encontrado por Bluetooth. Se os dispositivos não tiverem uma rede em comum, mostre o código no outro dispositivo e digite-o aqui.",
+   "ru": "Этот компьютер нельзя найти по Bluetooth. Если у устройств нет общей сети, покажите код на другом устройстве и введите его здесь.",
+   "th": "ค้นหาคอมพิวเตอร์เครื่องนี้ผ่านบลูทูธไม่ได้ หากทั้งสองเครื่องไม่มีเครือข่ายร่วมกัน ให้แสดงรหัสบนอีกเครื่องแล้วพิมพ์ที่นี่",
+   "tr": "Bu bilgisayar Bluetooth ile bulunamaz. Cihazların ortak ağı yoksa kodu diğer cihazda gösterip buraya girin.",
+   "vi": "Máy tính này không cho máy khác tìm qua Bluetooth được. Nếu hai máy không chung mạng, hãy hiện mã trên máy kia rồi nhập ở đây.",
+   "zh": "其他设备无法通过蓝牙找到此电脑。如果两台设备没有共同网络，请在另一台设备上显示代码，然后在此输入。",
+   "zh_Hant": "其他裝置無法透過藍牙找到此電腦。如果兩部裝置沒有共同網路，請在另一部裝置上顯示代碼，然後在此輸入。"
   }
  },
  "core": {
