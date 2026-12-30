@@ -71,6 +71,11 @@ Future<Uint8List> buildExport(ExportTarget target, List<Account> all, {String? p
       _ => _lockAndOtp(accounts, password),
     };
   }
+  return buildPlainExport(target, accounts);
+}
+
+/// Tệp không mã hoá. [accounts] đã qua [ExportTarget.split].
+Uint8List buildPlainExport(ExportTarget target, List<Account> accounts) {
   return utf8.encode(switch (target) {
     ExportTarget.aegis => exportAegis(accounts),
     ExportTarget.twofas => _pretty(_twofas(accounts)),

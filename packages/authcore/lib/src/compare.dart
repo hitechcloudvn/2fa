@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
+
 import 'account.dart';
 
 /// So một tài khoản trong bản sao lưu với kho đang dùng.
@@ -62,3 +64,8 @@ List<BackupEntry> compareBackup(List<Account> vault, List<Account> backup) {
         }(),
   ];
 }
+
+/// Đổi khi nội dung đáng sao lưu đổi. Số lần dùng và lần dùng cuối không tính, nếu không chép mã một cái là lại ghi tệp.
+String contentFingerprint(List<Account> accounts) => sha256
+    .convert(utf8.encode(jsonEncode([for (final a in accounts) a.toJson()..remove('usageCount')..remove('lastUsed')])))
+    .toString();

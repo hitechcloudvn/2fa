@@ -145,4 +145,29 @@ void main() {
     await contract(open('secretkeytest0001'), conditional: false);
     await expectLater(open('sai').read(), throwsA(isA<RemoteException>().having((e) => e.isAuth, 'isAuth', true)));
   }, skip: s3 == null ? 'cần TEST_S3' : false);
+
+  test('thử S3: tệp nháp được ghi, đọc lại và xoá; mỗi lệnh đều có chữ ký; tệp đồng bộ không bị đụng', () async {
+    final files = <String, Uint8List>{'/kho/2fa/$remoteFileName': b('cũ')}, seen = <String>[];
+    final client = MockClient((r) async {
+      expect(r.headers['authorization'], startsWith('AWS4-HMAC-SHA256 Credential=AK/'));
+      seen.add(r.method);
+      final path = r.url.path, old = files[path];
+      switch (r.method) {
+        case 'PUT':
+          files[path] = r.bodyBytes;
+        case 'DELETE':
+          files.remove(path);
+          return http.Response('', 204);
+        default:
+          if (old == null) return http.Response('NoSuchKey', 404);
+          return http.Response.bytes(old, 200, headers: {'etag': '"1"'});
+      }
+      return http.Response('', 200);
+    });
+    S3Store open(String name) =>
+        S3Store(endpoint: 'https://s3.vidu.vn', region: 'x', bucket: 'kho', accessKey: 'AK', secretKey: 'SK', prefix: '2fa', fileName: name, client: client);
+    expect(await probeStore(open), isTrue);
+    expect(seen, ['GET', 'PUT', 'GET', 'DELETE']);
+    expect(files.map((k, v) => MapEntry(k, utf8.decode(v))), {'/kho/2fa/$remoteFileName': 'cũ'});
+  });
 }
