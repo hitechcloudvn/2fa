@@ -124,7 +124,7 @@ class _HomePageState extends State<HomePage> {
     final text = await askText(context, title: l.setTags, label: l.tags, body: l.setTagsBody(chosen.length), help: l.tagsHelp);
     if (text == null) return;
     final tags = parseTags(text);
-    await v.updateAll([for (final a in chosen) a.copyWith(tags: {...a.tags, ...tags}.toList())]);
+    await v.edit(chosen, (a) => a.copyWith(tags: {...a.tags, ...tags}.toList()));
     if (mounted) setState(_picked.clear);
   }
 

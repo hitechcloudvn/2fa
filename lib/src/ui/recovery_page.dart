@@ -34,13 +34,16 @@ class RecoveryPage extends StatelessWidget {
       ),
     );
     if (text == null) return;
-    final known = {for (final r in a.recovery) r.code};
-    final fresh = [for (final r in RecoveryCode.parse(text)) if (!known.contains(r.code)) r];
-    if (fresh.isNotEmpty) await v.update(a.copyWith(recovery: [...a.recovery, ...fresh]));
+    final pasted = RecoveryCode.parse(text);
+    if (pasted.isEmpty) return;
+    await v.edit([a], (x) {
+      final known = {for (final r in x.recovery) r.code};
+      return x.copyWith(recovery: [...x.recovery, for (final r in pasted) if (!known.contains(r.code)) r]);
+    });
   }
 
-  Future<void> _mark(BuildContext context, Account a, int i, bool used) => context.services.vault.update(a.copyWith(
-      recovery: [for (final (j, r) in a.recovery.indexed) j == i ? RecoveryCode(r.code, used: used) : r]));
+  Future<void> _mark(BuildContext context, Account a, int i, bool used) => context.services.vault.edit(
+      [a], (x) => x.copyWith(recovery: [for (final r in x.recovery) r.code == a.recovery[i].code ? RecoveryCode(r.code, used: used) : r]));
 
   Future<void> _use(BuildContext context, Account a, int i) async {
     final s = context.services, l = context.l10n;
@@ -67,7 +70,7 @@ class RecoveryPage extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
                     if (await confirm(context, title: l.recoveryClear, body: l.recoveryClearBody, action: l.deleteForever, danger: true)) {
-                      await v.update(a.copyWith(recovery: const []));
+                      await v.edit([a], (x) => x.copyWith(recovery: const []));
                     }
                   }),
             const SizedBox(width: 8),

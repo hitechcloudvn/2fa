@@ -112,7 +112,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
         tooltip: l.newCode,
         padding: EdgeInsets.zero,
         icon: Icon(Icons.refresh, color: c.primary),
-        onPressed: () => context.services.vault.update(a.copyWith(counter: a.counter + 1)),
+        onPressed: () => context.services.vault.edit([a], (x) => x.copyWith(counter: x.counter + 1)),
       );
     }
     return SizedBox.square(

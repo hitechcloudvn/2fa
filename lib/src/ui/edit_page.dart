@@ -67,18 +67,26 @@ class _EditPageState extends State<EditPage> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final v = context.services.vault, l = context.l10n;
-    final uri = _old == null && _secret.text.contains('://') ? _fromUri(_secret.text) : null;
+    final uri = _secret.text.contains('://') ? _fromUri(_secret.text) : null;
     final issuer = _issuer.text.trim(), name = _name.text.trim();
+    if (_old != null) {
+      // Chỉ thay những gì trang này cho sửa. Mã dự phòng, trạng thái ẩn, bộ đếm... giữ theo bản đang nằm trong kho.
+      await v.edit([_old], (x) => x.copyWith(issuer: issuer, name: name, note: _note.text.trim(), tags: parseTags(_tags.text), icon: () => _icon));
+      if (!mounted) return;
+      context.toast(l.saved);
+      return Navigator.pop(context);
+    }
     final base = uri ??
         Account(
           issuer: '',
           name: '',
-          secret: _old?.secret ?? _decodeSecret(),
+          secret: _decodeSecret(),
           type: _type,
           algorithm: _algorithm,
           digits: _digits,
-          period: int.parse(_period.text),
-          counter: int.parse(_counter.text),
+          // Ô của loại mã khác có thể đang bỏ trống.
+          period: int.tryParse(_period.text) ?? 30,
+          counter: int.tryParse(_counter.text) ?? 0,
           pin: _pin.text,
         );
     final a = base.copyWith(
@@ -88,18 +96,10 @@ class _EditPageState extends State<EditPage> {
       tags: parseTags(_tags.text),
       icon: () => _icon,
     );
-    if (_old == null) {
-      if (v.isDuplicate(a) &&
-          !await confirm(context, title: l.duplicateTitle, body: l.duplicateBody, action: l.addAnyway)) {
-        return;
-      }
-      await v.add([a]);
-    } else {
-      await v.update(a.copyWith(
-          id: _old.id, order: _old.order, pinned: _old.pinned, usageCount: _old.usageCount, lastUsed: _old.lastUsed, updatedAt: _old.updatedAt));
-    }
+    if (v.isDuplicate(a) && !await confirm(context, title: l.duplicateTitle, body: l.duplicateBody, action: l.addAnyway)) return;
+    await v.add([a]);
     if (!mounted) return;
-    context.toast(_old == null ? l.added(a.title) : l.saved);
+    context.toast(l.added(a.title));
     Navigator.pop(context);
   }
 
