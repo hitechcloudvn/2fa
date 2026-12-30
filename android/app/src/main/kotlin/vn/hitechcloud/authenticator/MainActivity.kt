@@ -60,6 +60,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         this.channel = channel
+        Near(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     private fun takeImage(intent: Intent) {

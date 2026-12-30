@@ -4,4 +4,5 @@
     <string name="password_maker">Генератор паролей</string>
     <string name="widget_empty">Включите «Коды с главного экрана» в настройках</string>
     <string name="widget_about">Нажмите на аккаунт, чтобы скопировать код</string>
+    <string name="pair_tag">Подключение устройств через HiTechCloud 2FA</string>
 </resources>

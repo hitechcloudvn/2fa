@@ -4,4 +4,5 @@
     <string name="password_maker">パスワード生成</string>
     <string name="widget_empty">設定で「ホーム画面からコードを取得」をオンにしてください</string>
     <string name="widget_about">アカウントをタップするとコードをコピーします</string>
+    <string name="pair_tag">HiTechCloud 2FA で端末を接続</string>
 </resources>

@@ -4,4 +4,5 @@
     <string name="password_maker">Generatore di password</string>
     <string name="widget_empty">Attiva “Ottieni i codici dalla schermata Home” nelle Impostazioni</string>
     <string name="widget_about">Tocca un account per copiarne il codice</string>
+    <string name="pair_tag">Collega i dispositivi con HiTechCloud 2FA</string>
 </resources>
