@@ -6,6 +6,20 @@
 	<array>
 		<string>vi</string>
 		<string>en</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>th</string>
+		<string>id</string>
+		<string>hi</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>es</string>
+		<string>pt</string>
+		<string>it</string>
+		<string>ru</string>
+		<string>tr</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Dùng camera để quét mã QR thiết lập xác thực hai lớp.</string>
