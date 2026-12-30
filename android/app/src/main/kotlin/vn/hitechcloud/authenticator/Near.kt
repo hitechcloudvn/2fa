@@ -152,7 +152,8 @@ class Near(private val activity: FlutterFragmentActivity, messenger: BinaryMesse
 
         /** Nội dung đầu tiên dùng được trên thẻ: địa chỉ, hoặc chữ thường. */
         fun textOf(message: NdefMessage?): String? = message?.records?.firstNotNullOfOrNull { r ->
-            r.toUri()?.toString() ?: plainText(r)
+            // Android đổi cả bản ghi riêng của ứng dụng khác thành địa chỉ `vnd.android.nfc://ext/…`: không phải nội dung thẻ.
+            if (r.tnf == NdefRecord.TNF_EXTERNAL_TYPE) null else r.toUri()?.toString() ?: plainText(r)
         }
 
         private fun plainText(r: NdefRecord): String? {
