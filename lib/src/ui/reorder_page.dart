@@ -12,7 +12,8 @@ class ReorderPage extends StatefulWidget {
 }
 
 class _ReorderPageState extends State<ReorderPage> {
-  late final _list = context.services.vault.accounts..sort((a, b) => a.order.compareTo(b.order));
+  // Tài khoản ẩn phải xác nhận mới xem được, nên không hiện ở đây.
+  late final _list = [for (final a in context.services.vault.accounts) if (!a.hidden) a]..sort((a, b) => a.order.compareTo(b.order));
 
   Future<void> _save() async {
     final s = context.services;

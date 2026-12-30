@@ -32,6 +32,7 @@ import 'package:hitechcloud_2fa/src/ui/password_page.dart';
 import 'package:hitechcloud_2fa/src/ui/settings_page.dart';
 import 'package:hitechcloud_2fa/src/ui/shares_page.dart';
 import 'package:hitechcloud_2fa/src/ui/sync_page.dart';
+import 'package:hitechcloud_2fa/src/ui/tag_style.dart';
 import 'package:hitechcloud_2fa/src/ui/tags_page.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
@@ -823,6 +824,114 @@ void main() {
     expect(find.byType(AccountCard).evaluate().length, shown, reason: 'vẫn ở nhãn đang chọn');
     links.add(Uri.parse('hitechcloud-2fa://copy/khong-co'));
     await wait(t);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('kiểu danh sách, che mã, khung chi tiết, tìm nhanh và cài đặt hiển thị ở ba cỡ máy', (t) async {
+    await start(t, size: const Size(360, 740));
+    await vault.create();
+    await vault.add([
+      for (final (i, a) in sample.indexed) a.copyWith(pinned: i == 0, lastUsed: i < 3 ? DateTime.now().millisecondsSinceEpoch - i * 60000 : 0, usageCount: i < 3 ? 9 - i : 0),
+      Account(issuer: 'Ngân hàng số', name: 'an.nguyen', secret: base32Decode('MFRGGZDFMZTWQ2LL'), tags: const ['Ngân hàng'], note: 'Gọi tổng đài nếu mất máy'),
+      Account(issuer: 'Discord', name: 'an#1234', secret: base32Decode('MFRGGZDFMZTWQ2LM'), tags: const ['Cá nhân']),
+    ]);
+    await setTagStyle(vault, 'Công việc', (color: 0, icon: 1));
+    await setTagStyle(vault, 'Ngân hàng', (color: 3, icon: 6));
+    await setTagStyle(vault, 'Cá nhân', (color: 5, icon: 3));
+    settings
+      ..hideBackupHint = true
+      ..brandColor = true;
+    await wait(t);
+    await shot(t, 'gd-01-dien-thoai', fresh: true);
+    settings
+      ..layout = CardLayout.grid
+      ..theme = ThemeMode.dark;
+    await shot(t, 'gd-02-luoi-toi', fresh: true);
+    settings
+      ..layout = CardLayout.compact
+      ..timerStyle = TimerStyle.bar;
+    await shot(t, 'gd-03-gon-thanh-toi', fresh: true);
+    await tap(t, find.byTooltip('Che mọi mã và tên'));
+    settings.layout = CardLayout.normal;
+    await shot(t, 'gd-04-che-toi', fresh: true);
+    settings
+      ..privacy = false
+      ..timerStyle = TimerStyle.ring
+      ..theme = ThemeMode.light;
+    await wait(t);
+    // Vuốt dở tay, thấy việc sắp làm.
+    final g = await t.startGesture(t.getCenter(find.text('Google')));
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(13, 0));
+      await wait(t, 16);
+    }
+    await shot(t, 'gd-05-vuot', fresh: true);
+    await g.moveBy(const Offset(-130, 0));
+    await g.up();
+    settings
+      ..listGroup = ListGroup.tag
+      ..highContrast = true;
+    await wait(t);
+    await shot(t, 'gd-06-nhom-tuong-phan', fresh: true);
+    settings.highContrast = false;
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Quản lý nhãn'));
+    await tap(t, find.byTooltip('Màu và biểu tượng của nhãn').first);
+    await shot(t, 'gd-07-mau-nhan');
+    await t.tapAt(const Offset(180, 40));
+    await wait(t);
+    await tap(t, find.byType(BackButton));
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Cài đặt'));
+    await shot(t, 'gd-08-cai-dat');
+    await tap(t, find.widgetWithText(ChoiceChip, 'Hiển thị'));
+    await shot(t, 'gd-09-hien-thi');
+    await tap(t, find.byTooltip('Tự chọn màu'));
+    await shot(t, 'gd-10-chon-mau');
+    await tap(t, find.text('Xong'));
+    settings.accent = Accent.ocean;
+    await tap(t, find.widgetWithText(ChoiceChip, 'Danh sách và thẻ'));
+    await shot(t, 'gd-11-xem-truoc', fresh: true);
+    await tap(t, find.widgetWithText(ChoiceChip, 'Chạm, vuốt và chép'));
+    await shot(t, 'gd-12-thao-tac');
+    await tap(t, find.byType(BackButton));
+    binding.platformDispatcher.textScaleFactorTestValue = 2;
+    settings.layout = CardLayout.grid;
+    await binding.setSurfaceSize(const Size(320, 640));
+    await shot(t, 'gd-13-luoi-chu-gap-doi', fresh: true);
+    binding.platformDispatcher.clearTextScaleFactorTestValue();
+
+    // Máy tính bảng, dọc rồi ngang.
+    await binding.setSurfaceSize(const Size(820, 1100));
+    await shot(t, 'gd-20-may-tinh-bang', fresh: true);
+    settings
+      ..listGroup = ListGroup.none
+      ..layout = CardLayout.normal
+      ..theme = ThemeMode.dark;
+    await binding.setSurfaceSize(const Size(1100, 800));
+    await shot(t, 'gd-21-may-tinh-bang-ngang-toi', fresh: true);
+
+    await binding.setSurfaceSize(const Size(1380, 860));
+    await tap(t, find.text('Ngân hàng số'));
+    await wait(t, 5000);
+    await shot(t, 'gd-30-may-tinh-toi', fresh: true);
+    settings.theme = ThemeMode.light;
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await shot(t, 'gd-31-may-tinh', fresh: true);
+    final mouse = await t.createGesture(kind: ui.PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(t.getCenter(find.text('GitHub').first));
+    await shot(t, 'gd-31b-re-chuot', fresh: true);
+    await mouse.removePointer();
+    settings.layout = CardLayout.grid;
+    await shot(t, 'gd-32-may-tinh-luoi', fresh: true);
+    await tap(t, find.byTooltip('Tìm nhanh (Ctrl+K)'));
+    await t.enterText(find.byType(TextField).last, 'cloud');
+    await shot(t, 'gd-33-tim-nhanh');
+    await t.testTextInput.receiveAction(TextInputAction.go);
+    await wait(t);
+    expect(find.byType(Dialog), findsNothing);
     expect(t.takeException(), isNull);
   });
 
