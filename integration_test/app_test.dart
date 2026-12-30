@@ -842,6 +842,8 @@ void main() {
       ..hideBackupHint = true
       ..brandColor = true;
     await wait(t);
+    // Nhãn đang chọn được giữ lại từ phép thử trước, đúng như khi khoá rồi mở lại.
+    await tap(t, find.widgetWithText(ChoiceChip, 'Tất cả'));
     await shot(t, 'gd-01-dien-thoai', fresh: true);
     settings
       ..layout = CardLayout.grid
@@ -917,6 +919,7 @@ void main() {
     await shot(t, 'gd-30-may-tinh-toi', fresh: true);
     settings.theme = ThemeMode.light;
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await wait(t, 200);
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await shot(t, 'gd-31-may-tinh', fresh: true);
     final mouse = await t.createGesture(kind: ui.PointerDeviceKind.mouse);

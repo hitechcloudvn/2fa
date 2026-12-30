@@ -64,15 +64,16 @@ Future<void> showTagStyle(BuildContext context, String tag) => showModalBottomSh
             listenable: v,
             builder: (context, _) {
               final style = tagStyles(v)[tag], c = context.colors, ink = style.ink(context) ?? c.primary;
-              Widget dot(String label, bool on, Color color, Widget? child, TagStyle next) => Semantics(
+              // Lấy kiểu lúc bấm chứ không phải lúc vẽ: kho báo thay đổi sau khi ghi xong đĩa, bấm liền hai lần sẽ mất lần đầu.
+              Widget dot(String label, bool on, Color color, Widget? child, TagStyle Function(TagStyle? now) next) => Semantics(
                     button: true,
                     selected: on,
                     label: label,
                     excludeSemantics: true,
-                    onTap: () => setTagStyle(v, tag, next),
+                    onTap: () => setTagStyle(v, tag, next(tagStyles(v)[tag])),
                     child: InkResponse(
                       radius: 26,
-                      onTap: () => setTagStyle(v, tag, next),
+                      onTap: () => setTagStyle(v, tag, next(tagStyles(v)[tag])),
                       child: Container(
                         width: 44,
                         height: 44,
@@ -91,16 +92,16 @@ Future<void> showTagStyle(BuildContext context, String tag) => showModalBottomSh
                   const SizedBox(height: 16),
                   Wrap(spacing: 4, runSpacing: 4, children: [
                     dot(l.iconAuto, style?.color == null, c.outline, Icon(Icons.format_color_reset_outlined, size: 20, color: c.onSurfaceVariant),
-                        (color: null, icon: style?.icon)),
+                        (now) => (color: null, icon: now?.icon)),
                     for (final (i, (light, dark)) in tagColors.indexed)
                       dot(l.uiTagColorN(i + 1), style?.color == i, Theme.of(context).brightness == Brightness.dark ? dark : light, null,
-                          (color: i, icon: style?.icon)),
+                          (now) => (color: i, icon: now?.icon)),
                   ]),
                   const Divider(height: 28),
                   Wrap(spacing: 4, runSpacing: 4, children: [
                     for (final (i, icon) in tagIcons.indexed)
                       dot(l.uiTagIconN(i + 1), (style?.icon ?? 0) == i, ink, Icon(icon, size: 21, color: (style?.icon ?? 0) == i ? ink : c.onSurfaceVariant),
-                          (color: style?.color, icon: i == 0 ? null : i)),
+                          (now) => (color: now?.color, icon: i == 0 ? null : i)),
                   ]),
                 ]),
               );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:authcore/authcore.dart';
@@ -162,20 +163,23 @@ void main() {
 
   testWidgets('ba kiểu danh sách không tràn ở 320 điểm với chữ gấp đôi', (t) async {
     await start(t, [acc('HiTechCloud', 1, tags: ['Công việc']), acc('Một dịch vụ có tên rất dài để thử', 2), acc('GitHub', 3)], size: const Size(320, 640));
-    for (final layout in CardLayout.values) {
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    // Vài giây cuối thẻ có thêm mã kế tiếp, là lúc chật nhất.
+    for (final (left, layout) in [for (final x in [20000, 8000]) for (final y in CardLayout.values) (x, y)]) {
       for (final timer in TimerStyle.values) {
         for (final zoom in [1.0, 2.0]) {
           t.platformDispatcher.textScaleFactorTestValue = zoom;
           settings
+            ..clockOffset = remaining(vault.accounts.first, DateTime.now()).inMilliseconds - left
             ..layout = layout
             ..timerStyle = timer
             ..brandColor = true;
           await settle(t);
-          expect(t.takeException(), isNull, reason: '$layout $timer $zoom');
+          expect(t.takeException(), isNull, reason: '$layout $timer $zoom $left');
         }
       }
     }
-    t.platformDispatcher.clearTextScaleFactorTestValue();
+    t.platformDispatcher.textScaleFactorTestValue = 1;
     settings.layout = CardLayout.grid;
     await settle(t);
     // Điện thoại nhỏ nhất vẫn có hai cột.
@@ -333,6 +337,23 @@ void main() {
     await settle(t);
   });
 
+  testWidgets('đã cuộn xuống thì mũi tên bắt đầu từ thẻ đang thấy, không phải thẻ đã khuất', (t) async {
+    await start(t, [for (var i = 1; i < 15; i++) acc('Dịch vụ $i', i)]);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -330));
+    await settle(t, 1000);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.pump();
+    final node = FocusManager.instance.primaryFocus!;
+    expect(node.debugLabel, 'thẻ');
+    expect(node.rect.top, inInclusiveRange(60, 400));
+    // Đi tiếp thì danh sách cuộn theo, thẻ đang chọn luôn nằm trong màn hình.
+    for (var i = 0; i < 7; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await settle(t);
+    }
+    expect(FocusManager.instance.primaryFocus!.rect.bottom, lessThanOrEqualTo(840));
+  });
+
   testWidgets('đóng trình đơn hoặc trang con xong thì phím tắt và mũi tên vẫn chạy', (t) async {
     await start(t, [acc('GitHub', 1), acc('Google', 2)]);
     await t.tap(find.byTooltip('Trình đơn'));
@@ -421,17 +442,21 @@ void main() {
     await t.tap(find.byTooltip('Màu và biểu tượng của nhãn'));
     await settle(t, 1000);
     final handle = t.ensureSemantics();
+    // Bấm liền hai lần, chưa kịp ghi đĩa ở giữa.
     await t.tap(find.bySemanticsLabel('Màu 3'));
-    await settle(t);
     await t.tap(find.bySemanticsLabel('Biểu tượng 2'));
     await settle(t);
     handle.dispose();
     expect(tagStyles(vault)['Việc'], (color: 2, icon: 1));
-    await t.runAsync(() => moveTagStyle(vault, 'Việc', 'Cơ quan'));
+    unawaited(moveTagStyle(vault, 'Việc', 'Cơ quan'));
+    await settle(t, 1000);
+    await settle(t, 1000);
     expect(tagStyles(vault), {'Cơ quan': (color: 2, icon: 1)});
-    await t.runAsync(() => moveTagStyle(vault, 'Cơ quan', null));
+    unawaited(moveTagStyle(vault, 'Cơ quan', null));
+    await settle(t, 1000);
+    await settle(t, 1000);
     expect(tagStyles(vault), isEmpty);
-    await t.runAsync(() => vault.add([acc('Bí ẩn', 9, hidden: true)]));
+    unawaited(vault.add([acc('Bí ẩn', 9, hidden: true)]));
     t.state<NavigatorState>(find.byType(Navigator)).push(MaterialPageRoute<void>(builder: (_) => const ReorderPage()));
     await settle(t, 1000);
     expect([find.text('GitHub').evaluate().length, find.text('Bí ẩn').evaluate().length], [1, 0]);

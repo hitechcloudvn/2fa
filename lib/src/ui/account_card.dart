@@ -303,7 +303,14 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
     ]);
     Widget nameText(String text) => Text(text,
         maxLines: 1, overflow: TextOverflow.ellipsis, style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant));
-    final name = hasName ? Row(children: [Expanded(child: nameText(concealed ? '•••••••••••' : a.name)), _nextCode()]) : null;
+    // Chữ lớn thì mã kế tiếp có thể rộng hơn cả hàng: nó được ưu tiên chỗ, nhưng không quá hàng.
+    final name = hasName
+        ? LayoutBuilder(
+            builder: (context, box) => Row(children: [
+                  Expanded(child: nameText(concealed ? '•••••••••••' : a.name)),
+                  ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth), child: _nextCode()),
+                ]))
+        : null;
     final iconSize = compact || grid ? 36.0 : 44.0;
     final icon = ExcludeFocus(
       child: Tooltip(

@@ -144,8 +144,12 @@ class _HomePageState extends State<HomePage> {
     var r = rows.indexWhere((row) => row.any((s) => _nodes[s.$1]?.hasPrimaryFocus ?? false)), c = 0;
     if (r < 0) {
       if (dy <= 0) return false;
-      // Chưa chọn thẻ nào: bắt đầu từ thẻ đầu tiên đang có trên màn hình.
-      r = rows.indexWhere((row) => _nodes[row.first.$1]?.context != null);
+      // Chưa chọn thẻ nào: bắt đầu từ thẻ đầu tiên nhìn thấy được. Thẻ vừa cuộn khuất vẫn còn trong cây nên phải xem vị trí.
+      final top = MediaQuery.paddingOf(context).top + 60;
+      r = rows.indexWhere((row) => switch (_nodes[row.first.$1]?.context?.findRenderObject()) {
+            final RenderBox box when box.attached => box.localToGlobal(Offset.zero).dy >= top,
+            _ => false,
+          });
       if (r < 0) return false;
     } else {
       c = rows[r].indexWhere((s) => _nodes[s.$1]?.hasPrimaryFocus ?? false) + dx;
