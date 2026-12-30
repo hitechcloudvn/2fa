@@ -2,8 +2,10 @@ package vn.hitechcloud.authenticator
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ShortcutManager
 import android.net.Uri
 import android.os.Bundle
@@ -77,9 +79,14 @@ class QuickAccessTest {
     /** Lúc nào cũng có đúng một biểu tượng, và biểu tượng gốc giữ tên cũ để cập nhật không làm mất lối tắt đã đặt. */
     @Test
     fun appIcon() {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(c.packageName)
-        fun icons() = c.packageManager.queryIntentActivities(home, 0).map { it.activityInfo.name.substringAfterLast('.') }
-        assertEquals(listOf("MainActivity"), icons())
+        val pm = c.packageManager
+        fun name(alias: String) = ComponentName(c, "vn.hitechcloud.authenticator.$alias")
+        fun icons() = AppIcon.aliases.values.filter { pm.getComponentEnabledSetting(name(it)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
+        for (alias in AppIcon.aliases.values) {
+            val info = pm.getActivityInfo(name(alias), PackageManager.MATCH_DISABLED_COMPONENTS)
+            assertEquals(alias, AppActivity::class.java.name, info.targetActivity)
+            assertEquals(alias, alias == "MainActivity", info.enabled)
+        }
         assertEquals("", AppIcon.current(c))
         for ((name, alias) in AppIcon.aliases) {
             AppIcon.set(c, name)
