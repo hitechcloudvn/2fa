@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../platform/device.dart';
+import 'usage.dart';
 
 enum VaultStatus {
   loading,
@@ -309,12 +310,25 @@ class Vault extends ChangeNotifier {
     ]);
   }
 
-  Future<void> markUsed(Account a) => _change([
-        for (final x in _all)
-          x.id == a.id
-              ? x.copyWith(usageCount: x.usageCount + 1, lastUsed: DateTime.now().millisecondsSinceEpoch)
-              : x,
-      ], content: false);
+  Future<void> markUsed(Account a) {
+    _local[usageKey] = countUsage(_local[usageKey], DateTime.now());
+    return _change([
+      for (final x in _all)
+        x.id == a.id
+            ? x.copyWith(usageCount: x.usageCount + 1, lastUsed: DateTime.now().millisecondsSinceEpoch)
+            : x,
+    ], content: false);
+  }
+
+  /// Bản đang nằm trong kho của [id], null nếu không còn.
+  Account? find(String id) => _all.where((a) => a.id == id && !a.purged).firstOrNull;
+
+  /// Đổi khoá hoặc thiết lập mã của một tài khoản. Bản trước đó vào thùng rác, để còn lấy lại được nếu khoá mới sai.
+  Future<void> replaceKey(Account before, Account after) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _change([..._all, before.copyWith(id: newId(), pinned: false, updatedAt: now, deletedAt: () => now)]);
+    await update(after);
+  }
 
   /// Nhận kết quả đồng bộ. Gộp lần nữa vì người dùng có thể vừa sửa trong lúc đang tải.
   Future<void> applySync(List<Account> merged) async {
