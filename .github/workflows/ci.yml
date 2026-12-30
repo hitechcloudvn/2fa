@@ -58,8 +58,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq ./hitechcloud-2fa-linux-x64.deb
           xvfb-run -a hitechcloud-2fa & sleep 8
-          pgrep -x hitechcloud_2fa
-          pkill -x hitechcloud_2fa
+          pgrep -x hitechcloud-2fa
+          pkill -x hitechcloud-2fa
           sudo apt-get remove -y -qq hitechcloud-2fa && test ! -e /usr/lib/hitechcloud-2fa
       # Máy chủ kết nối, một tệp chạy duy nhất.
       - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay LICENSE

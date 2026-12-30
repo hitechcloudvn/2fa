@@ -155,9 +155,9 @@ Section
   Call CloseApp
   !insertmacro RemoveFiles
   SetOutPath "$INSTDIR"
-  File /r "${SOURCE}/*.*"
-  File /r "../extension"
-  File /oname=LICENSE.txt "../LICENSE"
+  File /r "${SOURCE}\*.*"
+  File /r "..\extension"
+  File /oname=LICENSE.txt "..\LICENSE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortCut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   ; Cập nhật thì tôn trọng việc người dùng đã xoá biểu tượng ngoài màn hình.
