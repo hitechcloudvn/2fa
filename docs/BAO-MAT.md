@@ -22,7 +22,7 @@ Mã nguồn do nhóm phát triển tự rà soát. Chưa có bên thứ ba nào 
 
 ## Tệp sao lưu và kho đồng bộ
 
-Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id (64 MiB, 3 vòng, bản trước 1.6.0 là 2 vòng) với muối ngẫu nhiên. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
+Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id với muối ngẫu nhiên: 64 MiB, 3 vòng cho tệp sao lưu và tệp xuất (bản trước 1.6.0 là 2 vòng), 64 MiB, 2 vòng cho tệp trong kho đồng bộ. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
 
 Đồng bộ qua máy chủ kết nối hoặc trạm trên máy tính thì bọc thêm một lớp bằng khoá nhóm ngẫu nhiên 256 bit, chỉ các máy đã ghép mới có. Nhờ vậy người giữ máy chủ hoặc nghe lén mạng không có gì để dò mật khẩu sao lưu, kể cả khi mật khẩu yếu.
 
@@ -44,7 +44,7 @@ sequenceDiagram
 ```
 
 - Khoá phiên suy từ X25519 và khoá chung qua HKDF-SHA256, mỗi chiều một khoá, dữ liệu mã hoá AES-256-GCM.
-- **Chống máy tính lượng tử:** hai máy từ 1.6.0 trộn thêm khoá ML-KEM-768 (FIPS 203) vào khoá phiên. Mã QR mang dấu băm của khoá ML-KEM nên không tráo được. Kẻ ghi lại đường truyền phải phá được **cả** X25519 lẫn ML-KEM. Máy kia dùng bản cũ hoặc bạn gõ mã tay thì chỉ có X25519 và khoá chung, màn hình ghép nói rõ điều đó. Phần ML-KEM do nhóm tự viết bằng Dart, đối chiếu với bộ số mẫu của NIST, chưa có bên thứ ba kiểm định và không chống được đo thời gian trên chính máy.
+- **Chống máy tính lượng tử:** hai máy từ 1.6.0 trộn thêm khoá ML-KEM-768 (FIPS 203) vào khoá phiên. Mã QR mang dấu băm của khoá ML-KEM nên không tráo được. Kẻ ghi lại đường truyền phải phá được **cả** X25519 lẫn ML-KEM. Gõ mã tay thì hai máy vẫn trộn ML-KEM, nhưng khoá công khai lấy từ hộp thư nên chỉ an toàn bằng mã gõ tay, xem dưới. Máy kia dùng bản cũ thì chỉ có X25519 và khoá chung, màn hình ghép nói rõ điều đó. Phần ML-KEM do nhóm tự viết bằng Dart, đối chiếu với bộ số mẫu của NIST, chưa có bên thứ ba kiểm định và không chống được đo thời gian trên chính máy.
 - Khoá công khai của máy mời nằm trong mã QR nên người đứng giữa không thay được.
 - Sáu chữ số tính từ khoá phiên. Ai chụp trộm mã QR rồi kết nối trước thì hai màn hình sẽ khác nhau.
 - Mỗi lời mời nhận đúng một máy và hết hạn sau 5 phút. Gói tin bị xoá khỏi hộp thư ngay khi đọc.

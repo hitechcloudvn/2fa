@@ -8,23 +8,37 @@ Two-factor codes kept encrypted on your own devices, synced between them without
 
 Download: [PowerPoint](2fa-en.pptx) · [PDF](2fa-en.pdf)
 
+Document set for 1.6.0, in Vietnamese: [catalogue](2fa-catalog-vi.pdf) · full deck [PowerPoint](2fa-day-du-vi.pptx), [PDF](2fa-day-du-vi.pdf) · [technical handbook](2fa-so-tay-ky-thuat-vi.pdf) · [index](../vi/README.md)
+
 ## Why another authenticator
 
 | Before | With this project |
 | --- | --- |
 | A lost phone means losing every code | A paired second device or an encrypted backup already holds them |
 | Sync usually means handing codes to a vendor account | Sync runs through your LAN, your relay or your storage, always encrypted |
-| Moving from another app is manual work | Imports Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden and more |
+| Moving from another app is manual work | Imports Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, KeePass and more, and exports back |
 
 ## What you can do with it
 
 <img src="images/features-en.png" alt="Five code types; Pair by QR; Three ways to sync; Automatic backups; Recovery shares; App protection">
+
+New in 1.6.0:
+
+- Pairing over Bluetooth without a network, and by NFC tap on Android
+- Pairing session keys also use ML-KEM-768, which resists quantum computers
+- Three list layouts, coloured tags, custom accent colour, quick search with Ctrl K
+- Export to 2FAS, Bitwarden, Stratum, andOTP; backup preview; printable emergency sheet
+- Icons for 634 services, directory of 205 services
 
 ## Screenshots
 
 **Account list with current and next code**
 
 <img src="../../docs/images/danh-sach.png" alt="Account list with current and next code">
+
+**Grid layout, dark theme**
+
+<img src="../../docs/images/luoi.png" alt="Grid layout, dark theme">
 
 **Pair a device by QR or typed code**
 
@@ -82,6 +96,9 @@ docker build -t hitechcloud-2fa-relay packages/relay
 - **No independent audit.** The code was reviewed by its own team. No third party has audited it.
 - **Desktop builds are not signed.** Windows asks for confirmation; macOS needs approval in System Settings because the app is not notarized.
 - **iOS and HarmonyOS need extra steps.** The iOS file is unsigned, so sign it with your Apple account. The HarmonyOS code has never been compiled.
+- **Bluetooth and NFC are not fully tested on real devices.** So far they were tested with simulated devices. NFC does not work on iPhone, and other devices cannot find a Linux machine over Bluetooth.
+- **ML-KEM is our own code.** It was checked against the NIST vectors and has no independent audit.
+- **Cloud drives need registration codes.** Google Drive, OneDrive and Dropbox only work in builds that include a code from each provider.
 - **Codes can still be phished.** A fake site can ask for a six-digit code. Use passkeys where the service supports them.
 
 ## Deck preview

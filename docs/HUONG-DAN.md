@@ -69,9 +69,10 @@ Dịch vụ cấp khoá mới cho tài khoản đang có: mở trang sửa, mụ
 | --- | --- |
 | Google Authenticator | Quét mã QR "Chuyển mã", gồm cả lô nhiều mã QR |
 | Aegis, 2FAS, Ente Auth, Bitwarden, andOTP | Tệp xuất, có hoặc không có mật khẩu |
-| Stratum, KeePass (XML), 1Password (.1pux), Proton Pass, Enpass, Keeper, 2FAuth, Dashlane | Tệp xuất. Riêng Stratum đọc được cả tệp có mật khẩu |
+| Stratum, 1Password (.1pux), Proton Pass, Enpass, Keeper, 2FAuth, Dashlane | Tệp xuất. Riêng Stratum đọc được cả tệp có mật khẩu |
+| KeePass, KeePassXC | Chọn thẳng tệp `.kdbx` (KDBX 4, mở bằng mật khẩu, không dùng tệp khoá), hoặc tệp XML, CSV |
 | Proton Authenticator, LastPass, FreeOTP+, Raivo | Tệp xuất không mật khẩu |
-| Apple Passwords, 1Password, KeePassXC | Tệp CSV, chỉ lấy cột mã 2FA |
+| Apple Passwords, 1Password | Tệp CSV, chỉ lấy cột mã 2FA |
 | Ứng dụng khác | Danh sách `otpauth://` |
 | Microsoft Authenticator, Authy | Hai ứng dụng này **không cho xuất mã**. Ứng dụng hướng dẫn thiết lập lại từng tài khoản |
 
@@ -103,7 +104,7 @@ Tài khoản của hai máy được gộp lại. Hai máy từng thêm riêng c
 | Hai điện thoại Android | Mở khoá cả hai, một máy hiện mã rồi áp lưng vào nhau (NFC). Máy kia hỏi trước, sau đó vẫn so sáu số |
 | Khác mạng | Qua [máy chủ kết nối](MAY-CHU-KET-NOI.md), khai báo ở cả hai máy khi gõ mã tay. Quét QR thì máy quét không cần khai báo |
 
-Màn hình ghép cho biết kết nối có **chống được máy tính lượng tử** không. Muốn có thì cả hai máy dùng bản 1.6.0 trở lên và quét QR hoặc chạm NFC, không gõ mã tay.
+Màn hình ghép cho biết kết nối có **chống được máy tính lượng tử** không. Muốn có thì cả hai máy dùng bản 1.6.0 trở lên. Nên quét QR hoặc chạm NFC hơn là gõ mã tay, vì mã QR còn chống được người đứng giữa.
 
 Wi-Fi công cộng, Wi-Fi khách và vài mạng công ty chặn các máy nói chuyện với nhau. Khi đó hãy phát Wi-Fi từ điện thoại, hoặc dùng máy chủ kết nối.
 
@@ -185,7 +186,7 @@ Người nhận chỉ đăng nhập được trong khoảng thời gian ấy. Nh
 | Mật khẩu ứng dụng | Khoá giải mã được bọc bằng mật khẩu. Đây là mức bảo vệ cao nhất |
 | Mở bằng khoá của máy | Vân tay, khuôn mặt hoặc mã PIN của máy. Đã đặt mật khẩu ứng dụng thì phải nhập mật khẩu mới bật được |
 | Tự khoá sau khi rời ứng dụng | Ngay lập tức đến 10 phút sau khi rời ứng dụng, trên máy tính tới 60 phút |
-| Khoá cùng máy tính | Windows và macOS. Khoá ứng dụng ngay khi khoá màn hình hoặc máy ngủ. Bật sẵn |
+| Khoá cùng máy tính | Windows, macOS và Linux. Khoá ứng dụng ngay khi khoá màn hình hoặc máy ngủ. Bật sẵn |
 | Hỏi trước khi gửi mã | Mỗi lần trình duyệt lấy mã phải bấm đồng ý. Nằm trong trang Tiện ích trình duyệt |
 | Xoá dữ liệu sau 10 lần nhập sai | Tắt sẵn. Bản sao lưu vẫn còn |
 | Tài khoản ẩn | Không hiện ở danh sách và tìm kiếm, phải mở khoá thêm một lần mới xem được |

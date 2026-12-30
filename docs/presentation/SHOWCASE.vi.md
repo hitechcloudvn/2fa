@@ -8,23 +8,37 @@ Mã xác thực hai lớp nằm trên máy của bạn, được mã hoá, tự 
 
 Tải về: [PowerPoint](2fa-vi.pptx) · [PDF](2fa-vi.pdf)
 
+Bộ tài liệu 1.6.0: [catalog](2fa-catalog-vi.pdf) · bài trình bày đầy đủ [PowerPoint](2fa-day-du-vi.pptx), [PDF](2fa-day-du-vi.pdf) · [sổ tay kỹ thuật](2fa-so-tay-ky-thuat-vi.pdf) · [mục lục](../vi/README.md)
+
 ## Vì sao cần thêm một ứng dụng 2FA
 
 | Trước đây | Với dự án này |
 | --- | --- |
 | Mất điện thoại là mất hết mã | Máy thứ hai đã ghép hoặc bản sao lưu mã hoá vẫn còn đủ |
 | Đồng bộ thường phải gửi mã vào tài khoản của nhà cung cấp | Đồng bộ qua mạng nội bộ, máy chủ hoặc kho của bạn, luôn mã hoá |
-| Chuyển từ ứng dụng khác sang phải nhập tay | Nhập được từ Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden… |
+| Chuyển từ ứng dụng khác sang phải nhập tay | Nhập được từ Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, KeePass… và xuất ngược lại được |
 
 ## Dùng được những gì
 
 <img src="images/features-vi.png" alt="Năm loại mã; Ghép máy bằng QR; Ba cách đồng bộ; Tự sao lưu; Chia mảnh khôi phục; Khoá ứng dụng">
+
+Có từ 1.6.0:
+
+- Ghép máy qua Bluetooth khi không có mạng, chạm NFC trên Android
+- Khoá phiên ghép máy có thêm ML-KEM-768, chống máy tính lượng tử
+- Ba kiểu danh sách, nhãn có màu, màu nhấn tự chọn, tìm nhanh bằng Ctrl K
+- Xuất sang 2FAS, Bitwarden, Stratum, andOTP; xem trước bản sao lưu; phiếu khôi phục khẩn cấp
+- Biểu tượng cho 634 dịch vụ, danh bạ 205 dịch vụ
 
 ## Hình ảnh thực tế
 
 **Danh sách mã, kèm mã kế tiếp**
 
 <img src="../../docs/images/danh-sach.png" alt="Danh sách mã, kèm mã kế tiếp">
+
+**Kiểu lưới ô, nền tối**
+
+<img src="../../docs/images/luoi.png" alt="Kiểu lưới ô, nền tối">
 
 **Kết nối thiết bị bằng QR hoặc mã gõ tay**
 
@@ -82,6 +96,9 @@ docker build -t hitechcloud-2fa-relay packages/relay
 - **Chưa có kiểm định độc lập.** Mã nguồn do nhóm phát triển tự rà soát, chưa có bên thứ ba nào kiểm định.
 - **Bản máy tính chưa ký số.** Windows sẽ hỏi lại khi mở; macOS phải cho phép trong Cài đặt hệ thống vì chưa công chứng.
 - **iOS, HarmonyOS cần làm thêm.** Tệp iOS chưa ký, phải ký bằng tài khoản Apple của bạn. Mã HarmonyOS chưa từng biên dịch thử.
+- **Bluetooth và NFC chưa thử hết trên máy thật.** Hai phần này mới kiểm thử bằng thiết bị giả lập. iPhone không dùng được NFC, máy khác không tìm thấy máy Linux qua Bluetooth.
+- **ML-KEM do nhóm tự viết.** Đã đối chiếu với bộ số mẫu của NIST, chưa có kiểm định độc lập.
+- **Kho đám mây cần mã đăng ký.** Google Drive, OneDrive, Dropbox chỉ dùng được khi bản dựng có mã của từng nhà cung cấp.
 - **Mã sáu số vẫn bị lừa lấy được.** Trang giả có thể lừa bạn gõ mã. Dịch vụ nào có passkey thì nên dùng passkey.
 
 ## Xem trước bài giới thiệu
