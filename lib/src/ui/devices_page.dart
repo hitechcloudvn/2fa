@@ -1,17 +1,23 @@
 import 'dart:async';
 
 import 'package:authcore/authcore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/activity.dart';
+import '../data/paired.dart';
 import '../data/pairing.dart';
 import '../data/settings.dart';
+import '../data/vault.dart';
+import '../platform/bluetooth.dart';
 import '../platform/bridge.dart';
+import '../platform/nfc.dart';
 import 'account_menu.dart';
 import 'add_flow.dart';
 import 'common.dart';
+import 'nfc_sheet.dart';
 import 'sync_page.dart';
 
 String relayOf(Settings s) => s.relayUrl ?? defaultRelay;
@@ -20,17 +26,72 @@ String relayOf(Settings s) => s.relayUrl ?? defaultRelay;
 Future<bool> inviteDevice(BuildContext context, {List<Account>? only}) async =>
     await reauthenticate(context) && context.mounted && (await context.push<bool>(_InvitePage(only: only)) ?? false);
 
-/// Vào máy kia bằng nội dung mã QR hoặc mã gõ tay. Không có [code] thì hỏi người dùng.
-Future<void> joinDevice(BuildContext context, {String? code}) async {
+/// Vào máy kia bằng nội dung mã QR hoặc mã gõ tay. Không có [code] thì hỏi người dùng. [nfc] là mã lấy bằng cách chạm.
+Future<void> joinDevice(BuildContext context, {String? code, bool nfc = false}) async {
   // Ghép máy là trao mọi khoá cho máy kia, nên phải chắc là chính chủ.
   if (!await reauthenticate(context) || !context.mounted) return;
-  final text = code ?? await showDialog<String>(context: context, builder: (_) => const _CodeDialog());
-  if (text != null && context.mounted) await context.push<void>(_JoinPage(text));
+  final got = code != null ? (code, nfc) : await showDialog<(String, bool)>(context: context, builder: (_) => const _CodeDialog());
+  if (got != null && context.mounted) await context.push<void>(_JoinPage(got.$1, nfc: got.$2));
 }
+
+/// Đổi tên máy này. Để trống thì về lại tên kiểu máy.
+class DeviceNameTile extends StatelessWidget {
+  const DeviceNameTile({super.key, required this.settings});
+  final Settings settings;
+
+  Future<void> _edit(BuildContext context, String now) async {
+    final l = context.l10n;
+    final name = await askText(context, title: l.myDeviceName, label: l.myDeviceName, body: l.myDeviceNameBody, initial: now);
+    if (name != null) settings.deviceName = name.length > 40 ? name.substring(0, 40) : name;
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) => FutureBuilder(
+          future: deviceNameOf(settings),
+          initialData: settings.deviceName ?? deviceName(),
+          builder: (context, name) => ListTile(
+              leading: const Icon(Icons.badge_outlined),
+              title: Text(context.l10n.myDeviceName),
+              subtitle: Text(name.data!),
+              trailing: settings.deviceName == null
+                  ? const Icon(Icons.edit_outlined, size: 20)
+                  : IconButton(tooltip: context.l10n.myDeviceNameReset, icon: const Icon(Icons.undo, size: 20), onPressed: () => settings.deviceName = null),
+              onTap: () => unawaited(_edit(context, name.data!))),
+        ),
+      );
+}
+
+(IconData, String) _routeLabel(BuildContext context, PairingRoute r) => switch (r) {
+      PairingRoute.wifi => (Icons.wifi, context.l10n.viaWifi),
+      PairingRoute.internet => (Icons.public, context.l10n.viaInternet),
+      PairingRoute.bluetooth => (Icons.bluetooth, context.l10n.viaBluetooth),
+    };
 
 /// Kết nối các máy của người dùng với nhau.
 class DevicesPage extends StatelessWidget {
   const DevicesPage({super.key});
+
+  Future<void> _forget(BuildContext context, PairedDevice d) async {
+    final l = context.l10n, v = context.services.vault;
+    if (await confirm(context, title: l.pairedForget(d.name), body: l.pairedForgetBody, action: l.pairedForgetAction)) await v.forgetPaired(d);
+  }
+
+  Widget _paired(BuildContext context, PairedDevice d) {
+    final l = context.l10n;
+    final (icon, route) = _routeLabel(context, d.route);
+    return ListTile(
+        leading: Icon(icon),
+        title: Text(d.name.isEmpty ? l.devices : d.name),
+        subtitle: Text([
+          [formatTime(context, d.time), route, if (d.nfc) 'NFC'].join('  ·  '),
+          if (d.sentOnly) l.pairedPartial,
+          d.quantumSafe ? l.quantumSafeShort : l.quantumOldShort,
+        ].join('\n')),
+        isThreeLine: true,
+        trailing: IconButton(tooltip: l.pairedForgetAction, icon: const Icon(Icons.close, size: 20), onPressed: () => unawaited(_forget(context, d))));
+  }
 
   Future<void> _editRelay(BuildContext context) async {
     final s = context.services.settings, l = context.l10n;
@@ -60,7 +121,7 @@ class DevicesPage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([s.vault, s.sync, s.settings]),
         builder: (context, _) {
-          final relay = relayOf(s.settings), provider = s.sync.provider;
+          final relay = relayOf(s.settings), provider = s.sync.provider, paired = s.vault.status == VaultStatus.unlocked ? s.vault.paired : const <PairedDevice>[];
           return PageBody(children: [
             Section(title: l.pairTitle, footer: l.pairFooter, children: [
               ListTile(
@@ -75,7 +136,12 @@ class DevicesPage extends StatelessWidget {
                   subtitle: Text(l.joinBody),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => unawaited(joinDevice(context))),
+              DeviceNameTile(settings: s.settings),
             ]),
+            if (paired.isNotEmpty)
+              Section(title: l.pairedTitle, footer: l.pairedFooter, children: [
+                for (final (i, d) in paired.indexed) ...[if (i > 0) const Divider(indent: 56), _paired(context, d)],
+              ]),
             Section(title: l.keepInSync, footer: l.keepInSyncFooter, children: [
               if (provider == null)
                 ListTile(leading: const Icon(Icons.cloud_off_outlined), title: Text(l.syncOff), subtitle: Text(l.syncOffBody))
@@ -120,14 +186,19 @@ class _CodeDialogState extends State<_CodeDialog> {
 
   Future<void> _scan() async {
     final text = await scanText(context, PairingOffer.looksLike);
-    if (text != null && mounted) Navigator.pop(context, text);
+    if (text != null && mounted) Navigator.pop(context, (text, false));
+  }
+
+  Future<void> _tap() async {
+    final text = await readTag(context, accept: PairingOffer.looksLike);
+    if (text != null && mounted) Navigator.pop(context, (text, true));
   }
 
   void _submit() {
     final text = _field.text.trim();
     try {
       if (!PairingOffer.looksLike(text)) PairingCode.parse(text);
-      Navigator.pop(context, text);
+      Navigator.pop(context, (text, false));
     } on FormatException catch (e) {
       setState(() => _error = e.message);
     }
@@ -144,6 +215,7 @@ class _CodeDialogState extends State<_CodeDialog> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [
             Text(l.joinHelp),
             if (canScanCamera) FilledButton.icon(onPressed: _scan, icon: const Icon(Icons.qr_code_scanner), label: Text(l.scanQr)),
+            IfNfc(child: OutlinedButton.icon(onPressed: _tap, icon: const Icon(Icons.nfc), label: Text(l.tapOther))),
             TextField(
                 controller: _field,
                 autofocus: !canScanCamera,
@@ -223,6 +295,75 @@ class _Match extends StatelessWidget {
       );
 }
 
+/// Nói rõ phiên này có chịu được máy tính lượng tử hay không, lấy từ cách hai máy thật sự đã thoả thuận khoá.
+class _Protection extends StatelessWidget {
+  const _Protection(this.safe, this.route);
+  final bool safe;
+  final PairingRoute route;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n, soft = context.colors.onSurfaceVariant;
+    final (icon, via) = _routeLabel(context, route);
+    Widget line(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: [
+          Icon(icon, size: 20, color: color),
+          Expanded(child: Text(text, style: context.texts.bodyMedium?.copyWith(color: soft, height: 1.4))),
+        ]);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Column(spacing: 8, children: [
+        line(safe ? Icons.verified_user_outlined : Icons.shield_outlined, safe ? context.colors.primary : context.colors.error, safe ? l.quantumSafe : l.quantumOld),
+        line(icon, soft, via),
+      ]),
+    );
+  }
+}
+
+/// Tiến độ khi chuyển qua Bluetooth. Đường mạng thì xong ngay nên không hiện.
+class _TransferBar extends StatelessWidget {
+  const _TransferBar(this.progress);
+  final ValueListenable<Transfer?> progress;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: progress,
+        builder: (context, t, _) => t == null
+            ? const SizedBox.shrink()
+            : Column(spacing: 10, children: [
+                LinearProgressIndicator(value: t.ratio, borderRadius: BorderRadius.circular(8), minHeight: 8),
+                Text(['${(t.ratio * 100).floor()}%', if (t.speed > 0) '${(t.speed / 1024).toStringAsFixed(1)} KB/s'].join('  ·  '),
+                    style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              ]),
+      );
+}
+
+/// Vì sao chưa có đường Bluetooth và cách bật. Máy không có Bluetooth thì không nói gì.
+class _BluetoothHint extends StatelessWidget {
+  const _BluetoothHint(this.status, {required this.onRetry});
+  final BluetoothStatus? status;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    if (status != BluetoothStatus.off && status != BluetoothStatus.denied) return const SizedBox.shrink();
+    final denied = status == BluetoothStatus.denied;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 8, children: [
+          Icon(Icons.bluetooth_disabled, size: 20, color: context.colors.onSurfaceVariant),
+          Flexible(child: Text(denied ? l.bluetoothDenied : l.bluetoothOff, style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant))),
+        ]),
+        Wrap(alignment: WrapAlignment.center, children: [
+          if (denied && isMobile) TextButton(onPressed: () => unawaited(Bluetooth.shared.openSettings()), child: Text(l.nearOpenSettings)),
+          TextButton(onPressed: onRetry, child: Text(l.retry)),
+        ]),
+      ]),
+    );
+  }
+}
+
 enum _Phase { opening, waiting, confirm, busy, done, failed }
 
 class _InvitePage extends StatefulWidget {
@@ -239,6 +380,9 @@ class _InvitePageState extends State<_InvitePage> {
   PairingGuest? _guest;
   String _message = '';
   bool _keep = false;
+
+  /// Đang cho chạm NFC. Đã có máy chạm vào.
+  bool _nfc = false, _tapped = false;
   Timer? _clock;
   DateTime _until = DateTime.now();
 
@@ -252,6 +396,7 @@ class _InvitePageState extends State<_InvitePage> {
   @override
   void dispose() {
     _clock?.cancel();
+    unawaited(Nfc.stopSharing());
     unawaited(_invitation?.close());
     super.dispose();
   }
@@ -267,26 +412,51 @@ class _InvitePageState extends State<_InvitePage> {
 
   Future<void> _open() async {
     final s = context.services;
-    _keep = widget.only == null && keepInSyncMode(s.sync, relayOf(s.settings)) == KeepInSync.existing;
     await _invitation?.close();
     _invitation = null;
+    _nfc = _tapped = false;
     try {
-      final i = await Invitation.open(relayOf(s.settings));
+      final i = await Invitation.open(relayOf(s.settings), name: await deviceNameOf(s.settings));
       if (!mounted) return await i.close();
       _invitation = i;
+      _keep = widget.only == null && _mode == KeepInSync.existing;
       _until = DateTime.now().add(Invitation.lifetime);
       _clock?.cancel();
       _clock = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
       _show(_Phase.waiting);
+      unawaited(_shareByNfc(i));
       final guest = await i.host.waitForGuest(Invitation.lifetime);
-      _clock?.cancel();
       if (!mounted || _invitation != i) return;
+      _clock?.cancel();
+      unawaited(Nfc.stopSharing());
       _guest = guest;
+      // Không ai tới, hoặc khách đi đường khác, thì tắt sóng ngay.
+      if (guest == null) unawaited(i.close());
+      if (guest != null && guest.route != PairingRoute.bluetooth) i.bluetooth.close();
       guest == null ? _show(_Phase.failed, context.l10n.inviteExpired) : _show(_Phase.confirm);
     } on Object catch (e) {
       if (mounted) _show(_Phase.failed, describeError(context, e));
     }
   }
+
+  Future<void> _shareByNfc(Invitation i) async {
+    final on = await Nfc.share('${i.host.offer}', onTapped: () => _tapped = true);
+    if (!mounted || _invitation != i || _phase != _Phase.waiting) return on ? Nfc.stopSharing() : null;
+    setState(() => _nfc = on);
+  }
+
+  KeepInSync get _mode {
+    final s = context.services;
+    return keepInSyncMode(s.sync, relayOf(s.settings), lan: _invitation?.nearby ?? true);
+  }
+
+  void _again() {
+    _show(_Phase.opening);
+    unawaited(context.services.vault.withoutAutoLock(_open, limit: Invitation.lifetime));
+  }
+
+  Future<void> _remember(PairingGuest guest) => context.services.vault.rememberPaired(PairedDevice(guest.name,
+      device: guest.device, route: guest.route, quantumSafe: guest.quantumSafe, nfc: _tapped, sentOnly: widget.only != null));
 
   Future<void> _setKeep(bool on) async {
     final s = context.services, l = context.l10n;
@@ -307,8 +477,8 @@ class _InvitePageState extends State<_InvitePage> {
         sent = true;
         await guest.exchange(PairingPayload([for (final a in only) a.copyWith(hidden: false)], oneWay: true));
         await s.vault.record(Event.paired, guest.name);
-        // Giữ đường truyền mở tới khi máy kia đọc xong gói cuối.
-        await Future<void>.delayed(const Duration(seconds: 3));
+        await _remember(guest);
+        await _invitation!.delivered(guest);
         return _show(_Phase.done, l.sentCount(only.length));
       }
       Map<String, Object?>? config;
@@ -322,8 +492,9 @@ class _InvitePageState extends State<_InvitePage> {
         config = await shareableConfig(s.sync);
       }
       sent = true;
-      final theirs = await guest.exchange(PairingPayload(s.vault.everything, sync: config, password: config == null ? null : s.backup.password));
+      final theirs = await guest.exchange(PairingPayload(s.vault.everything, sync: config, password: config == null ? null : s.backup.password, device: await s.vault.ownDeviceId()));
       final added = await receiveAccounts(s.vault, theirs, guest.name, host: true);
+      if (mounted) await _remember(guest);
       _show(_Phase.done, [l.receivedCount(added), if (config != null) l.nowInSync].join('\n'));
     } on Object catch (e) {
       // Báo cho máy kia biết để khỏi chờ.
@@ -339,7 +510,7 @@ class _InvitePageState extends State<_InvitePage> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.services, l = context.l10n, i = _invitation, mode = keepInSyncMode(s.sync, relayOf(s.settings));
+    final s = context.services, l = context.l10n, i = _invitation, mode = _mode;
     return Scaffold(
       appBar: AppBar(title: Text(widget.only == null ? l.inviteTitle : l.sendToDevice)),
       body: switch (_phase) {
@@ -362,10 +533,18 @@ class _InvitePageState extends State<_InvitePage> {
                 [
                   if (i.nearby) l.viaWifi,
                   if (i.online) l.viaInternet,
+                  if (i.overBluetooth) l.viaBluetooth,
+                  if (_nfc) l.viaNfc,
                   l.expiresIn(formatWait(_until.difference(DateTime.now()).isNegative ? Duration.zero : _until.difference(DateTime.now()))),
                 ].join('  ·  '),
                 textAlign: TextAlign.center,
                 style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+            if (_nfc)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(l.nfcTapHint, textAlign: TextAlign.center, style: context.texts.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              ),
+            _BluetoothHint(i.bluetooth.status, onRetry: _again),
             const SizedBox(height: 20),
             if (widget.only == null)
               Section(children: [
@@ -376,6 +555,7 @@ class _InvitePageState extends State<_InvitePage> {
                       KeepInSync.existing => l.keepExisting(syncProvider(context, s.sync.provider!).$2),
                       KeepInSync.relay => l.keepRelay,
                       KeepInSync.hub => l.keepHub,
+                      KeepInSync.unavailable when !i.nearby && (isDesktop || s.sync.provider == 'hub') => l.keepNeedsLan,
                       KeepInSync.unavailable => s.sync.enabled ? l.keepOwnCloud(syncProvider(context, s.sync.provider!).$2) : l.keepUnavailable,
                     }),
                     value: _keep,
@@ -384,21 +564,18 @@ class _InvitePageState extends State<_InvitePage> {
           ]),
         _Phase.confirm => _Step(icon: Icons.devices_outlined, title: l.wantsToConnect(_guest!.name), body: l.compareCode, children: [
             _Match(_guest!.code),
+            _Protection(_guest!.quantumSafe, _guest!.route),
             FilledButton(onPressed: () => s.vault.withoutAutoLock(_accept), child: Text(l.codesMatch)),
             const SizedBox(height: 10),
             OutlinedButton(onPressed: () => unawaited(_refuse()), child: Text(l.codesDiffer)),
           ]),
-        _Phase.busy => _Step(icon: Icons.lock_outline, title: l.transferring, body: l.waitingOther, busy: true),
+        _Phase.busy => _Step(icon: Icons.lock_outline, title: l.transferring, body: l.waitingOther, busy: true, children: [_TransferBar(i!.bluetooth.progress)]),
         _Phase.done => _Step(icon: Icons.check, title: l.pairDone, body: _message, children: [
+            _Protection(_guest!.quantumSafe, _guest!.route),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.done)),
           ]),
         _Phase.failed => _Step(icon: Icons.link_off, title: l.notConnected, body: _message, color: context.colors.error, children: [
-            FilledButton(
-                onPressed: () {
-                  _show(_Phase.opening);
-                  unawaited(s.vault.withoutAutoLock(_open, limit: Invitation.lifetime));
-                },
-                child: Text(l.newCode)),
+            FilledButton(onPressed: _again, child: Text(l.newCode)),
           ]),
       },
     );
@@ -406,8 +583,9 @@ class _InvitePageState extends State<_InvitePage> {
 }
 
 class _JoinPage extends StatefulWidget {
-  const _JoinPage(this.code);
+  const _JoinPage(this.code, {this.nfc = false});
   final String code;
+  final bool nfc;
 
   @override
   State<_JoinPage> createState() => _JoinPageState();
@@ -416,7 +594,11 @@ class _JoinPage extends StatefulWidget {
 class _JoinPageState extends State<_JoinPage> {
   _Phase _phase = _Phase.opening;
   PairingClient? _client;
+  BluetoothGuest? _near;
   String _host = '', _message = '';
+
+  /// Chưa bấm đồng ý thì chưa trao gì, thử lại được bằng chính mã đó.
+  bool _agreed = false;
 
   @override
   void initState() {
@@ -427,6 +609,7 @@ class _JoinPageState extends State<_JoinPage> {
   @override
   void dispose() {
     _client?.close();
+    _near?.close();
     super.dispose();
   }
 
@@ -440,23 +623,34 @@ class _JoinPageState extends State<_JoinPage> {
   }
 
   Future<void> _connect() async {
-    final relay = relayOf(context.services.settings), text = widget.code;
+    final s = context.services, relay = relayOf(s.settings), text = widget.code;
+    _near?.close();
+    // Chỉ tìm qua Bluetooth, và chỉ hỏi quyền, khi các đường mạng đều không tới.
+    final near = _near = BluetoothGuest(Bluetooth.shared);
     try {
       final offer = PairingOffer.looksLike(text)
           ? PairingOffer.parse(text)
-          : await PairingClient.lookup(PairingCode.parse(text), mine: await lanAddresses(), relay: relay.isEmpty ? null : relay);
-      final client = await PairingClient.connect(offer, name: deviceName());
+          : await PairingClient.lookup(PairingCode.parse(text), mine: await lanAddresses(), relay: relay.isEmpty ? null : relay, bluetooth: near.find);
+      final client = await PairingClient.connect(offer, name: await deviceNameOf(s.settings), device: await s.vault.ownDeviceId(), bluetooth: near.find);
       if (!mounted) return client.close();
+      if (client.route != PairingRoute.bluetooth) near.close();
       _client = client;
       _host = offer.name;
       _show(_Phase.confirm);
     } on Object catch (e) {
+      near.close();
       if (mounted) _show(_Phase.failed, describeError(context, e));
     }
   }
 
+  void _again() {
+    _show(_Phase.opening);
+    unawaited(context.services.vault.withoutAutoLock(_connect));
+  }
+
   Future<void> _accept() async {
     final s = context.services, l = context.l10n, client = _client!;
+    _agreed = true;
     _show(_Phase.busy);
     try {
       final p = await client.receive();
@@ -464,6 +658,7 @@ class _JoinPageState extends State<_JoinPage> {
       // Gửi sau khi gộp, để máy kia biết bản trùng nào đã bỏ. Mục nào vừa nhận y nguyên thì khỏi gửi lại.
       final known = {for (final a in p.accounts) a.id: a.updatedAt};
       if (!p.oneWay) await client.send(PairingPayload([for (final a in s.vault.everything) if (known[a.id] != a.updatedAt) a]));
+      await s.vault.rememberPaired(PairedDevice(_host, device: p.device, route: client.route, quantumSafe: client.quantumSafe, nfc: widget.nfc, sentOnly: p.oneWay));
       final lines = [l.receivedCount(added)];
       if (p.sync != null && p.password != null && acceptableConfig(p.sync!)) {
         if (s.sync.enabled) {
@@ -491,16 +686,23 @@ class _JoinPageState extends State<_JoinPage> {
         _Phase.opening || _Phase.waiting => _Step(icon: Icons.wifi_find, title: l.searching, busy: true),
         _Phase.confirm => _Step(icon: Icons.devices_outlined, title: l.connectTo(_host), body: l.compareCodeJoin, children: [
             _Match(_client!.code),
+            _Protection(_client!.quantumSafe, _client!.route),
             FilledButton(onPressed: () => v.withoutAutoLock(_accept, limit: Invitation.lifetime), child: Text(l.codesMatch)),
             const SizedBox(height: 10),
             OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(l.codesDiffer)),
           ]),
-        _Phase.busy => _Step(icon: Icons.lock_outline, title: l.transferring, body: l.waitingApproval, busy: true),
+        _Phase.busy => _Step(icon: Icons.lock_outline, title: l.transferring, body: l.waitingApproval, busy: true, children: [_TransferBar(_near!.progress)]),
         _Phase.done => _Step(icon: Icons.check, title: l.pairDone, body: _message, children: [
+            _Protection(_client!.quantumSafe, _client!.route),
             FilledButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.done)),
           ]),
         _Phase.failed => _Step(icon: Icons.link_off, title: l.notConnected, body: _message, color: context.colors.error, children: [
-            FilledButton(onPressed: () => Navigator.pop(context), child: Text(l.close)),
+            if (!_agreed) ...[
+              FilledButton(onPressed: _again, child: Text(l.retry)),
+              const SizedBox(height: 10),
+            ],
+            OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(l.close)),
+            if (!_agreed) _BluetoothHint(_near?.status, onRetry: _again),
           ]),
       },
     );

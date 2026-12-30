@@ -13,6 +13,7 @@ import 'activity_page.dart';
 import 'background_tiles.dart';
 import 'browser_page.dart';
 import 'common.dart';
+import 'devices_page.dart';
 import 'health_page.dart';
 import 'languages.dart';
 import 'theme.dart';
@@ -289,6 +290,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ]),
           if (hasTray) const Section(children: [BackgroundTiles()]),
           Section(title: l.tools, children: [
+            DeviceNameTile(settings: s),
             if (isDesktop)
               ListTile(
                   leading: const Icon(Icons.extension_outlined),

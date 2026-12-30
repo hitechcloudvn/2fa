@@ -10,6 +10,7 @@ import '../platform/bridge.dart';
 import 'account_menu.dart';
 import 'add_flow.dart';
 import 'common.dart';
+import 'nfc_sheet.dart';
 
 /// Chia mật khẩu sao lưu thành nhiều mảnh.
 class SharesPage extends StatefulWidget {
@@ -36,6 +37,10 @@ class _SharesPageState extends State<SharesPage> {
     if (await s.vault.withoutAutoLock(() => s.device.saveFile('htc2fa-${share.index}.html', utf8.encode(html))) && mounted) {
       context.toast(l.exported);
     }
+  }
+
+  Future<void> _toTag(RecoveryShare share) async {
+    if (await writeTag(context, share.uri) && mounted) context.toast(context.l10n.nfcWritten(share.index));
   }
 
   @override
@@ -76,6 +81,7 @@ class _SharesPageState extends State<SharesPage> {
                               context.toast(l.copied);
                             }),
                         IconButton(tooltip: l.printOne, icon: const Icon(Icons.print_outlined, size: 20), onPressed: () => unawaited(_print(x))),
+                        IfNfc(child: IconButton(tooltip: l.nfcWrite, icon: const Icon(Icons.nfc, size: 20), onPressed: () => unawaited(_toTag(x)))),
                       ]),
                     ]),
                   ),
@@ -91,7 +97,10 @@ class _SharesPageState extends State<SharesPage> {
 
 /// Ghép các mảnh để lấy lại mật khẩu sao lưu. Dùng được cả khi chưa có kho.
 class JoinSharesPage extends StatefulWidget {
-  const JoinSharesPage({super.key});
+  const JoinSharesPage({super.key, this.first});
+
+  /// Mảnh vừa đọc từ thẻ NFC, thêm sẵn khi mở trang.
+  final String? first;
 
   @override
   State<JoinSharesPage> createState() => _JoinSharesPageState();
@@ -100,6 +109,12 @@ class JoinSharesPage extends StatefulWidget {
 class _JoinSharesPageState extends State<JoinSharesPage> {
   final _field = TextEditingController(), _shares = <RecoveryShare>[];
   String? _error, _password;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.first case final text?) _add(text);
+  }
 
   @override
   void dispose() {
@@ -152,6 +167,18 @@ class _JoinSharesPageState extends State<JoinSharesPage> {
                     label: Text(l.scanQr)),
               ),
           ]),
+          IfNfc(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final text = await readTag(context, accept: RecoveryShare.looksLike);
+                    if (text != null && mounted) _add(text);
+                  },
+                  icon: const Icon(Icons.nfc),
+                  label: Text(l.nfcRead)),
+            ),
+          ),
           if (_shares.isNotEmpty) ...[
             const SizedBox(height: 24),
             LinearProgressIndicator(value: _shares.length / _shares.first.need, borderRadius: BorderRadius.circular(8), minHeight: 8),
