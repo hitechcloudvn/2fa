@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
+import '../data/activity.dart';
 import '../data/backup.dart';
+import '../data/print_sheet.dart';
 import 'account_menu.dart';
 import 'common.dart';
 import 'service_icon.dart';
@@ -13,24 +15,28 @@ import 'service_icon.dart';
 class ExportPage extends StatelessWidget {
   const ExportPage({super.key});
 
-  Future<void> _save(BuildContext context, String name, Uint8List bytes) async {
+  Future<void> _save(BuildContext context, String name, Uint8List bytes, int count) async {
     final s = context.services, l = context.l10n;
     final ok = await s.vault.withoutAutoLock(() => s.device.saveFile(name, bytes));
     if (!ok) return;
-    if (name.endsWith('.htc2fa')) s.settings.lastBackup = DateTime.now().millisecondsSinceEpoch;
+    final encrypted = name.endsWith('.htc2fa');
+    if (encrypted) s.settings.lastExport = DateTime.now().millisecondsSinceEpoch;
+    await s.vault.record(encrypted ? Event.exported : Event.exportedPlain, count);
     if (context.mounted) context.toast(l.exported);
   }
 
   Future<void> _encrypted(BuildContext context) async {
     final s = context.services, l = context.l10n;
+    // Người đặt mật khẩu cho tệp cũng là người mở được mọi khoá trong đó.
+    if (!await reauthenticate(context) || !context.mounted) return;
     var password = s.backup.password;
     if (password == null || !await confirm(context, title: l.exportEncrypted, body: l.useBackupPassword, action: l.useIt)) {
       if (!context.mounted) return;
       password = await askPassword(context, title: l.exportEncrypted, body: l.exportPasswordBody, create: true);
     }
     if (password == null) return;
-    final bytes = await s.backup.encrypt(password);
-    if (context.mounted) await _save(context, BackupService.fileName(DateTime.now()), bytes);
+    final count = s.vault.accounts.length, bytes = await s.backup.encrypt(password);
+    if (context.mounted) await _save(context, BackupService.fileName(DateTime.now()), bytes, count);
   }
 
   Future<void> _plain(BuildContext context, String name, String Function(List<Account>) build) async {
@@ -41,7 +47,8 @@ class ExportPage extends StatelessWidget {
         !context.mounted) {
       return;
     }
-    await _save(context, name, utf8.encode(build(s.vault.accounts)));
+    final accounts = s.vault.accounts;
+    await _save(context, name, utf8.encode(build(accounts)), accounts.length);
   }
 
   Future<void> _transfer(BuildContext context) async {
@@ -84,6 +91,16 @@ class ExportPage extends StatelessWidget {
             subtitle: Text(l.exportUrisBody),
             onTap: () => unawaited(_plain(context, 'otpauth.txt', exportUriList)),
           ),
+          ListTile(
+            leading: const Icon(Icons.print_outlined),
+            title: Text(l.printSheet),
+            subtitle: Text(l.printSheetBody),
+            onTap: () => unawaited(_plain(
+                context,
+                'hitechcloud-2fa.html',
+                (list) => buildPrintSheet(list,
+                    title: l.printTitle(formatTime(context, DateTime.now())), warning: l.printWarning, recovery: l.recovery))),
+          ),
         ]),
       ]),
     );
@@ -92,7 +109,10 @@ class ExportPage extends StatelessWidget {
 
 /// Chuyển sang Google Authenticator hoặc ứng dụng tương thích bằng loạt mã QR.
 class TransferPage extends StatefulWidget {
-  const TransferPage({super.key});
+  const TransferPage({super.key, this.only});
+
+  /// Chọn sẵn các tài khoản này. Null là chọn tất cả.
+  final Set<String>? only;
 
   @override
   State<TransferPage> createState() => _TransferPageState();
@@ -100,7 +120,7 @@ class TransferPage extends StatefulWidget {
 
 class _TransferPageState extends State<TransferPage> {
   late final List<Account> _all = context.services.vault.accounts;
-  late final Set<String> _selected = {for (final a in _all) if (canMigrateToGoogle(a)) a.id};
+  late final Set<String> _selected = {for (final a in _all) if (canMigrateToGoogle(a) && (widget.only?.contains(a.id) ?? true)) a.id};
   List<String>? _codes;
   int _page = 0;
 
@@ -116,7 +136,10 @@ class _TransferPageState extends State<TransferPage> {
             child: FilledButton(
               onPressed: _selected.isEmpty
                   ? null
-                  : () => setState(() => _codes = buildMigration([for (final a in _all) if (_selected.contains(a.id)) a])),
+                  : () {
+                      setState(() => _codes = buildMigration([for (final a in _all) if (_selected.contains(a.id)) a]));
+                      unawaited(context.services.vault.record(Event.exportedPlain, _selected.length));
+                    },
               child: Text(l.createQr(_selected.length)),
             ),
           ),

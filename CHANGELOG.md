@@ -1,0 +1,74 @@
+# Các phiên bản
+
+## 1.2.0
+
+Kết nối các máy bằng mã QR hoặc mã gõ tay, và đồng bộ tức thì. Gồm cả toàn bộ thay đổi của 1.1.0, bản chưa từng công bố riêng.
+
+### Mới
+
+- **Kết nối thiết bị.** Máy mới lấy dữ liệu từ máy đã cài bằng cách quét QR hoặc gõ mã 14 ký tự. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối.
+- **Luôn đồng bộ các máy.** Sửa ở một máy, máy khác đổi theo ngay. Máy tính có thể tự làm trạm đồng bộ trong mạng nội bộ, không cần máy chủ nào.
+- **Gửi vài tài khoản** sang máy khác mà không gộp dữ liệu.
+- **Máy chủ kết nối** mã nguồn mở, một tệp chạy hoặc một ảnh Docker, để tự dựng.
+- **Chia mảnh khôi phục.** Chia mật khẩu sao lưu cho nhiều người hoặc nhiều nơi cất giữ.
+- **Tài khoản ẩn**, phải mở khoá thêm một lần mới xem được.
+- **Tạo mật khẩu** ngẫu nhiên ngay trên máy.
+
+### Bảo mật
+
+- Ghép máy mã hoá đầu cuối bằng khoá dùng một lần, hai máy so sáu chữ số trước khi đồng ý.
+- Kho đồng bộ giữa các máy đã ghép có thêm một lớp khoá nhóm ngẫu nhiên, máy chủ không dò được mật khẩu sao lưu.
+- Tuỳ chọn xoá dữ liệu trên máy sau 10 lần nhập sai mật khẩu.
+- Nhật ký ghi thêm các máy đã kết nối và lần chia mảnh.
+
+### Giao diện
+
+- Mã kế tiếp hiện cạnh tên, thẻ không còn đổi chiều cao.
+- Thanh chọn nhiều gọn hơn.
+
+## 1.1.0
+
+Bản vá bảo mật sau đợt tự rà soát mã nguồn, kèm nhiều tính năng mới.
+
+### Bảo mật
+
+- Xuất tệp sao lưu, bật tắt hoặc đổi nơi đồng bộ, đổi thư mục sao lưu và xoá hẳn đều phải xác nhận lại người dùng.
+- Ứng dụng khoá giữa lúc đang sao lưu không còn ghi đè bản sao lưu bằng bản trống. Khoá giữa lúc đồng bộ thì dừng.
+- Khi mở bằng khoá của máy, khoá giải mã chỉ được đọc ra sau khi xác thực xong.
+- Đã đặt mật khẩu mà hệ điều hành không xoá được khoá cũ thì ứng dụng vẫn khoá.
+- Tự khoá chạy cả khi đang mở hộp chọn tệp hoặc trang đăng nhập, và không bị qua mặt bằng cách chỉnh lùi đồng hồ.
+- Sai mật khẩu từ 5 lần phải chờ 30 giây đến 15 phút, tắt mở ứng dụng không xoá được. Mật khẩu ứng dụng mới cần ít nhất 8 ký tự.
+- Mã chép ra được đánh dấu nhạy cảm: không hiện nội dung, không vào lịch sử, không đồng bộ sang máy khác (Android, iOS, macOS, Windows).
+- Từ chối tệp nhập và máy chủ đồng bộ cố làm treo ứng dụng bằng tham số hoặc dữ liệu quá lớn.
+- Trên máy tính chỉ mở được một cửa sổ, tránh hai cửa sổ ghi đè dữ liệu của nhau.
+- HTTP thường chỉ được dùng với đúng địa chỉ mạng nội bộ.
+- iOS không đưa kho dữ liệu vào bản sao lưu của máy.
+
+### Mới
+
+- Mã dự phòng cho từng tài khoản, đánh dấu mã đã dùng.
+- Trang kiểm tra bảo mật và nhật ký bảo mật.
+- Quay lại bản sao lưu của một ngày trước đó ngay trong ứng dụng.
+- Chọn nhiều tài khoản để gắn nhãn, chuyển sang máy khác hoặc bỏ vào thùng rác. Trang quản lý nhãn.
+- Phóng to mã hết màn hình. Danh sách gọn. Chọn cách chia nhóm số. Thu nhỏ ứng dụng sau khi chép (Android).
+- Mã Yandex Key. Tệp Aegis có mã Yandex cũng nhập được.
+- Bản in giấy có mã QR, khoá và mã dự phòng.
+- Địa chỉ điền sẵn cho các dịch vụ WebDAV và S3 thường dùng.
+- Thêm 14 ngôn ngữ, tổng cộng 16.
+- Tìm kiếm không cần gõ dấu, nhấn Enter để chép mã đầu tiên.
+
+### Giao diện
+
+- Thiết kế lại thẻ mã, màn hình chào, màn hình khoá. Vòng đếm mượt hơn, chữ số trượt khi đổi mã.
+- Năm màu nhấn, nền đen tuyền cho màn hình OLED.
+- Tôn trọng thiết lập giảm chuyển động của máy.
+
+### Sửa lỗi
+
+- Tệp kho hỏng hoặc kho khoá của máy lỗi thì báo rõ và cho thử lại, thay vì quay vòng mãi.
+- Xuất mã mOTP ra danh sách `otpauth` không còn mất mã PIN.
+- Đổi mật khẩu sao lưu bị ngắt giữa chừng không còn làm máy mất khả năng đồng bộ.
+
+## 1.0.0
+
+Bản đầu tiên.

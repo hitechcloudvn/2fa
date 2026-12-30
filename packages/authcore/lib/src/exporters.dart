@@ -28,10 +28,10 @@ String exportAegis(List<Account> accounts) => const JsonEncoder.withIndent('  ')
               'groups': <String>[],
               'info': {
                 'secret': a.type == OtpType.motp ? hexEncode(a.secret) : base32Encode(a.secret),
-                'algo': a.type == OtpType.motp ? 'MD5' : a.algorithm.label,
+                'algo': switch (a.type) { OtpType.motp => 'MD5', OtpType.yandex => 'SHA256', _ => a.algorithm.label },
                 'digits': a.digits,
                 if (a.type == OtpType.hotp) 'counter': a.counter else 'period': a.period,
-                if (a.type == OtpType.motp) 'pin': a.pin,
+                if (a.type == OtpType.motp || a.type == OtpType.yandex) 'pin': a.pin,
               },
             },
         ],

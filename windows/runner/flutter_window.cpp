@@ -1,8 +1,47 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
+#include <cstring>
 #include <optional>
+#include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+bool SetClipboardBytes(UINT format, const void* data, size_t size) {
+  HGLOBAL memory = ::GlobalAlloc(GMEM_MOVEABLE, size);
+  if (!memory) return false;
+  std::memcpy(::GlobalLock(memory), data, size);
+  ::GlobalUnlock(memory);
+  if (::SetClipboardData(format, memory)) return true;
+  ::GlobalFree(memory);
+  return false;
+}
+
+// Chép văn bản, báo Windows không lưu vào lịch sử (Win+V) và không đồng bộ
+// lên đám mây.
+bool CopySecret(HWND window, const std::string& utf8) {
+  int length = ::MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, nullptr, 0);
+  if (length <= 0) return false;
+  std::wstring wide(length, L'\0');
+  ::MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, wide.data(), length);
+  if (!::OpenClipboard(window)) return false;
+  ::EmptyClipboard();
+  bool ok = SetClipboardBytes(CF_UNICODETEXT, wide.data(),
+                              wide.size() * sizeof(wchar_t));
+  const DWORD no = 0;
+  for (const wchar_t* name :
+       {L"ExcludeClipboardContentFromMonitorProcessing",
+        L"CanIncludeInClipboardHistory", L"CanUploadToCloudClipboard"}) {
+    SetClipboardBytes(::RegisterClipboardFormatW(name), &no, sizeof(no));
+  }
+  ::CloseClipboard();
+  return ok;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +64,24 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(),
+      "vn.hitechcloud.authenticator/platform",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel_->SetMethodCallHandler([this](const auto& call, auto result) {
+    const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+    if (call.method_name() != "copySecret" || !args) {
+      result->NotImplemented();
+      return;
+    }
+    const auto text = args->find(flutter::EncodableValue("text"));
+    if (text != args->end() &&
+        CopySecret(GetHandle(), std::get<std::string>(text->second))) {
+      result->Success();
+    } else {
+      result->Error("clipboard", "The clipboard is in use");
+    }
+  });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -40,6 +97,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

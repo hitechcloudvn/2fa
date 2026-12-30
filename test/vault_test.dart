@@ -167,7 +167,7 @@ void main() {
     await s2.connect(config, 'mật khẩu 1');
     expect(v2.accounts, hasLength(2));
 
-    await v2.moveToTrash(v2.accounts.first);
+    await v2.moveToTrash([v2.accounts.first]);
     await s2.run();
     await s1.run();
     expect([v1.accounts.length, v1.trash.length], [1, 1]);

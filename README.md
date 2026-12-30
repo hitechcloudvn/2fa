@@ -1,61 +1,48 @@
+<p align="center"><img src="docs/images/bia.png" alt="HiTechCloud 2FA"></p>
+
 # HiTechCloud 2FA
 
-Ứng dụng xác thực hai lớp của HiTechCloud, cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trên máy, được mã hoá, không cần tài khoản và không cần mạng.
+Ứng dụng xác thực hai lớp của HiTechCloud, cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trên máy của bạn, được mã hoá, không cần tài khoản. Muốn dùng nhiều máy thì quét một mã QR là các máy tự đồng bộ.
+
+[Hướng dẫn sử dụng](docs/HUONG-DAN.md) · [Bảo mật](docs/BAO-MAT.md) · [Máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) · [Dựng và phát hành](docs/PHAT-HANH.md) · [Showcase](docs/showcase.html) · Bài trình bày: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf) · [Các phiên bản](CHANGELOG.md)
 
 <p>
 <img src="docs/images/danh-sach.png" width="24%" alt="Danh sách mã">
-<img src="docs/images/nhap.png" width="24%" alt="Nhập từ ứng dụng khác">
-<img src="docs/images/xuat.png" width="24%" alt="Xuất và chuyển mã">
-<img src="docs/images/cai-dat.png" width="24%" alt="Cài đặt">
+<img src="docs/images/ket-noi.png" width="24%" alt="Kết nối thiết bị bằng QR hoặc mã">
+<img src="docs/images/so-ma.png" width="24%" alt="So mã trên hai máy trước khi đồng ý">
+<img src="docs/images/kiem-tra.png" width="24%" alt="Kiểm tra bảo mật">
 </p>
 <img src="docs/images/may-tinh.png" width="97%" alt="Bản máy tính, giao diện tối">
 
 ## Có gì
 
-**Mã xác thực.** TOTP, HOTP, Steam Guard và mOTP; SHA-1, SHA-256, SHA-512; 6 đến 8 chữ số. Xem trước mã kế tiếp, chạm để chép, tự xoá khỏi bộ nhớ tạm, chỉnh giờ khi đồng hồ của máy chạy sai.
-
-**Thêm tài khoản.** Quét QR bằng camera, đọc QR từ ảnh hoặc từ ảnh chụp màn hình trong bộ nhớ tạm, gõ khoá, mở liên kết `otpauth://`.
-
-**Sắp xếp.** Tìm kiếm, nhãn, ghim, kéo thả, thứ tự theo tên hoặc mức dùng, biểu tượng dịch vụ, thùng rác giữ 30 ngày.
-
-**Bảo vệ.** Mật khẩu ứng dụng, vân tay, khuôn mặt hoặc mã PIN của máy, tự khoá, ẩn mã, chặn chụp màn hình trên Android và HarmonyOS.
-
-**Sao lưu và đồng bộ.** Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Đồng bộ nhiều máy qua Google Drive, OneDrive, Dropbox, WebDAV (Nextcloud), S3 hoặc một thư mục trên máy tính.
-
-Có tiếng Việt và tiếng Anh, giao diện sáng và tối, bố cục riêng cho màn hình rộng, phím tắt trên máy tính.
-
-## Chuyển từ ứng dụng khác
-
-| Từ | Cách nhập |
+| | |
 | --- | --- |
-| Google Authenticator | Quét mã QR "Chuyển mã", gồm cả lô nhiều mã QR |
-| Aegis, 2FAS, Ente Auth, Bitwarden, andOTP | Tệp xuất, có hoặc không có mật khẩu |
-| Proton, LastPass, Stratum, FreeOTP+, Raivo | Tệp xuất không mật khẩu |
-| Apple Passwords, 1Password, KeePassXC | Tệp CSV, chỉ lấy cột mã 2FA |
-| Ứng dụng khác | Danh sách `otpauth://` |
-| Microsoft Authenticator, Authy | Hai ứng dụng này **không cho xuất mã**. Ứng dụng hướng dẫn thiết lập lại từng tài khoản |
+| **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai |
+| **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối |
+| **Đồng bộ nhiều máy** | Sửa ở một máy, máy khác đổi theo ngay. Ba cách: máy tính làm trạm trong mạng nội bộ, [máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) của riêng bạn, hoặc kho đám mây |
+| **Kho đám mây** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, thư mục trên máy tính |
+| **Chuyển từ ứng dụng khác** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords… |
+| **Sao lưu** | Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, in giấy. Chia mật khẩu sao lưu thành nhiều mảnh |
+| **Bảo vệ** | Mật khẩu, vân tay, khuôn mặt, tự khoá, chặn chụp màn hình, tài khoản ẩn, xoá dữ liệu sau 10 lần nhập sai, kiểm tra bảo mật, nhật ký |
+| **Tiện dụng** | Tìm không cần dấu, nhãn, ghim, chọn nhiều, mã dự phòng, tạo mật khẩu, 16 ngôn ngữ, năm màu nhấn, nền đen tuyền, phím tắt |
 
-Chiều ngược lại: xuất mã QR cho Google Authenticator, tệp Aegis JSON, danh sách `otpauth://`.
+Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [mã đăng ký](docs/OAUTH.md) của từng nhà cung cấp.
 
-Đăng nhập kiểu "chấp thuận thông báo" của Microsoft dùng giao thức riêng của Microsoft, ứng dụng này không hỗ trợ. Tài khoản Microsoft vẫn dùng được với mã 6 số.
+## Tải về
 
-## Gỡ cài đặt thì mã có mất không
+Ở trang [Releases](https://github.com/hitechcloudvn/2fa/releases). Đối chiếu tệp tải về với `SHA256SUMS`.
 
-Có, nếu chưa sao lưu. Vì vậy ứng dụng nhắc bật sao lưu ngay từ tài khoản đầu tiên.
+| Hệ điều hành | Tệp | Ghi chú |
+| --- | --- | --- |
+| Android 7 trở lên | `app-arm64-v8a-release.apk` | Tệp có chữ `ky-thu` chỉ để cài thử, xem [Dựng và phát hành](docs/PHAT-HANH.md) |
+| Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Giải nén rồi chạy `hitechcloud_2fa.exe`. Chưa ký số nên Windows sẽ hỏi lại |
+| macOS 12 trở lên | `hitechcloud-2fa-macos.zip` | Chưa công chứng: mở lần đầu trong Cài đặt hệ thống, Quyền riêng tư và bảo mật |
+| Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Cần GTK 3 và libsecret |
+| iOS 15 trở lên | Tự dựng | Cần tài khoản Apple Developer để cài lên máy |
+| HarmonyOS | [Tự dựng](docs/HARMONYOS.md) | Mã đã viết, chưa từng biên dịch thử |
 
-- **Android:** bản sao lưu đã mã hoá đi theo bản sao lưu của hệ điều hành, nếu máy có bật. Cài lại, ứng dụng mời khôi phục và hỏi mật khẩu.
-- **Mọi hệ điều hành:** xuất tệp `.htc2fa`, hoặc bật đồng bộ. Trên máy mới, chọn "Khôi phục từ tệp sao lưu" hoặc kết nối lại kho đồng bộ.
-
-Mật khẩu sao lưu không khôi phục được. HiTechCloud không giữ bản sao nào.
-
-## Dữ liệu được giữ thế nào
-
-- Kho mã hoá bằng AES-256-GCM với khoá ngẫu nhiên 256 bit. Khoá này nằm trong kho khoá của hệ điều hành. Đặt mật khẩu ứng dụng thì khoá được bọc bằng mật khẩu, qua Argon2id (64 MiB).
-- Tệp sao lưu và tệp đồng bộ dùng cùng định dạng, mã hoá trên máy trước khi ghi hoặc gửi. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá.
-- Hai máy cùng sửa thì gộp theo từng tài khoản, bản sửa sau thắng. Xoá ở máy này không bị máy khác đưa trở lại.
-- Ứng dụng chỉ dùng mạng khi bạn bật đồng bộ hoặc bấm chỉnh giờ. Không có thống kê hay quảng cáo.
-
-## Dựng
+## Chạy từ mã nguồn
 
 Cần [Flutter 3.47](https://docs.flutter.dev/get-started/install).
 
@@ -67,40 +54,12 @@ flutter pub get
 flutter run
 ```
 
-Bản phát hành:
-
-| Hệ điều hành | Lệnh | Cần thêm |
-| --- | --- | --- |
-| Android | `flutter build apk --release` | Khoá ký, xem dưới |
-| iOS | `flutter build ipa` | Máy Mac, tài khoản Apple Developer |
-| macOS | `flutter build macos --release` | Máy Mac |
-| Windows | `flutter build windows --release` | Visual Studio 2022, C++ |
-| Linux | `flutter build linux --release` | GTK 3, libsecret |
-| HarmonyOS | Xem [docs/HARMONYOS.md](docs/HARMONYOS.md) | DevEco Studio |
-
-Google Drive, OneDrive và Dropbox cần mã đăng ký: [docs/OAUTH.md](docs/OAUTH.md).
-
-Khoá ký Android đặt trong `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Trên GitHub Actions dùng các secret `HTC_KEYSTORE_BASE64`, `HTC_KEYSTORE_PASSWORD`, `HTC_KEY_ALIAS`, `HTC_KEY_PASSWORD`. Không có khoá thì bản dựng ký bằng khoá gỡ lỗi, chỉ để cài thử.
-
-## Kiểm thử
-
-```bash
-flutter test test
-```
-
-```bash
-(cd packages/authcore && dart test)
-```
-
-```bash
-xvfb-run flutter test integration_test/app_test.dart -d linux
-```
-
 ## Bố cục mã
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `packages/authcore` | Lõi thuần Dart: sinh mã, nhập xuất, mã hoá, đồng bộ |
+| `packages/authcore` | Lõi thuần Dart: sinh mã, nhập xuất, mã hoá, ghép nối, đồng bộ |
+| `packages/relay` | Máy chủ kết nối. Ứng dụng cũng dùng nó để hai máy gặp nhau trong mạng nội bộ |
 | `lib/src/data` | Kho dữ liệu, cài đặt, sao lưu, đồng bộ |
 | `lib/src/platform` | Phần phụ thuộc hệ điều hành |
 | `lib/src/ui` | Giao diện |

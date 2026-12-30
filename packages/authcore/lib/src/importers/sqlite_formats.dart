@@ -28,12 +28,11 @@ ImportResult importSqlite(Uint8List bytes) {
       final key = '${r['oath_secret_key'] ?? ''}'.trim();
       final label = '${r['name'] ?? ''}';
       if (key.isEmpty && '${r['encrypted_oath_secret_key'] ?? ''}'.isNotEmpty) {
-        c.errors.add(tr('$label: khoá đã bị Microsoft Authenticator mã hoá, hãy thiết lập lại ở trang của dịch vụ',
-            '$label: the key is encrypted by Microsoft Authenticator, set it up again on the service\'s site'));
+        c.errors.add(tr('{0}: khoá đã bị Microsoft Authenticator mã hoá, hãy thiết lập lại ở trang của dịch vụ', '{0}: the key is encrypted by Microsoft Authenticator, set it up again on the service\'s site', [label]));
         continue;
       }
       if (key.isEmpty) {
-        c.errors.add(tr('$label: tài khoản chỉ dùng phê duyệt đẩy, không có mã để chuyển', '$label: push approval only, there is no code to transfer'));
+        c.errors.add(tr('{0}: tài khoản chỉ dùng phê duyệt đẩy, không có mã để chuyển', '{0}: push approval only, there is no code to transfer', [label]));
         continue;
       }
       c.add(

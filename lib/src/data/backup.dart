@@ -38,13 +38,20 @@ class BackupService {
       : Directory(settings.backupFolder!);
 
   void _onChange() {
-    if (vault.status != VaultStatus.unlocked || !enabled || vault.revision == _seen) return;
+    if (vault.status != VaultStatus.unlocked) {
+      _timer?.cancel();
+      _derived = null;
+      return;
+    }
+    if (!enabled || vault.revision == _seen) return;
     _seen = vault.revision;
     _timer?.cancel();
     _timer = Timer(const Duration(seconds: 3), () => unawaited(_quietly()));
   }
 
   Future<void> _quietly() async {
+    // Xoá hết tài khoản rồi mới nhận ra mình nhầm: bản sao lưu cuối cùng còn nội dung phải còn đó.
+    if (vault.accounts.isEmpty) return;
     try {
       await run();
     } on Object catch (e) {
@@ -53,9 +60,14 @@ class BackupService {
   }
 
   Future<Uint8List> encrypt(String password) async {
+    // Lấy danh sách trước khi chờ tính khoá: kho mà khoá giữa chừng thì danh sách thành rỗng, và bản
+    // sao lưu tốt sẽ bị đè bằng một bản trống.
+    if (vault.status != VaultStatus.unlocked) throw StateError('Kho đang khoá');
+    final accounts = vault.accounts;
     var key = _derived;
-    if (key == null || key.password != password) _derived = key = await DerivedKey.create(password);
-    return BackupEnvelope.encrypt(vault.accounts, key);
+    if (key == null || key.password != password) key = await DerivedKey.create(password);
+    if (vault.status == VaultStatus.unlocked) _derived = key;
+    return BackupEnvelope.encrypt(accounts, key);
   }
 
   /// Ghi ngay một bản vào thư mục sao lưu.
@@ -73,6 +85,11 @@ class BackupService {
       await old.delete();
     }
     return file;
+  }
+
+  static DateTime dateOf(File f) {
+    final d = RegExp(r'(\d{4})(\d\d)(\d\d)').firstMatch(p.basename(f.path))!;
+    return DateTime(int.parse(d[1]!), int.parse(d[2]!), int.parse(d[3]!));
   }
 
   static String fileName(DateTime t) =>

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import 'data/backup.dart';
+import 'data/elapsed.dart';
 import 'data/settings.dart';
 import 'data/sync.dart';
 import 'data/vault.dart';
@@ -16,6 +17,8 @@ import 'ui/add_flow.dart';
 import 'ui/common.dart';
 import 'ui/gate_pages.dart';
 import 'ui/home_page.dart';
+import 'ui/core_messages.dart';
+import 'ui/languages.dart';
 import 'ui/theme.dart';
 
 class AuthenticatorApp extends StatefulWidget {
@@ -41,8 +44,9 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   StreamSubscription<Uri>? _links;
   Uri? _pendingLink;
   Timer? _idle;
-  DateTime? _leftAt;
-  DateTime _lastInput = DateTime.now();
+  Elapsed? _away;
+  Timer? _awayTimer;
+  Elapsed _lastInput = Elapsed();
   bool _covered = false;
   bool? _secure;
   VaultStatus? _status;
@@ -74,6 +78,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _vault.removeListener(_onVault);
     _links?.cancel();
     _idle?.cancel();
+    _awayTimer?.cancel();
     _backup.dispose();
     _sync.dispose();
     super.dispose();
@@ -104,10 +109,15 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     unawaited(addFromText(context, '$link', review: true));
   }
 
+  Duration get _lockAfter {
+    final chosen = Duration(seconds: widget.settings.lockAfter), pause = _vault.pauseLimit;
+    return pause > chosen ? pause : chosen;
+  }
+
   void _checkIdle() {
-    if (_vault.autoLockPaused || _vault.status != VaultStatus.unlocked || !_vault.hasLock) return;
-    final limit = widget.settings.lockAfter < 60 ? 60 : widget.settings.lockAfter;
-    if (DateTime.now().difference(_lastInput).inSeconds >= limit) unawaited(_vault.lock());
+    if (_vault.status != VaultStatus.unlocked || !_vault.hasLock) return;
+    const least = Duration(minutes: 1);
+    if (_lastInput.value >= (_lockAfter < least ? least : _lockAfter)) unawaited(_vault.lock());
   }
 
   @override
@@ -116,17 +126,23 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     // iOS chụp màn hình cho danh sách ứng dụng ngay khi chuyển sang inactive.
     if (Platform.isIOS && away != _covered) setState(() => _covered = away);
     final gone = state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
-    if (gone && _leftAt == null) {
-      _leftAt = DateTime.now();
-      if (widget.settings.lockAfter == 0 && !_vault.autoLockPaused) unawaited(_vault.lock());
-    } else if (!away) {
-      final left = _leftAt;
-      _leftAt = null;
-      if (left == null) return;
-      final seconds = DateTime.now().difference(left).inSeconds;
-      if (!_vault.autoLockPaused && seconds >= widget.settings.lockAfter && _vault.hasLock) {
+    if (gone && _away == null) {
+      _away = Elapsed();
+      // Hết giờ thì khoá luôn khi còn ở nền, để khoá giải mã không nằm lại trong bộ nhớ. Hệ điều hành
+      // có thể cho ứng dụng ngủ trước lúc đó, nên khi quay lại vẫn kiểm tra lần nữa.
+      if (_lockAfter == Duration.zero) {
         unawaited(_vault.lock());
-      } else if (seconds > 60) {
+      } else {
+        _awayTimer = Timer(_lockAfter, () => unawaited(_vault.lock()));
+      }
+    } else if (!away) {
+      _awayTimer?.cancel();
+      final left = _away?.value;
+      _away = null;
+      if (left == null) return;
+      if (left >= _lockAfter && _vault.hasLock) {
+        unawaited(_vault.lock());
+      } else if (left > const Duration(minutes: 1)) {
         unawaited(_sync.run());
       }
     }
@@ -140,24 +156,23 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         backup: _backup,
         device: widget.device,
         child: Listener(
-          onPointerDown: (_) => _lastInput = DateTime.now(),
-          onPointerHover: (_) => _lastInput = DateTime.now(),
+          onPointerDown: (_) => _lastInput = Elapsed(),
+          onPointerHover: (_) => _lastInput = Elapsed(),
           child: ListenableBuilder(
             listenable: widget.settings,
             builder: (context, _) => MaterialApp(
               navigatorKey: _navigator,
               title: 'HiTechCloud 2FA',
               debugShowCheckedModeBanner: false,
-              theme: buildTheme(Brightness.light),
-              darkTheme: buildTheme(Brightness.dark),
+              theme: buildTheme(Brightness.light, accent: widget.settings.accent),
+              darkTheme: buildTheme(Brightness.dark, accent: widget.settings.accent, pureBlack: widget.settings.pureBlack),
               themeMode: widget.settings.theme,
-              locale: widget.settings.language == null ? null : Locale(widget.settings.language!),
+              locale: widget.settings.language == null ? null : parseLocale(widget.settings.language!),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              // Máy dùng ngôn ngữ khác thì hiện tiếng Anh.
-              localeResolutionCallback: (l, _) => l?.languageCode == 'vi' ? const Locale('vi') : const Locale('en'),
+              localeListResolutionCallback: (wanted, _) => resolveLocale(wanted),
               builder: (context, child) {
-                messagesInEnglish = Localizations.localeOf(context).languageCode == 'en';
+                messageCatalog = coreMessages[localeKey(Localizations.localeOf(context))];
                 return Stack(children: [
                   child!,
                   if (_covered)
@@ -171,7 +186,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
               home: Builder(
                 builder: (context) => switch (_vault.status) {
                   VaultStatus.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
-                  VaultStatus.setup || VaultStatus.lost => const WelcomePage(),
+                  VaultStatus.setup || VaultStatus.lost || VaultStatus.failed => const WelcomePage(),
                   VaultStatus.locked => const LockPage(),
                   VaultStatus.unlocked => const HomePage(),
                 },
@@ -179,5 +194,25 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
             ),
           ),
         ),
+      );
+}
+
+/// Ứng dụng tối giản khi đã có một cửa sổ khác đang giữ kho.
+class AlreadyRunningApp extends StatelessWidget {
+  const AlreadyRunningApp({super.key, required this.settings});
+  final Settings settings;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'HiTechCloud 2FA',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light, accent: settings.accent),
+        darkTheme: buildTheme(Brightness.dark, accent: settings.accent, pureBlack: settings.pureBlack),
+        themeMode: settings.theme,
+        locale: settings.language == null ? null : parseLocale(settings.language!),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeListResolutionCallback: (wanted, _) => resolveLocale(wanted),
+        home: const AlreadyRunningPage(),
       );
 }

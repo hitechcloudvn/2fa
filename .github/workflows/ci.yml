@@ -1,7 +1,10 @@
 # Kiểm thử, rồi dựng HiTechCloud 2FA cho Android, iOS, Windows, macOS và Linux.
 name: HiTechCloud 2FA
 on:
+  # Nhánh khác chạy theo pull request, để không dựng hai lần.
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -18,14 +21,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/flutter
+      # Tải gói của lõi trước, vì flutter analyze soát cả thư mục packages/.
+      - run: (cd packages/relay && dart pub get) && cd packages/authcore && dart pub get
       - run: flutter analyze
       - run: flutter test test
-      - run: cd packages/authcore && dart pub get && dart test
+      - run: cd packages/authcore && dart test
       - name: Đồng bộ với máy chủ WebDAV và S3 thật
         run: |
           curl -fsSL --retry 5 -o "$RUNNER_TEMP/r.zip" https://downloads.rclone.org/v1.71.0/rclone-v1.71.0-linux-amd64.zip
           unzip -qj "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP/bin"
           PATH="$RUNNER_TEMP/bin:$PATH" sh packages/authcore/tool/remote_integration.sh
+      - name: Ảnh Docker của máy chủ kết nối chạy được
+        run: |
+          docker build -q -t relay packages/relay
+          docker run -d --rm -p 8080:8080 relay
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/v1/health
   linux:
     name: Linux, đi trọn các luồng trên ứng dụng thật
     runs-on: ubuntu-24.04
@@ -39,6 +49,8 @@ jobs:
         with: { name: anh-man-hinh, path: shots, if-no-files-found: ignore }
       - run: flutter build linux --release --dart-define-from-file=config/oauth.json
       - run: tar -C build/linux/x64/release/bundle -czf hitechcloud-2fa-linux-x64.tar.gz .
+      # Máy chủ kết nối, một tệp chạy duy nhất.
+      - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "*.tar.gz" }
   android:
@@ -65,7 +77,7 @@ jobs:
           HTC_KEY_PASSWORD: ${{ secrets.HTC_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: android
+          name: ${{ env.KEYSTORE != '' && 'android' || 'android-ky-thu' }}
           path: |
             build/app/outputs/flutter-apk/*-release.apk
             build/app/outputs/bundle/release/*.aab
@@ -94,3 +106,42 @@ jobs:
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app hitechcloud-2fa-ios-unsigned.zip
       - uses: actions/upload-artifact@v4
         with: { name: apple, path: "*.zip" }
+  release:
+    name: Bản nháp trên trang Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, linux, android, windows, apple]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: tai-ve }
+      - name: Gom tệp, tính mã SHA-256
+        run: |
+          mkdir phat-hanh
+          (cd tai-ve/windows && zip -qr ../../phat-hanh/hitechcloud-2fa-windows-x64.zip .)
+          find tai-ve/linux tai-ve/android tai-ve/apple -type f -exec cp {} phat-hanh/ \;
+          rm -f phat-hanh/anh-man-hinh*
+          # Chỉ lấy phần của phiên bản này trong nhật ký.
+          awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0,"## ")==1{on=index($0,v)==1;next} on' CHANGELOG.md > ghi-chu.md
+          if [ -d tai-ve/android-ky-thu ]; then
+            # Khoá gỡ lỗi mỗi lần dựng một khác: bản sau không cài đè được, phải gỡ ra, tức là mất kho trên máy.
+            (cd phat-hanh && for f in *.apk; do mv "$f" "ky-thu-$f"; done; rm -f *.aab)
+            { echo "> **Tệp Android của bản này ký bằng khoá thử.** Chỉ dùng để cài thử: không cập nhật đè được, muốn lên bản sau phải gỡ ra. Hãy xuất tệp sao lưu trước khi gỡ."; echo; cat ghi-chu.md; } > g && mv g ghi-chu.md
+            echo "LOAI=--prerelease" >> "$GITHUB_ENV"
+          fi
+          (cd phat-hanh && sha256sum * > SHA256SUMS)
+      # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
+      # Nếu người phát hành đã tạo bản này trên web thì chỉ bổ sung tệp và ghi chú còn thiếu, không ghi đè.
+      - run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
+          elif [ "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')" = 0 ]; then
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file ghi-chu.md
+            fi
+            gh release upload "$GITHUB_REF_NAME" phat-hanh/*
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

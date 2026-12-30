@@ -4,12 +4,16 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../data/activity.dart';
 import 'common.dart';
+import 'code_page.dart';
+import 'devices_page.dart';
 import 'edit_page.dart';
+import 'recovery_page.dart';
 import 'service_icon.dart';
 
 /// Các thao tác trên một tài khoản.
-Future<void> showAccountMenu(BuildContext context, Account a) {
+Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onSelect}) {
   final l = context.l10n, v = context.services.vault;
   return showModalBottomSheet<void>(
     context: context,
@@ -38,13 +42,28 @@ Future<void> showAccountMenu(BuildContext context, Account a) {
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
                   child: Align(alignment: Alignment.centerLeft, child: SelectableText(a.note))),
             const Divider(height: 1),
+            item(Icons.open_in_full, l.enlarge, () => context.push(CodePage(id: a.id))),
+            item(Icons.vpn_key_outlined,
+                a.recovery.isEmpty
+                    ? l.recovery
+                    : '${l.recovery} · ${l.recoveryLeft(a.recovery.where((r) => !r.used).length, a.recovery.length)}', () async {
+              if (await reauthenticate(context) && context.mounted) await context.push<void>(RecoveryPage(id: a.id));
+            }),
             item(a.pinned ? Icons.push_pin : Icons.push_pin_outlined, a.pinned ? l.unpin : l.pin,
                 () => unawaited(v.update(a.copyWith(pinned: !a.pinned)))),
             item(Icons.edit_outlined, l.edit, () => context.push(EditPage(account: a))),
             item(Icons.qr_code_2, l.showQr, () async {
-              if (await reauthenticate(context) && context.mounted) await showAccountQr(context, a);
+              if (!await reauthenticate(context)) return;
+              await v.record(Event.qrShown, a.title);
+              if (context.mounted) await showAccountQr(context, a);
             }),
-            item(Icons.delete_outline, l.moveToTrash, () => unawaited(trashWithUndo(context, a)), color: context.colors.error),
+            item(a.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, a.hidden ? l.unhide : l.hide, () async {
+              await v.update(a.copyWith(hidden: !a.hidden));
+              if (context.mounted) context.toast(a.hidden ? l.unhidden(a.title) : l.hiddenDone(a.title));
+            }),
+            item(Icons.send_to_mobile_outlined, l.sendToDevice, () => unawaited(inviteDevice(context, only: [a]))),
+            if (onSelect != null) item(Icons.checklist, l.select, onSelect),
+            item(Icons.delete_outline, l.moveToTrash, () => unawaited(trashWithUndo(context, [a])), color: context.colors.error),
             const SizedBox(height: 8),
           ]),
         ),
@@ -53,16 +72,17 @@ Future<void> showAccountMenu(BuildContext context, Account a) {
   );
 }
 
-Future<void> trashWithUndo(BuildContext context, Account a) async {
-  final l = context.l10n, v = context.services.vault;
-  final ok = await confirm(context, title: l.trashTitle(a.title), body: l.trashBody, action: l.moveToTrash, danger: true);
-  if (!ok) return;
-  await v.moveToTrash(a);
-  if (!context.mounted) return;
-  context.toast(l.movedToTrash(a.title),
-      action: SnackBarAction(
-          label: l.undo,
-          onPressed: () => unawaited(v.restoreFromTrash(v.everything.firstWhere((x) => x.id == a.id)))));
+/// Trả về true nếu người dùng đồng ý.
+Future<bool> trashWithUndo(BuildContext context, List<Account> items) async {
+  final l = context.l10n, v = context.services.vault, one = items.length == 1 ? items.first.title : null;
+  final ok = await confirm(context,
+      title: one != null ? l.trashTitle(one) : l.trashManyTitle(items.length), body: l.trashBody, action: l.moveToTrash, danger: true);
+  if (!ok) return false;
+  await v.moveToTrash(items);
+  if (!context.mounted) return true;
+  context.toast(one != null ? l.movedToTrash(one) : l.movedManyToTrash(items.length),
+      action: SnackBarAction(label: l.undo, onPressed: () => unawaited(v.restoreFromTrash(items))));
+  return true;
 }
 
 Future<void> showAccountQr(BuildContext context, Account a) => showDialog<void>(

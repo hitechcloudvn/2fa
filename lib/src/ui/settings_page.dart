@@ -5,8 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../data/activity.dart';
+import '../data/settings.dart';
 import '../platform/bridge.dart';
+import 'activity_page.dart';
 import 'common.dart';
+import 'health_page.dart';
+import 'languages.dart';
+import 'theme.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -35,9 +41,10 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _setPassword() async {
     final v = context.services.vault, l = context.l10n;
     if (!await reauthenticate(context) || !mounted) return;
-    final p = await askPassword(context, title: l.appPassword, body: l.appPasswordBody, create: true, minLength: 6);
+    final p = await askPassword(context, title: l.appPassword, body: l.appPasswordBody, create: true);
     if (p == null) return;
     await v.setLock(password: p, deviceAuth: v.deviceAuth);
+    await v.record(Event.lockChanged);
     if (mounted) context.toast(l.saved);
   }
 
@@ -46,6 +53,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!await reauthenticate(context) || !mounted) return;
     try {
       await v.setLock(password: null, deviceAuth: v.deviceAuth);
+      await v.record(Event.lockChanged);
       if (mounted) context.toast(l.saved);
     } on Exception {
       if (mounted) context.toast(l.keystoreUnavailable);
@@ -56,7 +64,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final v = context.services.vault, l = context.l10n;
     // Bật thì thử luôn, để không tự khoá mình ở ngoài.
     if (!await v.withoutAutoLock(() => v.device.authenticate(l.authReason))) return;
-    await v.setLock(password: '', deviceAuth: on);
+    try {
+      await v.setLock(password: '', deviceAuth: on);
+      await v.record(Event.lockChanged);
+    } on Exception {
+      if (mounted) context.toast(l.keystoreUnavailable);
+    }
   }
 
   /// So đồng hồ máy với giờ máy chủ. Chỉ gọi mạng khi người dùng bấm.
@@ -81,6 +94,24 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     }
     if (mounted) context.toast(l.clockFailed);
+  }
+
+  Future<void> _showShortcuts() {
+    final l = context.l10n, mod = useMeta ? '⌘' : 'Ctrl+';
+    return showDialog<void>(
+      context: context,
+      builder: (c) => SimpleDialog(title: Text(l.shortcuts), children: [
+        for (final (k, text) in [
+          ('${mod}F', l.search),
+          ('Enter', l.copyFirst),
+          ('${mod}N', l.add),
+          ('${mod}L', l.lockNow),
+          ('$mod,', l.settings),
+          ('Esc', l.clear),
+        ])
+          ListTile(title: Text(text), trailing: Text(k, style: TextStyle(fontWeight: FontWeight.w600, color: c.colors.primary))),
+      ]),
+    );
   }
 
   Future<void> _wipe() async {
@@ -137,6 +168,17 @@ class _SettingsPageState extends State<SettingsPage> {
             if (v.hasLock)
               choice(Icons.timer_outlined, l.autoLock, s.lockAfter,
                   {0: l.immediately, 10: l.seconds(10), 60: l.minutes(1), 300: l.minutes(5), 600: l.minutes(10)}, (x) => s.lockAfter = x),
+            if (v.hasPassword)
+              SwitchListTile(
+                  secondary: const Icon(Icons.gpp_bad_outlined),
+                  title: Text(l.wipeAfter(Settings.wipeLimit)),
+                  subtitle: Text(l.wipeAfterBody),
+                  value: s.wipeAfterFailures,
+                  onChanged: (x) async {
+                    if (!await reauthenticate(context) || !context.mounted) return;
+                    if (x && !await confirm(context, title: l.wipeAfter(Settings.wipeLimit), body: l.wipeAfterBody, action: l.on, danger: true)) return;
+                    s.wipeAfterFailures = x;
+                  }),
             if (Platform.isAndroid || isOhos)
               SwitchListTile(
                   secondary: const Icon(Icons.screenshot_outlined),
@@ -147,10 +189,37 @@ class _SettingsPageState extends State<SettingsPage> {
             choice(Icons.content_paste_off, l.clearClipboard, s.clearClipboard,
                 {0: l.never, 15: l.seconds(15), 30: l.seconds(30), 60: l.minutes(1)}, (x) => s.clearClipboard = x),
           ]),
+          Section(children: [
+            ListTile(
+                leading: const Icon(Icons.verified_user_outlined),
+                title: Text(l.health),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(const HealthPage())),
+            ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: Text(l.activity),
+                subtitle: Text(l.activityBody),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(const ActivityPage())),
+          ]),
           Section(title: l.display, children: [
-            choice(Icons.palette_outlined, l.theme, s.theme,
+            choice(Icons.brightness_6_outlined, l.theme, s.theme,
                 {ThemeMode.system: l.themeSystem, ThemeMode.light: l.themeLight, ThemeMode.dark: l.themeDark}, (x) => s.theme = x),
-            choice<String?>(Icons.language, l.language, s.language, {null: l.languageSystem, 'vi': 'Tiếng Việt', 'en': 'English'},
+            _AccentPicker(s),
+            SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: Text(l.pureBlack),
+                subtitle: Text(l.pureBlackBody),
+                value: s.pureBlack,
+                onChanged: (x) => s.pureBlack = x),
+            SwitchListTile(
+                secondary: const Icon(Icons.density_small),
+                title: Text(l.compact),
+                subtitle: Text(l.compactBody),
+                value: s.compact,
+                onChanged: (x) => s.compact = x),
+            choice(Icons.space_bar, l.grouping, s.grouping, {3: '123 456', 2: '12 34 56', 0: '123456  ${l.groupNone}'}, (x) => s.grouping = x),
+            choice<String?>(Icons.language, l.language, s.language, {null: l.languageSystem, ...languageNames},
                 (x) => s.language = x),
             SwitchListTile(
                 secondary: const Icon(Icons.visibility_off_outlined),
@@ -164,6 +233,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: Text(l.showNextBody),
                 value: s.showNext,
                 onChanged: (x) => s.showNext = x),
+            if (Platform.isAndroid)
+              SwitchListTile(
+                  secondary: const Icon(Icons.close_fullscreen),
+                  title: Text(l.minimizeOnCopy),
+                  subtitle: Text(l.minimizeOnCopyBody),
+                  value: s.minimizeOnCopy,
+                  onChanged: (x) => s.minimizeOnCopy = x),
           ]),
           Section(title: l.tools, children: [
             ListTile(
@@ -171,6 +247,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: Text(l.fixClock),
                 subtitle: Text(s.clockOffset == 0 ? l.fixClockBody : l.clockFixed((s.clockOffset / 1000).round())),
                 onTap: _checkClock),
+            if (isDesktop) ListTile(leading: const Icon(Icons.keyboard_outlined), title: Text(l.shortcuts), onTap: _showShortcuts),
             ListTile(
                 leading: Icon(Icons.delete_forever_outlined, color: context.colors.error),
                 title: Text(l.wipe, style: TextStyle(color: context.colors.error)),
@@ -195,6 +272,58 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: Text(l.licenses),
                 onTap: () => showLicensePage(context: context, applicationName: 'HiTechCloud 2FA', applicationVersion: _version)),
           ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _AccentPicker extends StatelessWidget {
+  const _AccentPicker(this.settings);
+  final Settings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n, dark = Theme.of(context).brightness == Brightness.dark;
+    return ListTile(
+      leading: const Icon(Icons.palette_outlined),
+      title: Text(l.accent),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child: Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final a in Accent.values)
+            if (dark ? accentColors[a]!.$2 : accentColors[a]!.$1 case final color)
+              Semantics(
+                selected: settings.accent == a,
+                button: true,
+                child: Tooltip(
+                  message: switch (a) {
+                    Accent.ocean => l.accentOcean,
+                    Accent.jade => l.accentJade,
+                    Accent.violet => l.accentViolet,
+                    Accent.rose => l.accentRose,
+                    Accent.graphite => l.accentGraphite,
+                  },
+                  child: InkResponse(
+                    radius: 24,
+                    onTap: () => settings.accent = a,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 40,
+                      height: 40,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(width: 2, color: settings.accent == a ? color : Colors.transparent)),
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+                          child: settings.accent == a
+                              ? Icon(Icons.check, size: 18, color: dark ? Colors.black : Colors.white)
+                              : null),
+                    ),
+                  ),
+                ),
+              ),
         ]),
       ),
     );

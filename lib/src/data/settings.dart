@@ -6,6 +6,9 @@ import 'package:path/path.dart' as p;
 
 enum SortMode { manual, name, recent, mostUsed }
 
+/// Màu nhấn của giao diện.
+enum Accent { ocean, jade, violet, rose, graphite }
+
 /// Tuỳ chọn hiển thị, không bí mật nên lưu dạng JSON thường.
 class Settings extends ChangeNotifier {
   Settings(this._file);
@@ -45,6 +48,25 @@ class Settings extends ChangeNotifier {
   SortMode get sort => SortMode.values.asNameMap()[_m['sort']] ?? SortMode.manual;
   set sort(SortMode v) => _set('sort', v.name);
 
+  Accent get accent => Accent.values.asNameMap()[_m['accent']] ?? Accent.ocean;
+  set accent(Accent v) => _set('accent', v.name);
+
+  /// Nền đen tuyền khi dùng giao diện tối.
+  bool get pureBlack => _get('pureBlack', false);
+  set pureBlack(bool v) => _set('pureBlack', v);
+
+  /// Thẻ một hàng, xem được nhiều mã hơn.
+  bool get compact => _get('compact', false);
+  set compact(bool v) => _set('compact', v);
+
+  /// Số chữ số mỗi nhóm khi hiện mã. 0 là không chia.
+  int get grouping => _get('grouping', 3);
+  set grouping(int v) => _set('grouping', v);
+
+  /// Thu nhỏ ứng dụng ngay sau khi chép mã. Chỉ có trên Android.
+  bool get minimizeOnCopy => _get('minimizeOnCopy', false);
+  set minimizeOnCopy(bool v) => _set('minimizeOnCopy', v);
+
   bool get hideCodes => _get('hideCodes', false);
   set hideCodes(bool v) => _set('hideCodes', v);
 
@@ -66,12 +88,51 @@ class Settings extends ChangeNotifier {
   int get clockOffset => _get('clockOffset', 0);
   set clockOffset(int v) => _set('clockOffset', v);
 
+  /// Lần cuối xuất tệp sao lưu ra ngoài.
+  int get lastExport => _get('lastExport', 0);
+  set lastExport(int v) => _set('lastExport', v);
+
   int get lastBackup => _get('lastBackup', 0);
   set lastBackup(int v) => _set('lastBackup', v);
 
   /// Thư mục sao lưu tự chọn trên máy tính. Null là thư mục riêng của ứng dụng.
   String? get backupFolder => _get<String?>('backupFolder', null);
   set backupFolder(String? v) => _set('backupFolder', v);
+
+  /// Số lần nhập sai mật khẩu liên tiếp. Lưu lại để tắt mở ứng dụng không xoá được.
+  int get failures => _get('failures', 0);
+
+  /// Còn phải chờ bao lâu mới được thử mật khẩu tiếp.
+  Duration get retryIn {
+    final left = _get('retryAt', 0) - DateTime.now().millisecondsSinceEpoch;
+    // Đồng hồ bị chỉnh lùi thì không bắt chờ lâu hơn mức cao nhất.
+    return Duration(milliseconds: left.clamp(0, _waits.last * 1000));
+  }
+
+  static const _waits = [30, 60, 120, 300, 900];
+
+  void passwordFailed() {
+    final n = failures + 1;
+    _set('failures', n);
+    if (n >= 5) {
+      final wait = _waits[(n - 5).clamp(0, _waits.length - 1)];
+      _set('retryAt', DateTime.now().millisecondsSinceEpoch + wait * 1000);
+    }
+  }
+
+  void passwordAccepted() {
+    _set('failures', 0);
+    _set('retryAt', 0);
+  }
+
+  /// Xoá kho khi nhập sai mật khẩu quá [wipeLimit] lần liên tiếp.
+  bool get wipeAfterFailures => _get('wipeAfterFailures', false);
+  set wipeAfterFailures(bool v) => _set('wipeAfterFailures', v);
+  static const wipeLimit = 10;
+
+  /// Máy chủ chuyển tiếp người dùng tự điền. Null là dùng máy chủ của bản dựng, nếu có.
+  String? get relayUrl => _get<String?>('relayUrl', null);
+  set relayUrl(String? v) => _set('relayUrl', v);
 
   bool get hideBackupHint => _get('hideBackupHint', false);
   set hideBackupHint(bool v) => _set('hideBackupHint', v);

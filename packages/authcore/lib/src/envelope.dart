@@ -30,10 +30,11 @@ class Kdf {
       {'name': 'argon2id', 'm': memory, 't': iterations, 'p': lanes, 'salt': base64.encode(salt)};
 
   factory Kdf.fromJson(Map<String, Object?> j) {
-    if (j['name'] != 'argon2id') throw FormatException(tr('Không hỗ trợ cách suy khoá ${j['name']}', 'Unsupported key derivation ${j['name']}'));
+    if (j['name'] != 'argon2id') throw FormatException(tr('Không hỗ trợ cách suy khoá {0}', 'Unsupported key derivation {0}', [j['name']]));
     final m = j['m'] as int, t = j['t'] as int, p = j['p'] as int;
     // Chặn tệp cố ý khai báo tham số quá lớn để làm treo máy.
-    if (m < 8 || m > 262144 || t < 1 || t > 16 || p < 1 || p > 8) {
+    // Tệp đồng bộ do máy chủ gửi xuống nên mức trần phải vừa sức điện thoại.
+    if (m < 8 || m > 131072 || t < 1 || t > 4 || p < 1 || p > 4) {
       throw FormatException(tr('Tham số suy khoá không hợp lệ', 'Invalid key derivation parameters'));
     }
     return Kdf(salt: base64.decode(j['salt'] as String), memory: m, iterations: t, lanes: p);

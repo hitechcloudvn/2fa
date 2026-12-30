@@ -103,11 +103,11 @@ ImportResult importUriList(String text, {String source = 'otpauth'}) {
     if (isMigrationUri(line)) {
       final b = parseMigration(line);
       c.accounts.addAll(b.accounts);
-      if (b.skipped > 0) c.errors.add(tr('Dòng $n: ${b.skipped} tài khoản dùng thuật toán không hỗ trợ', 'Line $n: ${b.skipped} accounts use an unsupported algorithm'));
+      if (b.skipped > 0) c.errors.add(tr('Dòng {0}: {1} tài khoản dùng thuật toán không hỗ trợ', 'Line {0}: {1} accounts use an unsupported algorithm', [n, b.skipped]));
       source = 'Google Authenticator';
       continue;
     }
-    c.add(tr('Dòng $n', 'Line $n'), () => _withEnteDisplay(line));
+    c.add(tr('Dòng {0}', 'Line {0}', [n]), () => _withEnteDisplay(line));
   }
   return c.finish(source);
 }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:authcore/authcore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:relay/relay.dart';
 
 import 'backup.dart';
 import 'oauth_apps.dart';
@@ -20,7 +21,7 @@ class FolderStore implements RemoteStore {
   @override
   Future<RemoteBlob?> read() async {
     if (!await _file.parent.exists()) {
-      throw RemoteException(tr('Không thấy thư mục ${_file.parent.path}', 'Folder not found: ${_file.parent.path}'));
+      throw RemoteException(tr('Không thấy thư mục {0}', 'Folder not found: {0}', [_file.parent.path]));
     }
     if (!await _file.exists()) return null;
     final b = await _file.readAsBytes();
@@ -44,7 +45,7 @@ class SyncService extends ChangeNotifier {
     vault.addListener(_onVault);
   }
 
-  static const _configKey = 'sync';
+  static const _configKey = 'sync', _pendingKey = 'pendingBackupPassword';
   final Vault vault;
 
   SyncState state = SyncState.idle;
@@ -54,6 +55,14 @@ class SyncService extends ChangeNotifier {
   Timer? _timer;
   int _seen = 0;
   bool _wasUnlocked = false, _again = false;
+
+  /// Đổi mỗi khi khoá, ngắt hoặc nối lại, để vòng nghe cũ tự dừng.
+  int _session = 0;
+  bool _listening = false;
+  RelayServer? _hub;
+
+  /// Cổng của trạm đồng bộ, khi máy tính này giữ kho cho các máy khác trong mạng nội bộ.
+  static const hubPort = 47261;
 
   Map<String, Object?>? get config => (vault.localValue(_configKey) as Map?)?.cast();
   String? get provider => config?['provider'] as String?;
@@ -70,6 +79,7 @@ class SyncService extends ChangeNotifier {
     } else if (!unlocked) {
       _timer?.cancel();
       _key = null;
+      _session++;
     }
     _wasUnlocked = unlocked;
   }
@@ -85,7 +95,7 @@ class SyncService extends ChangeNotifier {
     final provider = s('provider');
     OAuthSession session() => OAuthSession(
           oauthConfig(provider) ??
-              (throw RemoteException(tr('Bản dựng này chưa hỗ trợ $provider', '$provider is not available in this build'))),
+              (throw RemoteException(tr('Bản dựng này chưa hỗ trợ {0}', '{0} is not available in this build', [provider]))),
           OAuthToken.fromJson((c['token'] as Map).cast()),
           onRefresh: (t) async {
             c['token'] = t.toJson();
@@ -104,6 +114,8 @@ class SyncService extends ChangeNotifier {
           accessKey: s('accessKey'),
           secretKey: s('secretKey'),
           prefix: s('prefix')),
+      'relay' => RelayStore(url: s('url'), id: s('id'), secret: s('secret'), key: s('key')),
+      'hub' => RelayStore(url: 'http://127.0.0.1:$hubPort', id: s('id'), secret: s('secret'), key: s('key')),
       'folder' => FolderStore(s('path')),
       _ => throw RemoteException('provider: $provider'),
     };
@@ -112,15 +124,68 @@ class SyncService extends ChangeNotifier {
   /// Thử đồng bộ với cấu hình mới, thành công mới lưu. Ném [WrongPasswordException] nếu trên đó đã
   /// có dữ liệu khoá bằng mật khẩu khác.
   Future<void> connect(Map<String, Object?> c, String password) async {
+    _checkUnlocked();
+    await _prepare(c);
     final r = await syncOnce(store: _open(c), local: vault.everything, password: password);
+    _checkUnlocked();
     await vault.setLocal(BackupService.passwordKey, password);
     await vault.setLocal(_configKey, c);
     await _done(r);
   }
 
+  /// Mở trạm đồng bộ nếu chính máy này là trạm. Trạm chạy tới khi ngắt kết nối hoặc tắt ứng dụng, kể cả
+  /// lúc ứng dụng đang khoá: nó chỉ giữ bản mã.
+  Future<void> _prepare(Map<String, Object?> c) async {
+    if (c['provider'] != 'hub' || _hub != null) return;
+    final hub = RelayServer(
+        storage: await Directory(p.join(vault.dir.path, 'hub')).create(recursive: true), onlyGroup: c['id']! as String);
+    try {
+      await hub.start(InternetAddress.anyIPv4, hubPort);
+    } on SocketException {
+      throw RemoteException(tr('Cổng {0} đang bị ứng dụng khác dùng', 'Port {0} is used by another app', [hubPort]));
+    }
+    _hub = hub;
+  }
+
+  /// Máy chủ chuyển tiếp báo ngay khi máy khác vừa ghi, nên không phải đợi tới lượt đồng bộ sau.
+  Future<void> _listen() async {
+    final c = config;
+    if (_listening || c == null || !const {'relay', 'hub'}.contains(c['provider'])) return;
+    _listening = true;
+    final session = _session, store = _open(c) as RelayStore;
+    String? seen;
+    while (session == _session) {
+      try {
+        final revision = (await store.read())?.revision;
+        if (session != _session) break;
+        if (seen != null && revision != seen) await run();
+        seen = revision;
+        if (revision != null) {
+          await store.changed(revision);
+          continue;
+        }
+      } on Object {
+        // Mất mạng hoặc máy chủ nghỉ: lát nữa thử lại.
+      }
+      await Future<void>.delayed(const Duration(seconds: 20));
+    }
+    store.close();
+    _listening = false;
+    if (vault.status == VaultStatus.unlocked && enabled) unawaited(_listen());
+  }
+
+  void _checkUnlocked() {
+    if (vault.status != VaultStatus.unlocked) {
+      throw RemoteException(tr('Ứng dụng đã khoá giữa chừng, hãy thử lại', 'The app was locked midway, please try again'));
+    }
+  }
+
   /// Ngắt kết nối. Bản trên đám mây vẫn còn.
   Future<void> disconnect() async {
     _timer?.cancel();
+    _session++;
+    await _hub?.close();
+    _hub = null;
     await vault.setLocal(_configKey, null);
     state = SyncState.idle;
     error = lastSync = null;
@@ -138,7 +203,8 @@ class SyncService extends ChangeNotifier {
     state = SyncState.running;
     notifyListeners();
     try {
-      await _done(await syncOnce(store: _open(c), local: vault.everything, password: password, cached: _key));
+      await _prepare(c);
+      await _done(await _syncOrRecover(c, password));
     } on Object catch (e) {
       error = e;
       state = SyncState.failed;
@@ -150,13 +216,34 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  /// Lần đổi mật khẩu trước có thể đã đẩy bản mới lên mà chưa kịp lưu xuống máy.
+  Future<SyncResult> _syncOrRecover(Map<String, Object?> c, String password) async {
+    try {
+      return await syncOnce(store: _open(c), local: vault.everything, password: password, cached: _key);
+    } on WrongPasswordException {
+      final pending = vault.localValue(_pendingKey) as String?;
+      if (pending == null) rethrow;
+      final r = await syncOnce(store: _open(c), local: vault.everything, password: pending);
+      _checkUnlocked();
+      await vault.setLocal(BackupService.passwordKey, pending);
+      await vault.setLocal(_pendingKey, null);
+      return r;
+    }
+  }
+
   Future<void> _done(SyncResult r) async {
+    if (vault.status != VaultStatus.unlocked) {
+      state = SyncState.idle;
+      notifyListeners();
+      return;
+    }
     _key = r.key;
     await vault.applySync(r.accounts);
     lastSync = DateTime.now();
     error = null;
     state = SyncState.idle;
     notifyListeners();
+    unawaited(_listen());
   }
 
   /// Đổi mật khẩu sao lưu. Nếu đang đồng bộ thì mã hoá lại bản trên đám mây ngay.
@@ -164,9 +251,12 @@ class SyncService extends ChangeNotifier {
     final c = config;
     final old = vault.localValue(BackupService.passwordKey) as String?;
     if (c != null && old != null && old != password) {
+      await vault.setLocal(_pendingKey, password);
       final r = await syncOnce(
           store: _open(c), local: vault.everything, password: old, cached: _key, newPassword: password);
+      _checkUnlocked();
       await vault.setLocal(BackupService.passwordKey, password);
+      await vault.setLocal(_pendingKey, null);
       await _done(r);
     } else {
       await vault.setLocal(BackupService.passwordKey, password);
@@ -179,6 +269,8 @@ class SyncService extends ChangeNotifier {
   @override
   void dispose() {
     _timer?.cancel();
+    _session++;
+    unawaited(_hub?.close());
     vault.removeListener(_onVault);
     super.dispose();
   }

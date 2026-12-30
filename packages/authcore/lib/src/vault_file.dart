@@ -18,7 +18,7 @@ class VaultData {
 /// Tệp kho trên máy. Dữ liệu được mã hoá bằng một khoá ngẫu nhiên; khoá đó nằm trong kho khoá
 /// của hệ điều hành và/hoặc được bọc bằng mật khẩu của người dùng.
 class VaultFile {
-  VaultFile._(this.kdf, this.wrappedKey, this._data);
+  VaultFile._(this.kdf, this.wrappedKey, this._data, this.deviceAuth);
 
   static const _format = 'hitechcloud-2fa-vault';
   static final _dataAad = utf8.encode('$_format|1|data');
@@ -28,6 +28,10 @@ class VaultFile {
   final Kdf? kdf;
   final Uint8List? wrappedKey;
   final Uint8List _data;
+
+  /// Khoá nằm trong máy và chỉ được lấy ra sau khi người dùng xác nhận bằng vân tay, khuôn mặt hoặc
+  /// mã PIN. Ghi ở đây, cùng một lần ghi với mật khẩu, để hai thứ không bao giờ lệch nhau.
+  final bool deviceAuth;
 
   bool get hasPassword => wrappedKey != null;
 
@@ -43,6 +47,7 @@ class VaultFile {
       slot == null ? null : Kdf.fromJson((slot['kdf'] as Map).cast()),
       slot == null ? null : base64.decode(slot['key'] as String),
       base64.decode(j['data'] as String),
+      j['deviceAuth'] as bool? ?? false,
     );
   }
 
@@ -63,7 +68,8 @@ class VaultFile {
     return (kdf, await seal(await kdf.derive(password), key, aad: _keyAad));
   }
 
-  static Future<Uint8List> encode(Uint8List key, VaultData data, (Kdf, Uint8List)? password) async {
+  static Future<Uint8List> encode(Uint8List key, VaultData data, (Kdf, Uint8List)? password,
+      {bool deviceAuth = false}) async {
     final plain = utf8.encode(jsonEncode({
       'accounts': [for (final a in data.accounts) a.toJson(includeUsage: true)],
       'local': data.local,
@@ -71,6 +77,7 @@ class VaultFile {
     return utf8.encode(jsonEncode({
       'format': _format,
       'version': 1,
+      if (deviceAuth) 'deviceAuth': true,
       if (password != null)
         'password': {'kdf': password.$1.toJson(), 'key': base64.encode(password.$2)},
       'data': base64.encode(await seal(key, plain, aad: _dataAad)),

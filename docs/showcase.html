@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HiTechCloud 2FA</title>
+<meta name="claude:search" content="Trang giới thiệu HiTechCloud 2FA, ứng dụng xác thực hai lớp cho điện thoại và máy tính. Xem ảnh màn hình, cách ghép hai máy bằng mã QR, các nơi đồng bộ, cách bảo vệ dữ liệu. Nền xanh thương hiệu, ảnh điện thoại lớn. Còn gọi là landing page, showcase, product page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1020);--ink:light-dark(#10192b,#e9eef8);--soft:light-dark(#4c5a72,#a9b6cc);--tint:light-dark(#e8f4fc,#111b31);--line:light-dark(#cfe0ee,#24324d);--brand:#0b3a8f;--link:light-dark(#0b3a8f,#7fd4ff);--cyan:#35cfff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:var(--link)}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.08;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(27px,3.6vw,40px);line-height:1.15;font-weight:700;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:700}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.blue{background:var(--brand);color:#fff}
+.blue p{color:#d5e4fb}
+.blue .def p{color:#d5e4fb}
+.tint{background:var(--tint)}
+.lead{font-size:17px;color:var(--soft);max-width:62ch;margin-top:14px}
+.ph{border-radius:22px;border:6px solid #0a0f1a;background:#0a0f1a;overflow:hidden;box-shadow:0 18px 40px #02102e55}
+.ph img{width:100%}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav img{height:40px;background:#fff;padding:6px 12px;border-radius:10px}
+nav div{display:flex;gap:4px 20px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500}
+nav a:hover{text-decoration:underline}
+.hero{padding-top:22px;padding-bottom:0;overflow:hidden}
+.hero .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4vw;align-items:center;margin-top:clamp(24px,4vw,44px)}
+.hero .txt{padding-bottom:clamp(28px,5vw,64px)}
+.hero p{font-size:18px;margin:18px 0 26px;max-width:46ch}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--cyan);color:#04204f;font-weight:700;text-decoration:none;margin:0 10px 10px 0}
+.btn.o{background:none;color:#fff;box-shadow:inset 0 0 0 2px #7fa6e6}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.trio{align-self:end;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:-90px}
+.trio .ph:nth-child(2){margin-bottom:44px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:34px}
+.steps .ph{margin-bottom:16px;box-shadow:none}
+.steps p,.cards p,.def p{color:var(--soft);margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 34px;margin-top:34px}
+.desk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:4vw;align-items:center}
+.desk img{border-radius:14px;box-shadow:0 18px 40px #02102e33}
+.desk li{margin-top:10px}ul{padding-left:20px}
+.def{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px;margin-top:32px}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 0 18px}
+.gal figure{flex:0 0 min(230px,62vw);scroll-snap-align:start}
+.gal .ph{box-shadow:none}
+figcaption{margin-top:10px;font-weight:500;font-size:15px}
+.bar{display:flex;gap:10px}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:0 18px;border-radius:12px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:28px}
+td,th{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+footer{font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+footer a{color:#fff}
+@media(max-width:860px){.hero .g,.desk{grid-template-columns:minmax(0,1fr)}.hero .txt{padding-bottom:0}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards,.def{grid-template-columns:minmax(0,1fr)}.trio{gap:8px;margin-bottom:-40px}.ph{border-width:4px;border-radius:16px}.steps{gap:22px 14px}.trio .ph:nth-child(2){margin-bottom:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band blue hero"><div class="in">
+<nav><img src="images/logo.png" alt="HiTechCloud"><div><a href="#ket-noi">Kết nối</a><a href="#tinh-nang">Tính năng</a><a href="#bao-mat">Bảo mật</a><a href="#tai-ve">Tải về</a></div></nav>
+<div class="g">
+<div class="txt"><h1>Mã xác thực nằm trên máy bạn, đi cùng bạn sang mọi máy</h1>
+<p>HiTechCloud 2FA giữ mã đăng nhập của Google, Microsoft, GitHub và mọi dịch vụ khác. Mã hoá trên máy, không cần tài khoản. Quét một mã QR là máy mới có đủ mã.</p>
+<a class="btn" href="https://github.com/hitechcloudvn/2fa/releases">Tải ứng dụng</a><a class="btn o" href="https://github.com/hitechcloudvn/2fa">Xem mã nguồn</a></div>
+<div class="trio">
+<div class="ph"><img src="images/danh-sach-toi.png" alt="Danh sách mã, giao diện tối"></div>
+<div class="ph"><img src="images/danh-sach.png" alt="Danh sách mã, giao diện sáng"></div>
+<div class="ph"><img src="images/ket-noi.png" alt="Mã QR để kết nối máy khác"></div>
+</div></div></div></header>
+<main>
+<section class="band" id="ket-noi"><div class="in">
+<h2>Máy đã cài đưa mã sang máy chưa cài</h2>
+<p class="lead">Chung Wi-Fi thì hai máy nối thẳng với nhau. Khác mạng thì đi qua máy chủ kết nối do bạn tự dựng, máy chủ này không đọc được dữ liệu.</p>
+<div class="steps">
+<div><div class="ph"><img src="images/ket-noi.png" alt="Máy đã cài hiện mã QR và mã chữ"></div><h3>Máy cũ hiện mã</h3><p>Một mã QR kèm mã 14 ký tự, hết hạn sau 5 phút.</p></div>
+<div><div class="ph"><img src="images/nhap-ma.png" alt="Máy mới nhập mã"></div><h3>Máy mới quét hoặc gõ</h3><p>Máy không có camera thì gõ mã chữ.</p></div>
+<div><div class="ph"><img src="images/so-ma.png" alt="Hai máy hiện cùng sáu chữ số"></div><h3>So sáu chữ số</h3><p>Trùng nhau thì đồng ý trên cả hai máy.</p></div>
+<div><div class="ph"><img src="images/danh-sach.png" alt="Tài khoản đã có trên máy mới"></div><h3>Đồng bộ từ đó</h3><p>Sửa ở máy này, máy kia đổi theo ngay.</p></div>
+</div></div></section>
+<section class="band tint"><div class="in desk">
+<img src="images/may-tinh.png" alt="Bản máy tính, giao diện tối">
+<div><h2>Một ứng dụng cho mọi máy</h2>
+<ul class="lead"><li>Android, iOS, Windows, macOS, Linux. Bản HarmonyOS đã có mã, chưa dựng thử.</li><li>Máy tính có thể tự làm trạm đồng bộ cho cả nhà hoặc văn phòng, không cần máy chủ.</li><li>16 ngôn ngữ, giao diện sáng, tối và đen tuyền.</li><li>Gõ vài chữ, nhấn Enter là chép xong mã.</li></ul></div>
+</div></section>
+<section class="band" id="tinh-nang"><div class="in">
+<h2>Chuyển đến dễ, rời đi cũng dễ</h2>
+<div class="cards">
+<div><h3>Nhập từ ứng dụng khác</h3><p>Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords. Microsoft Authenticator và Authy không cho xuất mã, ứng dụng hướng dẫn thiết lập lại từng tài khoản.</p></div>
+<div><h3>Năm loại mã</h3><p>TOTP, HOTP, Steam Guard, mOTP và Yandex Key. Có mã kế tiếp và chỉnh giờ khi đồng hồ máy sai.</p></div>
+<div><h3>Kho đám mây bạn chọn</h3><p>Nextcloud và WebDAV, S3, thư mục Syncthing. Google Drive, OneDrive, Dropbox khi bản dựng có mã đăng ký.</p></div>
+<div><h3>Sao lưu nhiều lớp</h3><p>Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Xuất tệp, xuất QR, hoặc in ra giấy.</p></div>
+<div><h3>Mảnh khôi phục</h3><p>Chia mật khẩu sao lưu cho ba người, hai người ghép lại là mở được. Một mảnh lẻ không cho biết gì.</p></div>
+<div><h3>Kiểm tra bảo mật</h3><p>Chỉ ra khoá yếu, tài khoản trùng và chỗ chưa sao lưu. Có mã dự phòng, tài khoản ẩn và tạo mật khẩu.</p></div>
+</div>
+<div class="gal" id="gal" tabindex="0" aria-label="Ảnh màn hình"></div>
+<div class="bar"><button id="prev" aria-label="Ảnh trước">←</button><button id="next" aria-label="Ảnh sau">→</button></div>
+</div></section>
+<section class="band blue" id="bao-mat"><div class="in">
+<h2>Máy chủ không có gì để lộ</h2>
+<div class="def">
+<div><h3>Trên máy</h3><p>Kho mã hoá AES-256-GCM. Mật khẩu ứng dụng đi qua Argon2id, khoá trong máy bị gỡ khi bạn đặt mật khẩu.</p></div>
+<div><h3>Giữa hai máy</h3><p>Khoá X25519 dùng một lần, mã hoá đầu cuối, so sáu chữ số để loại người đứng giữa.</p></div>
+<div><h3>Ở nơi đồng bộ</h3><p>Dữ liệu mã hoá trước khi rời máy. Máy chủ kết nối còn thêm lớp khoá nhóm 256 bit mà nó không có.</p></div>
+<div><h3>Nói thẳng về giới hạn</h3><p>Không chống được máy đã nhiễm mã độc hoặc trang web giả. Mã nguồn do nhóm tự rà soát, chưa có bên thứ ba kiểm định.</p></div>
+</div></div></section>
+<section class="band" id="tai-ve"><div class="in">
+<h2>Tải về</h2>
+<p class="lead">Mọi bản nằm ở trang <a href="https://github.com/hitechcloudvn/2fa/releases">Releases</a>, kèm mã kiểm tra SHA-256.</p>
+<table><tr><th>Android 7 trở lên</th><td>Tệp APK</td></tr><tr><th>Windows 10, 11</th><td>Tệp ZIP, giải nén rồi chạy</td></tr><tr><th>macOS 12 trở lên</th><td>Tệp ZIP</td></tr><tr><th>Linux x64</th><td>Tệp tar.gz</td></tr><tr><th>iOS 15 trở lên</th><td>Dựng từ mã nguồn, cần tài khoản Apple Developer</td></tr></table>
+</div></section>
+</main>
+<footer class="band blue"><div class="in"><span>HiTechCloud 2FA 1.2.0</span><a href="https://github.com/hitechcloudvn/2fa/blob/v1.2.0/docs/HUONG-DAN.md">Hướng dẫn sử dụng</a><a href="https://github.com/hitechcloudvn/2fa/blob/v1.2.0/docs/BAO-MAT.md">Tài liệu bảo mật</a><span>Ảnh màn hình dùng tài khoản mẫu.</span></div></footer>
+<script>
+{
+const g=document.getElementById('gal');
+g.innerHTML=[['phong-to','Phóng to mã'],['chon-nhieu','Chọn nhiều tài khoản'],['kiem-tra','Kiểm tra bảo mật'],['chia-manh','Mảnh khôi phục'],['mat-khau','Tạo mật khẩu'],['thiet-bi','Thiết bị của bạn'],['nhap','Nhập từ ứng dụng khác'],['xuat','Xuất và chuyển mã'],['gon','Danh sách gọn, nền đen'],['tieng-nhat','Tiếng Nhật'],['cai-dat','Cài đặt']].map(([f,t])=>`<figure><div class="ph"><img src="images/${f}.png" alt="${t}"></div><figcaption>${t}</figcaption></figure>`).join('');
+const go=d=>g.scrollBy({left:d*g.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
+g.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}};
+}
+</script>
+</body></html>

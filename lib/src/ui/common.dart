@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/backup.dart';
 import '../data/settings.dart';
 import '../data/sync.dart';
 import '../data/vault.dart';
+import '../platform/bridge.dart';
 import '../platform/device.dart';
 
 /// Các dịch vụ dùng chung, truyền xuống cây giao diện.
@@ -50,18 +52,21 @@ extension AppContext on BuildContext {
 /// Thông báo lỗi để đọc được, không lộ chi tiết kỹ thuật.
 String describeError(BuildContext context, Object e) => switch (e) {
       final FormatException f => f.message,
-      WrongPasswordException() || RemoteException() || RemoteConflict() => '$e',
+      WrongPasswordException() || RemoteException() || RemoteConflict() || PairingRefused() || PairingExpired() => '$e',
       _ => context.l10n.errorUnknown('$e'),
     };
 
 DateTime Function() clockOf(Settings s) =>
     () => DateTime.now().add(Duration(milliseconds: s.clockOffset));
 
+String formatTime(BuildContext context, DateTime t) =>
+    DateFormat.yMd(Localizations.localeOf(context).toString()).add_Hm().format(t);
+
 Timer? _clipboardTimer;
 
 /// Chép mã, rồi xoá khỏi bộ nhớ tạm sau thời gian đã đặt nếu nội dung chưa bị thay.
 Future<void> copyCode(Settings settings, String code) async {
-  await Clipboard.setData(ClipboardData(text: code));
+  await Bridge.copySecret(code, settings.clearClipboard);
   _clipboardTimer?.cancel();
   if (settings.clearClipboard == 0) return;
   _clipboardTimer = Timer(Duration(seconds: settings.clearClipboard), () async {
@@ -89,26 +94,56 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
     ) ??
     false;
 
-/// Hỏi mật khẩu. [check] trả về thông báo lỗi, hoặc null nếu chấp nhận.
+/// Hỏi một dòng chữ. Trả về null nếu huỷ hoặc để trống.
+Future<String?> askText(BuildContext context, {required String title, required String label, String? body, String? help, String initial = ''}) async {
+  final field = TextEditingController(text: initial);
+  final text = await showDialog<String>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title),
+      content: SizedBox(
+        width: 380,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 16, children: [
+          if (body != null) Text(body),
+          TextField(
+              controller: field,
+              autofocus: true,
+              decoration: InputDecoration(labelText: label, helperText: help, helperMaxLines: 3),
+              onSubmitted: (s) => Navigator.pop(c, s)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(c, field.text), child: Text(c.l10n.save)),
+      ],
+    ),
+  );
+  return text == null || text.trim().isEmpty ? null : text.trim();
+}
+
+/// Độ dài tối thiểu của mọi mật khẩu đặt trong ứng dụng.
+const minPassword = 8;
+
+/// Hỏi mật khẩu. [check] trả về thông báo lỗi, hoặc null nếu chấp nhận. [abandonable] cho phép bấm Huỷ
+/// khi đang tính, dùng khi [check] chỉ đọc chứ không thay đổi gì.
 Future<String?> askPassword(
   BuildContext context, {
   required String title,
   String? body,
   bool create = false,
-  int minLength = 8,
   Future<String?> Function(String)? check,
+  bool abandonable = false,
 }) =>
     showDialog<String>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => _PasswordDialog(title, body, create, minLength, check));
+        builder: (_) => _PasswordDialog(title, body, create, check, abandonable));
 
 class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog(this.title, this.body, this.create, this.minLength, this.check);
+  const _PasswordDialog(this.title, this.body, this.create, this.check, this.abandonable);
   final String title;
   final String? body;
-  final bool create;
-  final int minLength;
+  final bool create, abandonable;
   final Future<String?> Function(String)? check;
 
   @override
@@ -132,13 +167,17 @@ class _PasswordDialogState extends State<_PasswordDialog> {
     final l = context.l10n, text = _first.text;
     String? error;
     if (text.isEmpty) return;
-    if (widget.create && text.length < widget.minLength) {
-      error = l.passwordTooShort(widget.minLength);
+    if (widget.create && text.length < minPassword) {
+      error = l.passwordTooShort(minPassword);
     } else if (widget.create && text != _second.text) {
       error = l.passwordMismatch;
     } else if (widget.check != null) {
       setState(() => _busy = true);
-      error = await widget.check!(text);
+      try {
+        error = await widget.check!(text);
+      } on Object catch (e) {
+        if (mounted) error = describeError(context, e);
+      }
       if (!mounted) return;
     }
     if (error == null) return Navigator.pop(context, text);
@@ -170,7 +209,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(onPressed: _busy && !widget.abandonable ? null : () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l.ok),
@@ -216,15 +255,38 @@ class _PasswordFieldState extends State<PasswordField> {
       );
 }
 
-/// Xác nhận lại người dùng trước khi lộ khoá. Không hỏi nếu ứng dụng không đặt khoá.
+/// Xác nhận lại người dùng trước khi lộ khoá hoặc xoá hẳn. Không hỏi nếu ứng dụng không đặt khoá.
 Future<bool> reauthenticate(BuildContext context) async {
-  final v = context.services.vault, l = context.l10n;
+  final v = context.services.vault, s = context.services.settings, l = context.l10n;
   if (!v.hasLock) return true;
   if (v.deviceAuth && await v.withoutAutoLock(() => v.device.authenticate(l.authReason))) return true;
   if (!v.hasPassword || !context.mounted) return false;
-  return await askPassword(context,
-          title: l.confirmItsYou, check: (p) async => await v.checkPassword(p) ? null : l.wrongPassword) !=
-      null;
+  return await askPassword(context, title: l.confirmItsYou, check: (p) async {
+        if (s.retryIn > Duration.zero) return l.retryIn(formatWait(s.retryIn));
+        if (await v.checkPassword(p)) {
+          s.passwordAccepted();
+          return null;
+        }
+        if (await countFailure(v, s)) return null;
+        return l.wrongPassword;
+      }) !=
+      null &&
+      v.status == VaultStatus.unlocked;
+}
+
+/// Ghi nhận một lần nhập sai. Trả về true nếu đã quá số lần cho phép và kho vừa bị xoá.
+Future<bool> countFailure(Vault v, Settings s) async {
+  s.passwordFailed();
+  if (!s.wipeAfterFailures || s.failures < Settings.wipeLimit) return false;
+  await v.wipe();
+  s.passwordAccepted();
+  return true;
+}
+
+/// 75 giây thành `1:15`.
+String formatWait(Duration d) {
+  final s = (d.inMilliseconds / 1000).ceil();
+  return '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}';
 }
 
 /// Trang có nội dung ở giữa, rộng tối đa 640 để dễ đọc trên màn hình lớn.
@@ -260,7 +322,8 @@ class Section extends StatelessWidget {
             ),
           Material(
             color: context.colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(18),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20), side: BorderSide(color: context.colors.outlineVariant)),
             clipBehavior: Clip.antiAlias,
             child: Column(children: children),
           ),

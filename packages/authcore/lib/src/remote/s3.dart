@@ -39,7 +39,7 @@ class S3Store implements RemoteStore {
     final r = await send(_client, _signed('GET', const []), accept: {404});
     if (r.statusCode == 404) {
       // Thiếu tệp là bình thường ở lần đầu, thiếu bucket thì phải báo.
-      if (r.body.contains('NoSuchBucket')) throw RemoteException(tr('Không có bucket "$bucket"', 'There is no bucket "$bucket"'), status: 404);
+      if (r.body.contains('NoSuchBucket')) throw RemoteException(tr('Không có bucket "{0}"', 'There is no bucket "{0}"', [bucket]), status: 404);
       return null;
     }
     return RemoteBlob(r.bodyBytes, revision: r.headers['etag']);

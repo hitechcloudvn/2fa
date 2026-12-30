@@ -6,6 +6,7 @@ import 'package:pasteboard/pasteboard.dart';
 import '../platform/bridge.dart';
 import '../platform/qr_image.dart';
 import 'common.dart';
+import 'devices_page.dart';
 import 'edit_page.dart';
 import 'import_page.dart';
 import 'review_page.dart';
@@ -39,6 +40,7 @@ Future<void> showAddSheet(BuildContext context) {
             item(Icons.keyboard_outlined, l.enterKey, l.enterKeyHint, () => context.push(const EditPage())),
             item(Icons.image_outlined, l.fromImage, l.fromImageHint, () => imageAndAdd(context)),
             item(Icons.content_paste, l.fromClipboard, l.fromClipboardHint, () => pasteAndAdd(context)),
+            item(Icons.devices_outlined, l.pairTitle, l.pairHint, () => context.push(const DevicesPage())),
             item(Icons.file_download_outlined, l.importFromOther, l.importHint, () => context.push(const ImportPage())),
             const SizedBox(height: 12),
           ]),
@@ -55,8 +57,19 @@ Future<void> scanAndAdd(BuildContext context) async {
     if (text != null && context.mounted) await addFromText(context, text);
     return;
   }
-  final accounts = await context.push<List<Account>>(const ScanPage());
-  if (accounts != null && context.mounted) await addAccounts(context, accounts);
+  final found = await context.push<Object>(const ScanPage());
+  if (!context.mounted) return;
+  if (found is String) return addFromText(context, found);
+  if (found is List<Account>) await addAccounts(context, found);
+}
+
+/// Quét một mã QR và trả về nội dung nếu [accept] nhận.
+Future<String?> scanText(BuildContext context, bool Function(String) accept) async {
+  if (!isOhos) return await context.push<Object>(ScanPage(accept: accept)) as String?;
+  final text = await context.services.vault.withoutAutoLock(Bridge.scan);
+  if (text == null || accept(text)) return text;
+  if (context.mounted) context.toast(context.l10n.wrongQr);
+  return null;
 }
 
 Future<void> imageAndAdd(BuildContext context) async {
@@ -94,6 +107,8 @@ Future<void> pasteAndAdd(BuildContext context) async {
 /// Thêm từ nội dung mã QR hoặc văn bản. [review] buộc người dùng xem lại, dùng cho liên kết mở từ
 /// ứng dụng khác.
 Future<void> addFromText(BuildContext context, String text, {bool review = false}) async {
+  // Mã ghép máy lọt vào đây khi người dùng quét nhầm chỗ: dẫn sang đúng chỗ, vẫn phải so mã và đồng ý.
+  if (PairingOffer.looksLike(text) && !review) return joinDevice(context, code: text);
   final List<Account> accounts;
   try {
     if (isMigrationUri(text)) {

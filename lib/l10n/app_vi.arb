@@ -436,7 +436,6 @@
   "lockedBody": "Mở khoá để xem mã xác thực.",
   "unlock": "Mở khoá",
   "useDeviceUnlock": "Dùng khoá của máy",
-  "welcomeBody": "Mã xác thực hai lớp cho mọi tài khoản. Lưu mã hoá trên máy, không cần đăng ký, chỉ đồng bộ khi bạn bật.",
   "start": "Bắt đầu",
   "startNew": "Bắt đầu mới",
   "restoreFromFile": "Khôi phục từ tệp sao lưu",
@@ -467,5 +466,512 @@
         "type": "String"
       }
     }
-  }
+  },
+  "select": "Chọn nhiều",
+  "selectedCount": "Đã chọn {count}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setTags": "Gắn nhãn",
+  "setTagsBody": "Thêm nhãn cho {count} tài khoản đã chọn.",
+  "@setTagsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashManyTitle": "Chuyển {count} tài khoản vào thùng rác?",
+  "@trashManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedManyToTrash": "Đã chuyển {count} tài khoản vào thùng rác",
+  "@movedManyToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enlarge": "Phóng to mã",
+  "tapToCopy": "Chạm vào mã để chép",
+  "recovery": "Mã dự phòng",
+  "recoveryLeft": "Còn {left}/{total} mã",
+  "@recoveryLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryHelp": "Mã dùng một lần để đăng nhập khi không có điện thoại. Dịch vụ cấp khi bạn bật xác thực hai lớp. Mã được mã hoá cùng tài khoản và đi theo bản sao lưu.",
+  "recoveryEmpty": "Chưa lưu mã dự phòng nào",
+  "recoveryAdd": "Thêm mã",
+  "recoveryPaste": "Dán các mã vào đây, mỗi dòng một mã",
+  "recoveryUse": "Chạm để chép và đánh dấu đã dùng",
+  "recoveryUsed": "Đã dùng",
+  "recoveryCopied": "Đã chép và đánh dấu đã dùng",
+  "recoveryClear": "Xoá tất cả mã dự phòng",
+  "recoveryClearBody": "Các mã dự phòng của tài khoản này sẽ bị xoá khỏi ứng dụng.",
+  "health": "Kiểm tra bảo mật",
+  "healthGood": "Mọi thứ đều ổn",
+  "healthTodo": "Còn {count} việc nên làm",
+  "@healthTodo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthGoodBody": "Mã của bạn được khoá, có bản sao và không có khoá yếu.",
+  "healthTodoBody": "Làm nốt các mục bên dưới để không mất mã và không ai xem trộm được.",
+  "hLock": "Khoá ứng dụng",
+  "hLockOk": "Cần mật khẩu hoặc khoá của máy để mở",
+  "hLockBad": "Ai cầm máy đang mở cũng xem được mã",
+  "hBackup": "Sao lưu tự động",
+  "hBackupBad": "Chưa bật, dễ mất mã khi có sự cố",
+  "hBackupOld": "Chưa có bản nào trong 30 ngày qua",
+  "hCopy": "Bản sao ở nơi khác",
+  "hCopyOk": "Đang đồng bộ hoặc đã xuất tệp gần đây",
+  "hCopyBad": "Bật đồng bộ hoặc xuất một tệp, phòng khi mất máy",
+  "hScreen": "Chặn chụp màn hình",
+  "hScreenBad": "Ứng dụng khác có thể chụp được mã",
+  "hWeak": "Độ mạnh của khoá",
+  "hWeakOk": "Không có khoá ngắn bất thường",
+  "hWeakBad": "{count} tài khoản dùng khoá quá ngắn. Hãy tắt rồi bật lại xác thực hai lớp ở dịch vụ: {names}",
+  "@hWeakBad": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "hDup": "Tài khoản trùng",
+  "hDupOk": "Không có",
+  "hDupBad": "Các tài khoản dùng chung một khoá: {names}",
+  "@hDupBad": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "hRecovery": "Mã dự phòng",
+  "hRecoveryOk": "Mọi tài khoản đều còn mã dự phòng",
+  "hRecoveryBad": "{count} tài khoản chưa lưu mã dự phòng. Không bắt buộc, nhưng sẽ cứu bạn khi mất máy.",
+  "@hRecoveryBad": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history": "Các bản sao lưu trên máy",
+  "historyBody": "Quay lại một ngày trước đó",
+  "historyEmpty": "Chưa có bản nào",
+  "historyHelp": "Khôi phục sẽ gộp với tài khoản đang có. Tài khoản đã xoá sống lại, bản sửa mới hơn được giữ.",
+  "sizeKb": "{size} KB",
+  "@sizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "accent": "Màu nhấn",
+  "accentOcean": "Xanh HiTechCloud",
+  "accentJade": "Ngọc bích",
+  "accentViolet": "Tím",
+  "accentRose": "Hồng đất",
+  "accentGraphite": "Than chì",
+  "pureBlack": "Nền đen tuyền",
+  "pureBlackBody": "Cho giao diện tối, tiết kiệm pin trên màn hình OLED",
+  "compact": "Danh sách gọn",
+  "compactBody": "Mỗi tài khoản một hàng, xem được nhiều mã hơn",
+  "retryIn": "Sai quá nhiều lần. Thử lại sau {time}.",
+  "@retryIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "failedTitle": "Không mở được dữ liệu",
+  "failedBody": "Dữ liệu vẫn còn trên máy và chưa bị thay đổi. Hãy thử lại, hoặc khởi động lại máy.\n\n{error}",
+  "@failedBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Thử lại",
+  "replaceTitle": "Bỏ dữ liệu cũ?",
+  "replaceBody": "Khoá của dữ liệu cũ sẽ bị thay, nên sau này không mở lại được nữa. Chỉ tiếp tục khi bạn đã có bản sao lưu.",
+  "continueAnyway": "Vẫn tiếp tục",
+  "runningTitle": "HiTechCloud 2FA đang mở",
+  "runningBody": "Hãy dùng cửa sổ đang mở. Mở hai cửa sổ cùng lúc có thể làm mất dữ liệu.",
+  "point1": "Lưu mã hoá trên máy, không cần tài khoản",
+  "point2": "Chuyển từ Google, Aegis, 2FAS, Bitwarden và nhiều ứng dụng khác",
+  "point3": "Sao lưu và đồng bộ mã hoá đầu cuối, chỉ khi bạn bật",
+  "welcomeShort": "Mã xác thực hai lớp cho mọi tài khoản của bạn.",
+  "manageTags": "Quản lý nhãn",
+  "renameTag": "Đổi tên nhãn",
+  "noTags": "Chưa có nhãn nào",
+  "manageTagsHelp": "Chạm để đổi tên. Đổi trùng tên nhãn khác sẽ gộp hai nhãn làm một.",
+  "deleteTag": "Bỏ nhãn “{name}”?",
+  "@deleteTag": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTagBody": "Các tài khoản mang nhãn này vẫn giữ nguyên.",
+  "deleteTagAction": "Bỏ nhãn",
+  "accountCount": "{count} tài khoản",
+  "@accountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activity": "Nhật ký bảo mật",
+  "activityBody": "Lần nhập sai mật khẩu, lần xuất mã, thay đổi khoá",
+  "activityEmpty": "Chưa có gì để ghi",
+  "activityHelp": "Chỉ lưu trên máy này, mã hoá cùng dữ liệu. Nếu thấy việc bạn không làm, hãy đổi mật khẩu ứng dụng và thiết lập lại 2FA ở các dịch vụ quan trọng.",
+  "evFailedUnlock": "Nhập sai mật khẩu {count} lần",
+  "@evFailedUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evLockChanged": "Đổi cách khoá ứng dụng",
+  "evExported": "Xuất {count} tài khoản ra tệp có mật khẩu",
+  "@evExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evExportedPlain": "Xuất {count} tài khoản không mã hoá",
+  "@evExportedPlain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evQrShown": "Hiện mã QR của {name}",
+  "@evQrShown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evImported": "Nhập {count} tài khoản",
+  "@evImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evRestored": "Khôi phục {count} tài khoản từ bản sao lưu",
+  "@evRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evDeleted": "Xoá hẳn {count} tài khoản",
+  "@evDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evSyncOn": "Bật đồng bộ với {name}",
+  "@evSyncOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evSyncOff": "Tắt đồng bộ",
+  "evBackupPassword": "Đổi mật khẩu sao lưu",
+  "printSheet": "Bản in giấy (HTML)",
+  "printSheetBody": "Mã QR, khoá và mã dự phòng để in rồi cất vào két",
+  "printTitle": "HiTechCloud 2FA, bản in ngày {date}",
+  "@printTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "printWarning": "Ai cầm tờ giấy này đều tạo được mã đăng nhập của bạn. In xong hãy xoá tệp và cất giấy ở nơi có khoá.",
+  "minimizeOnCopy": "Thu nhỏ sau khi chép",
+  "minimizeOnCopyBody": "Quay lại ngay ứng dụng đang đăng nhập",
+  "grouping": "Cách chia nhóm mã",
+  "groupNone": "Không chia",
+  "yandexPinHelp": "Mã PIN bạn đặt khi bật Yandex Key",
+  "commonServers": "Địa chỉ có sẵn",
+  "shortcuts": "Phím tắt",
+  "copyFirst": "Chép mã của kết quả đầu tiên",
+  "devices": "Thiết bị của bạn",
+  "pairTitle": "Kết nối thiết bị",
+  "pairHint": "Quét mã QR hoặc nhập mã, qua Wi-Fi hoặc Internet",
+  "pairFooter": "Dữ liệu được mã hoá đầu cuối. Hai máy cùng hiện một mã sáu số để bạn so trước khi đồng ý.",
+  "pairFromOther": "Lấy từ máy đã cài",
+  "inviteTitle": "Hiện mã trên máy này",
+  "inviteBody": "Máy kia quét mã QR hoặc nhập mã",
+  "joinTitle": "Quét hoặc nhập mã của máy kia",
+  "joinBody": "Khi mã đang hiện trên máy kia",
+  "joinHelp": "Trên máy đã cài, mở Thiết bị của bạn rồi chọn Hiện mã trên máy này.",
+  "enterCode": "Mã kết nối",
+  "inviteHelp": "Trên máy kia, chọn Kết nối thiết bị rồi quét mã này. Tài khoản của hai máy sẽ được gộp lại.",
+  "sendToDevice": "Gửi sang máy khác",
+  "sendHelp": "Quét mã này trên máy kia để nhận {count} tài khoản. Máy kia không gửi lại gì.",
+  "@sendHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orType": "hoặc nhập mã",
+  "viaWifi": "Cùng mạng Wi-Fi",
+  "viaInternet": "Qua Internet",
+  "expiresIn": "Còn {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteExpired": "Mã đã hết hạn mà chưa có máy nào kết nối.",
+  "preparing": "Đang chuẩn bị",
+  "searching": "Đang tìm máy kia",
+  "wantsToConnect": "{device} muốn kết nối",
+  "@wantsToConnect": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "connectTo": "Kết nối với {device}",
+  "@connectTo": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "compareCode": "Chỉ đồng ý khi máy kia đang hiện đúng mã này. Sau khi đồng ý, máy kia sẽ có mọi khoá được gửi.",
+  "compareCodeJoin": "Chỉ đồng ý khi máy kia là của bạn và đang hiện đúng mã này. Tài khoản trên máy này cũng sẽ được gửi sang đó.",
+  "codesMatch": "Mã trùng nhau, đồng ý",
+  "codesDiffer": "Không trùng, từ chối",
+  "transferring": "Đang chuyển dữ liệu",
+  "waitingOther": "Hãy bấm đồng ý trên máy kia.",
+  "waitingApproval": "Hãy bấm đồng ý trên máy kia nếu máy đó đang hỏi.",
+  "notConnected": "Chưa kết nối được",
+  "sentCount": "Đã gửi {count} tài khoản",
+  "@sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receivedCount": "Nhận thêm {count} tài khoản",
+  "@receivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowInSync": "Hai máy sẽ tự đồng bộ từ bây giờ.",
+  "keepsOwnSync": "Máy này đã có nơi đồng bộ riêng nên giữ nguyên.",
+  "keepInSync": "Luôn đồng bộ các máy",
+  "keepInSyncFooter": "Mọi thay đổi được mã hoá trước khi rời máy. Để đồng bộ qua Internet, dùng máy chủ kết nối hoặc một kho đám mây.",
+  "keepExisting": "Máy kia dùng chung nơi đồng bộ hiện có: {name}",
+  "@keepExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepRelay": "Thêm, sửa hay xoá ở một máy thì máy kia đổi theo ngay, ở bất cứ đâu có mạng",
+  "keepHub": "Máy tính này giữ kho chung. Các máy đồng bộ khi cùng mạng Wi-Fi và ứng dụng này đang mở.",
+  "keepOwnCloud": "Trên máy kia, hãy tự đăng nhập {name} và dùng cùng mật khẩu sao lưu.",
+  "@keepOwnCloud": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepUnavailable": "Cần máy chủ kết nối, kho đám mây, hoặc mời từ một máy tính.",
+  "syncOffBody": "Bật khi kết nối thiết bị, hoặc chọn một kho đám mây ở mục Sao lưu và đồng bộ",
+  "syncRelay": "Máy chủ kết nối",
+  "syncHub": "Trạm đồng bộ trên máy này",
+  "relayServer": "Máy chủ kết nối qua Internet",
+  "relayNone": "Chưa có, hai máy cần chung mạng Wi-Fi",
+  "relayHelp": "Máy chủ chỉ chuyển dữ liệu đã mã hoá. Để trống là không dùng.",
+  "relayBad": "Không thấy máy chủ kết nối ở địa chỉ này",
+  "address": "Địa chỉ",
+  "wrongQr": "Đây không phải loại mã cần quét",
+  "hide": "Ẩn khỏi danh sách",
+  "unhide": "Hiện lại trong danh sách",
+  "hiddenDone": "Đã ẩn {title}",
+  "@hiddenDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "unhidden": "{title} đã hiện lại",
+  "@unhidden": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hiddenAccounts": "Tài khoản ẩn",
+  "hiddenEmpty": "Chưa ẩn tài khoản nào",
+  "hiddenHelp": "Mở bảng thao tác của một tài khoản rồi chọn Ẩn khỏi danh sách. Muốn xem lại phải mở khoá thêm lần nữa.",
+  "shares": "Chia mảnh khôi phục",
+  "sharesBody": "Chia mật khẩu sao lưu cho nhiều người hoặc nhiều nơi cất giữ",
+  "sharesPlan": "Cách chia",
+  "sharesOption": "{total} mảnh, cần {need} mảnh để ghép lại",
+  "@sharesOption": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesHelp": "Từng mảnh riêng lẻ không cho biết gì về mật khẩu. Đủ số mảnh thì lấy lại được mật khẩu, kể cả khi bạn quên.",
+  "sharesMake": "Tạo các mảnh",
+  "sharesOnce": "Cất mỗi mảnh ở một nơi khác nhau. Cần {need} mảnh để ghép lại. Đổi mật khẩu sao lưu thì phải chia lại.",
+  "@sharesOnce": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTitle": "Mảnh {index} trên {total}",
+  "@shareTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePrintHelp": "Đây là một phần mật khẩu sao lưu của HiTechCloud 2FA. Cần {need} mảnh để ghép lại. Hãy cất ở nơi an toàn.",
+  "@sharePrintHelp": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "printOne": "Lưu trang in",
+  "shareText": "Nội dung mảnh",
+  "sharesJoin": "Ghép các mảnh khôi phục",
+  "sharesJoinHelp": "Nhập hoặc quét từng mảnh. Đủ mảnh thì mật khẩu sao lưu sẽ hiện ra.",
+  "sharesProgress": "Đã có {count} trên {need} mảnh",
+  "@sharesProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesFound": "Mật khẩu sao lưu",
+  "sharesFoundHelp": "Dùng mật khẩu này để mở tệp sao lưu hoặc kho đồng bộ.",
+  "passwordMaker": "Tạo mật khẩu",
+  "passwordMakerHelp": "Tạo ngay trên máy, không lưu lại. Đã bỏ các ký tự dễ nhìn nhầm.",
+  "newOne": "Tạo lại",
+  "length": "Độ dài: {count}",
+  "@length": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setLower": "Chữ thường",
+  "setUpper": "Chữ hoa",
+  "setDigits": "Chữ số",
+  "setSymbols": "Ký hiệu",
+  "weak": "Yếu",
+  "good": "Khá",
+  "strong": "Mạnh",
+  "wipeAfter": "Xoá dữ liệu sau {count} lần nhập sai",
+  "@wipeAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wipeAfterBody": "Xoá mọi mã trên máy này. Bản sao lưu đã mã hoá vẫn còn và khôi phục được.",
+  "evPaired": "Kết nối với {device}",
+  "@evPaired": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "evSharesMade": "Chia mảnh khôi phục ({plan})",
+  "@evSharesMade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Chép",
+  "pairDone": "Hoàn tất"
 }

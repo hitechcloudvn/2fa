@@ -13,11 +13,16 @@ import 'add_flow.dart';
 import 'common.dart';
 import 'edit_page.dart';
 import 'export_page.dart';
+import 'health_page.dart';
 import 'import_page.dart';
 import 'reorder_page.dart';
 import 'service_icon.dart';
+import 'hidden_page.dart';
+import 'devices_page.dart';
+import 'password_page.dart';
 import 'settings_page.dart';
 import 'sync_page.dart';
+import 'tags_page.dart';
 import 'trash_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -34,10 +39,20 @@ class _HomePageState extends State<HomePage> {
   late final Timer _timer;
   String? _tag;
 
+  /// Các tài khoản đang chọn. Rỗng là không ở chế độ chọn nhiều.
+  final _picked = <String>{};
+
+  /// Chỉ lượt hiện đầu tiên mới trượt vào, cuộn lại thì hiện ngay.
+  bool _entering = true;
+
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick.value++);
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      // Không ai nhìn thì không vẽ lại.
+      if (TickerMode.valuesOf(context).enabled) _tick.value++;
+    });
+    Timer(const Duration(milliseconds: 900), () => _entering = false);
     _query.addListener(() => setState(() {}));
   }
 
@@ -50,17 +65,44 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  void _pick(Account a) => setState(() => _picked.contains(a.id) ? _picked.remove(a.id) : _picked.add(a.id));
+
+  List<Account> get _chosen => [for (final a in context.services.vault.accounts) if (_picked.contains(a.id)) a];
+
+  Future<void> _tagChosen() async {
+    final l = context.l10n, v = context.services.vault, chosen = _chosen;
+    final text = await askText(context, title: l.setTags, label: l.tags, body: l.setTagsBody(chosen.length), help: l.tagsHelp);
+    if (text == null) return;
+    final tags = parseTags(text);
+    await v.updateAll([for (final a in chosen) a.copyWith(tags: {...a.tags, ...tags}.toList())]);
+    if (mounted) setState(_picked.clear);
+  }
+
+  Future<void> _exportChosen() async {
+    if (!await reauthenticate(context) || !mounted) return;
+    await context.push<void>(TransferPage(only: {..._picked}));
+    if (mounted) setState(_picked.clear);
+  }
+
+  Future<void> _sendChosen() async {
+    if (await inviteDevice(context, only: _chosen) && mounted) setState(_picked.clear);
+  }
+
+  Future<void> _trashChosen() async {
+    if (await trashWithUndo(context, _chosen) && mounted) setState(_picked.clear);
+  }
+
   List<Account> _visible(List<Account> all, Settings s) {
-    final words = _query.text.toLowerCase().split(' ').where((w) => w.isNotEmpty);
+    final words = foldText(_query.text).split(' ').where((w) => w.isNotEmpty);
     final list = [
       for (final a in all)
-        if ((_tag == null || a.tags.contains(_tag)) &&
-            words.every('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}'.toLowerCase().contains))
+        if (!a.hidden && (_tag == null || a.tags.contains(_tag)) &&
+            words.every(foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}').contains))
           a
     ];
     int by(Account a, Account b) => switch (s.sort) {
           SortMode.manual => a.order.compareTo(b.order),
-          SortMode.name => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+          SortMode.name => foldText(a.title).compareTo(foldText(b.title)),
           SortMode.recent => b.lastUsed.compareTo(a.lastUsed),
           SortMode.mostUsed => b.usageCount.compareTo(a.usageCount),
         };
@@ -85,32 +127,42 @@ class _HomePageState extends State<HomePage> {
         const SingleActivator(LogicalKeyboardKey.escape): () {
           _query.clear();
           _focus.unfocus();
+          setState(_picked.clear);
         },
       },
       child: Focus(
         autofocus: true,
-        child: LayoutBuilder(builder: (context, box) {
-          final wide = box.maxWidth >= 900;
-          return Scaffold(
-          drawer: wide ? null : const Drawer(child: _Menu()),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => showAddSheet(context),
-            icon: const Icon(Icons.add),
-            label: Text(l.add),
-          ),
-          body: Row(children: [
-            if (wide) const SizedBox(width: 288, child: Material(child: _Menu(permanent: true))),
-            Expanded(
-              child: SafeArea(
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([s.vault, s.settings]),
-                  builder: (context, _) => _content(context, wide),
+        child: PopScope(
+          canPop: _picked.isEmpty,
+          onPopInvokedWithResult: (_, _) => setState(_picked.clear),
+          child: LayoutBuilder(builder: (context, box) {
+            final wide = box.maxWidth >= 900;
+            return Scaffold(
+              drawer: wide ? null : const Drawer(child: _Menu()),
+              floatingActionButton: _picked.isNotEmpty
+                  ? null
+                  : FloatingActionButton.extended(
+                      onPressed: () => showAddSheet(context),
+                      icon: const Icon(Icons.add),
+                      label: Text(l.add),
+                    ),
+              body: Row(children: [
+                if (wide) ...[
+                  SizedBox(width: 288, child: Material(color: context.colors.surfaceContainerLow, child: const _Menu(permanent: true))),
+                  const VerticalDivider(width: 1),
+                ],
+                Expanded(
+                  child: SafeArea(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([s.vault, s.settings]),
+                      builder: (context, _) => _content(context, wide),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ]),
-        );
-        }),
+              ]),
+            );
+          }),
+        ),
       ),
     );
   }
@@ -121,11 +173,37 @@ class _HomePageState extends State<HomePage> {
     if (_tag != null && !tags.contains(_tag)) _tag = null;
     final list = _visible(all, s.settings);
     final now = clockOf(s.settings);
+    // Thẻ gọn chỉ một hàng nên cần rộng hơn mới chia cột.
+    final cardWidth = s.settings.compact ? 440 : 400, gap = s.settings.compact ? 8.0 : 12.0;
+    _picked.removeWhere((id) => !all.any((a) => a.id == id));
     return CustomScrollView(slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-        sliver: SliverToBoxAdapter(
-          child: _SearchBar(controller: _query, focus: _focus, showMenu: !wide),
+      // Luôn ở trên cùng, để thao tác chọn nhiều và ô tìm kiếm không trôi mất khi cuộn.
+      PinnedHeaderSliver(
+        child: Container(
+          color: context.colors.surface,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: _picked.isNotEmpty
+                ? _PickBar(
+                    count: _picked.length,
+                    onClose: () => setState(_picked.clear),
+                    onAll: () => setState(() => _picked.addAll([for (final a in list) a.id])),
+                    onTag: () => unawaited(_tagChosen()),
+                    onExport: () => unawaited(_exportChosen()),
+                    onSend: () => unawaited(_sendChosen()),
+                    onTrash: () => unawaited(_trashChosen()),
+                  )
+                : _SearchBar(
+                    controller: _query,
+                    focus: _focus,
+                    showMenu: !wide,
+                    // Gõ vài chữ rồi Enter là có mã, không cần rời bàn phím.
+                    onSubmit: () {
+                      if (_query.text.isNotEmpty && list.isNotEmpty) unawaited(copyAccountCode(context, list.first));
+                    },
+                  ),
+          ),
         ),
       ),
       if (tags.isNotEmpty)
@@ -157,13 +235,13 @@ class _HomePageState extends State<HomePage> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           sliver: SliverLayoutBuilder(builder: (context, box) {
-            final columns = (box.crossAxisExtent / 400).floor().clamp(1, 4);
+            final columns = (box.crossAxisExtent / cardWidth).floor().clamp(1, 4);
             // Chia hàng thay vì dùng lưới cố định chiều cao, để cỡ chữ lớn không bị cắt.
             return SliverList.builder(
               itemCount: (list.length + columns - 1) ~/ columns,
               itemBuilder: (context, row) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(spacing: 10, children: [
+                padding: EdgeInsets.only(bottom: gap),
+                child: Row(spacing: gap, children: [
                   for (var i = row * columns; i < (row + 1) * columns; i++)
                     Expanded(
                       child: i >= list.length
@@ -174,7 +252,10 @@ class _HomePageState extends State<HomePage> {
                               tick: _tick,
                               now: now,
                               // Dùng context của trang: context của thẻ mất ngay khi tài khoản bị xoá, kéo theo nút Hoàn tác.
-                              onMenu: () => showAccountMenu(this.context, list[i]),
+                              onMenu: () => showAccountMenu(this.context, list[i], onSelect: () => _pick(list[i])),
+                              onPick: () => _pick(list[i]),
+                              selected: _picked.isEmpty ? null : _picked.contains(list[i].id),
+                              entrance: _entering ? i : null,
                             ),
                     ),
                 ]),
@@ -187,7 +268,8 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.controller, required this.focus, required this.showMenu});
+  const _SearchBar({required this.controller, required this.focus, required this.showMenu, required this.onSubmit});
+  final VoidCallback onSubmit;
   final TextEditingController controller;
   final FocusNode focus;
   final bool showMenu;
@@ -196,8 +278,8 @@ class _SearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n, c = context.colors;
     return Material(
-      color: c.surfaceContainer,
-      borderRadius: BorderRadius.circular(28),
+      color: c.surfaceContainerLow,
+      shape: StadiumBorder(side: BorderSide(color: c.outlineVariant)),
       child: SizedBox(
         height: 54,
         child: Row(children: [
@@ -211,6 +293,7 @@ class _SearchBar extends StatelessWidget {
               controller: controller,
               focusNode: focus,
               textInputAction: TextInputAction.search,
+              onEditingComplete: onSubmit,
               decoration: InputDecoration(
                   hintText: l.search,
                   filled: false,
@@ -223,6 +306,45 @@ class _SearchBar extends StatelessWidget {
             IconButton(tooltip: l.clear, icon: const Icon(Icons.close), onPressed: controller.clear),
           const _SyncButton(),
           const _SortButton(),
+          const SizedBox(width: 6),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Thanh thao tác khi chọn nhiều tài khoản, thay chỗ ô tìm kiếm.
+class _PickBar extends StatelessWidget {
+  const _PickBar(
+      {required this.count, required this.onClose, required this.onAll, required this.onTag, required this.onExport, required this.onSend, required this.onTrash});
+  final int count;
+  final VoidCallback onClose, onAll, onTag, onExport, onSend, onTrash;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n, c = context.colors;
+    return Material(
+      color: Color.alphaBlend(c.primary.withValues(alpha: .12), c.surfaceContainerLow),
+      shape: StadiumBorder(side: BorderSide(color: c.primary.withValues(alpha: .35))),
+      child: SizedBox(
+        height: 54,
+        child: Row(children: [
+          const SizedBox(width: 6),
+          IconButton(tooltip: l.close, icon: const Icon(Icons.close), onPressed: onClose),
+          Expanded(
+              child: Text(l.selectedCount(count),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: context.texts.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
+          IconButton(tooltip: l.selectAll, icon: const Icon(Icons.select_all), onPressed: onAll),
+          IconButton(tooltip: l.sendToDevice, icon: const Icon(Icons.send_to_mobile_outlined), onPressed: onSend),
+          PopupMenuButton<VoidCallback>(
+            tooltip: l.more,
+            onSelected: (go) => go(),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: onTag, child: ListTile(leading: const Icon(Icons.label_outline), title: Text(l.setTags))),
+              PopupMenuItem(value: onExport, child: ListTile(leading: const Icon(Icons.qr_code_2), title: Text(l.transferQr))),
+            ],
+          ),
+          IconButton(tooltip: l.moveToTrash, icon: Icon(Icons.delete_outline, color: c.error), onPressed: onTrash),
           const SizedBox(width: 6),
         ]),
       ),
@@ -271,6 +393,7 @@ class _SortButton extends StatelessWidget {
       onSelected: (v) => switch (v) {
         final SortMode m => s.sort = m,
         'reorder' => context.push(const ReorderPage()),
+        'compact' => s.compact = !s.compact,
         _ => s.hideCodes = !s.hideCodes,
       },
       itemBuilder: (_) => [
@@ -287,6 +410,7 @@ class _SortButton extends StatelessWidget {
           ),
         const PopupMenuDivider(),
         PopupMenuItem(value: 'reorder', child: ListTile(leading: const Icon(Icons.swap_vert), title: Text(l.reorder))),
+        CheckedPopupMenuItem(value: 'compact', checked: s.compact, child: Text(l.compact)),
         CheckedPopupMenuItem(value: 'hide', checked: s.hideCodes, child: Text(l.hideCodes)),
       ],
     );
@@ -327,7 +451,14 @@ class _Menu extends StatelessWidget {
         ),
         item(Icons.file_download_outlined, l.importTitle, () => context.push(const ImportPage())),
         item(Icons.file_upload_outlined, l.exportTitle, () => context.push(const ExportPage())),
+        item(Icons.devices_outlined, l.devices, () => context.push(const DevicesPage())),
         item(Icons.cloud_outlined, l.syncTitle, () => context.push(const SyncPage())),
+        item(Icons.label_outline, l.manageTags, () => context.push(const TagsPage())),
+        item(Icons.verified_user_outlined, l.health, () => context.push(const HealthPage())),
+        item(Icons.password, l.passwordMaker, () => context.push(const PasswordPage())),
+        item(Icons.visibility_off_outlined, l.hiddenAccounts, () async {
+          if (await reauthenticate(context) && context.mounted) await context.push<void>(const HiddenPage());
+        }),
         item(Icons.delete_outline, l.trash, () => context.push(const TrashPage())),
         const Divider(height: 24, indent: 16, endIndent: 16),
         item(Icons.settings_outlined, l.settings, () => context.push(const SettingsPage())),
@@ -348,11 +479,14 @@ class _BackupHint extends StatelessWidget {
     final l = context.l10n, c = context.colors;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
-      decoration: BoxDecoration(color: c.primaryContainer, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+          color: Color.alphaBlend(c.primary.withValues(alpha: .08), c.surfaceContainerLow),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: c.primary.withValues(alpha: .22))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l.backupHintTitle, style: context.texts.titleSmall?.copyWith(color: c.onPrimaryContainer, fontWeight: FontWeight.w600)),
+        Text(l.backupHintTitle, style: context.texts.titleSmall?.copyWith(color: c.onSurface, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
-        Text(l.backupHintBody, style: context.texts.bodySmall?.copyWith(color: c.onPrimaryContainer)),
+        Text(l.backupHintBody, style: context.texts.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         Align(
           alignment: Alignment.centerRight,
           child: Wrap(children: [
