@@ -12,17 +12,19 @@
 
 ## Có gì
 
-**Mã xác thực.** TOTP, HOTP, Steam Guard và mOTP; SHA-1, SHA-256, SHA-512; 6 đến 8 chữ số. Xem trước mã kế tiếp, chạm để chép, tự xoá khỏi bộ nhớ tạm, chỉnh giờ khi đồng hồ của máy chạy sai.
+**Mã xác thực.** TOTP, HOTP, Steam Guard, mOTP và Yandex Key; SHA-1, SHA-256, SHA-512; 6 đến 8 chữ số. Xem trước mã kế tiếp, chạm để chép, tự xoá khỏi bộ nhớ tạm, phóng to hết màn hình, chọn cách chia nhóm số, chỉnh giờ khi đồng hồ của máy chạy sai.
 
 **Thêm tài khoản.** Quét QR bằng camera, đọc QR từ ảnh hoặc từ ảnh chụp màn hình trong bộ nhớ tạm, gõ khoá, mở liên kết `otpauth://`.
 
-**Sắp xếp.** Tìm kiếm, nhãn, ghim, kéo thả, thứ tự theo tên hoặc mức dùng, biểu tượng dịch vụ, thùng rác giữ 30 ngày.
+**Sắp xếp.** Tìm kiếm không cần dấu, nhãn, ghim, chọn nhiều, kéo thả, thứ tự theo tên hoặc mức dùng, biểu tượng dịch vụ, thùng rác giữ 30 ngày.
 
-**Bảo vệ.** Mật khẩu ứng dụng, vân tay, khuôn mặt hoặc mã PIN của máy, tự khoá, ẩn mã, chặn chụp màn hình trên Android và HarmonyOS.
+**Mã dự phòng.** Cất mã dùng một lần của từng dịch vụ ngay cạnh tài khoản, chạm để chép và đánh dấu đã dùng.
 
-**Sao lưu và đồng bộ.** Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày. Đồng bộ nhiều máy qua Google Drive, OneDrive, Dropbox, WebDAV (Nextcloud), S3 hoặc một thư mục trên máy tính.
+**Bảo vệ.** Mật khẩu ứng dụng, vân tay, khuôn mặt hoặc mã PIN của máy, tự khoá, ẩn mã, chặn chụp màn hình trên Android và HarmonyOS. Trang kiểm tra bảo mật chỉ ra khoá yếu, tài khoản trùng, chỗ chưa sao lưu. Nhật ký ghi lại lần nhập sai mật khẩu và lần xuất mã.
 
-Có tiếng Việt và tiếng Anh, giao diện sáng và tối, bố cục riêng cho màn hình rộng, phím tắt trên máy tính.
+**Sao lưu và đồng bộ.** Tự ghi bản sao lưu có mật khẩu, giữ 10 ngày, quay lại ngày nào cũng được. Đồng bộ nhiều máy qua Google Drive, OneDrive, Dropbox, WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology…), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO…) hoặc một thư mục trên máy tính.
+
+16 ngôn ngữ: Việt, Anh, Trung giản thể và phồn thể, Nhật, Hàn, Thái, Indonesia, Hindi, Pháp, Đức, Tây Ban Nha, Bồ Đào Nha, Ý, Nga, Thổ Nhĩ Kỳ. Giao diện sáng, tối, đen tuyền, năm màu nhấn, danh sách gọn, bố cục riêng cho màn hình rộng, phím tắt trên máy tính.
 
 ## Chuyển từ ứng dụng khác
 
@@ -35,7 +37,7 @@ Có tiếng Việt và tiếng Anh, giao diện sáng và tối, bố cục riê
 | Ứng dụng khác | Danh sách `otpauth://` |
 | Microsoft Authenticator, Authy | Hai ứng dụng này **không cho xuất mã**. Ứng dụng hướng dẫn thiết lập lại từng tài khoản |
 
-Chiều ngược lại: xuất mã QR cho Google Authenticator, tệp Aegis JSON, danh sách `otpauth://`.
+Chiều ngược lại: xuất mã QR cho Google Authenticator, tệp Aegis JSON, danh sách `otpauth://`, bản HTML để in ra giấy.
 
 Đăng nhập kiểu "chấp thuận thông báo" của Microsoft dùng giao thức riêng của Microsoft, ứng dụng này không hỗ trợ. Tài khoản Microsoft vẫn dùng được với mã 6 số.
 
@@ -51,6 +53,7 @@ Mật khẩu sao lưu không khôi phục được. HiTechCloud không giữ b�
 ## Dữ liệu được giữ thế nào
 
 - Kho mã hoá bằng AES-256-GCM với khoá ngẫu nhiên 256 bit. Khoá này nằm trong kho khoá của hệ điều hành. Đặt mật khẩu ứng dụng thì khoá được bọc bằng mật khẩu, qua Argon2id (64 MiB).
+- Mở bằng vân tay hoặc khuôn mặt là bước hỏi của ứng dụng, chưa gắn với phần cứng: người có quyền root trên máy có thể vượt qua. Cần mức cao nhất thì đặt mật khẩu ứng dụng và tắt mở bằng khoá của máy.
 - Tệp sao lưu và tệp đồng bộ dùng cùng định dạng, mã hoá trên máy trước khi ghi hoặc gửi. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá.
 - Hai máy cùng sửa thì gộp theo từng tài khoản, bản sửa sau thắng. Xoá ở máy này không bị máy khác đưa trở lại.
 - Ứng dụng chỉ dùng mạng khi bạn bật đồng bộ hoặc bấm chỉnh giờ. Không có thống kê hay quảng cáo.
