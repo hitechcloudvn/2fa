@@ -1,0 +1,3 @@
+otpauth://totp/GitHub:an%40x.vn?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&algorithm=SHA1&digits=6&period=30&codeDisplay=%7B%22pinned%22%3A%20true%2C%20%22trashed%22%3A%20false%2C%20%22tags%22%3A%20%5B%22C%5Cu00f4ng%20vi%5Cu1ec7c%22%5D%2C%20%22note%22%3A%20%22hi%22%7D
+otpauth://totp/Old:x?secret=JBSWY3DPEHPK3PXP&issuer=Old&codeDisplay=%7B%22trashed%22%3A%20true%7D
+otpauth://steam/Steam:g?secret=JBSWY3DPEHPK3PXP&issuer=Steam&algorithm=sha1&digits=5&period=30

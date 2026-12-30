@@ -1,0 +1,193 @@
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'otp.dart';
+
+final _random = Random.secure();
+
+Uint8List randomBytes(int n) =>
+    Uint8List.fromList(List.generate(n, (_) => _random.nextInt(256)));
+
+String newId() => randomBytes(16).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
+/// Một tài khoản 2FA. Bất biến: mọi thay đổi tạo bản mới qua [copyWith] hoặc [edited].
+class Account {
+  Account({
+    String? id,
+    required this.issuer,
+    required this.name,
+    required this.secret,
+    this.type = OtpType.totp,
+    this.algorithm = OtpAlgorithm.sha1,
+    int? digits,
+    int? period,
+    this.counter = 0,
+    this.pin = '',
+    this.note = '',
+    this.tags = const [],
+    this.pinned = false,
+    this.icon,
+    this.order = 0,
+    this.usageCount = 0,
+    this.lastUsed = 0,
+    int? updatedAt,
+    this.deletedAt,
+    this.purged = false,
+  })  : id = id ?? newId(),
+        digits = type == OtpType.steam ? 5 : (type == OtpType.motp ? 6 : (digits ?? 6)),
+        period = type == OtpType.motp ? 10 : (period ?? 30),
+        updatedAt = updatedAt ?? DateTime.now().millisecondsSinceEpoch;
+
+  final String id, issuer, name, pin, note;
+  final Uint8List secret;
+  final OtpType type;
+  final OtpAlgorithm algorithm;
+  final int digits, period, counter;
+  final List<String> tags;
+  final bool pinned;
+
+  /// Tên biểu tượng người dùng chọn. Null nghĩa là tự đoán theo [issuer].
+  final String? icon;
+
+  /// Vị trí khi sắp xếp thủ công.
+  final int order;
+
+  /// Chỉ dùng trên máy này để sắp xếp, không xuất và không đồng bộ.
+  final int usageCount, lastUsed;
+
+  /// Mốc sửa cuối (mili giây), dùng để gộp khi đồng bộ.
+  final int updatedAt;
+
+  /// Mốc đưa vào thùng rác, null nếu đang dùng.
+  final int? deletedAt;
+
+  /// Đã xoá hẳn: chỉ còn dấu vết để máy khác biết mà xoá theo.
+  final bool purged;
+
+  bool get isActive => deletedAt == null && !purged;
+  bool get inTrash => deletedAt != null && !purged;
+  bool get isTimeBased => type != OtpType.hotp;
+  String get title => issuer.isNotEmpty ? issuer : name;
+
+  /// Hai tài khoản trùng khi sinh ra cùng một mã.
+  bool sameSecretAs(Account o) =>
+      type == o.type &&
+      algorithm == o.algorithm &&
+      digits == o.digits &&
+      period == o.period &&
+      pin == o.pin &&
+      base64.encode(secret) == base64.encode(o.secret);
+
+  Account copyWith({
+    String? id,
+    String? issuer,
+    String? name,
+    Uint8List? secret,
+    OtpType? type,
+    OtpAlgorithm? algorithm,
+    int? digits,
+    int? period,
+    int? counter,
+    String? pin,
+    String? note,
+    List<String>? tags,
+    bool? pinned,
+    String? Function()? icon,
+    int? order,
+    int? usageCount,
+    int? lastUsed,
+    int? updatedAt,
+    int? Function()? deletedAt,
+    bool? purged,
+  }) =>
+      Account(
+        id: id ?? this.id,
+        issuer: issuer ?? this.issuer,
+        name: name ?? this.name,
+        secret: secret ?? this.secret,
+        type: type ?? this.type,
+        algorithm: algorithm ?? this.algorithm,
+        digits: digits ?? this.digits,
+        period: period ?? this.period,
+        counter: counter ?? this.counter,
+        pin: pin ?? this.pin,
+        note: note ?? this.note,
+        tags: tags ?? this.tags,
+        pinned: pinned ?? this.pinned,
+        icon: icon != null ? icon() : this.icon,
+        order: order ?? this.order,
+        usageCount: usageCount ?? this.usageCount,
+        lastUsed: lastUsed ?? this.lastUsed,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt != null ? deletedAt() : this.deletedAt,
+        purged: purged ?? this.purged,
+      );
+
+  /// Đánh dấu vừa sửa. Mốc mới luôn lớn hơn mốc cũ kể cả khi đồng hồ máy bị lùi.
+  Account edited() =>
+      copyWith(updatedAt: max(DateTime.now().millisecondsSinceEpoch, updatedAt + 1));
+
+  /// Xoá hẳn: bỏ khoá và mọi thông tin riêng, chỉ giữ [id].
+  Account tombstone() => Account(
+      id: id, issuer: '', name: '', secret: Uint8List(0), updatedAt: updatedAt, deletedAt: deletedAt, purged: true);
+
+  Map<String, Object?> toJson({bool includeUsage = false}) => {
+        'id': id,
+        'issuer': issuer,
+        'name': name,
+        'secret': base64.encode(secret),
+        'type': type.name,
+        'algorithm': algorithm.label,
+        'digits': digits,
+        'period': period,
+        if (type == OtpType.hotp) 'counter': counter,
+        if (pin.isNotEmpty) 'pin': pin,
+        if (note.isNotEmpty) 'note': note,
+        if (tags.isNotEmpty) 'tags': tags,
+        if (pinned) 'pinned': true,
+        'icon': ?icon,
+        'order': order,
+        'updatedAt': updatedAt,
+        'deletedAt': ?deletedAt,
+        if (purged) 'purged': true,
+        if (includeUsage && usageCount > 0) 'usageCount': usageCount,
+        if (includeUsage && lastUsed > 0) 'lastUsed': lastUsed,
+      };
+
+  factory Account.fromJson(Map<String, Object?> j) {
+    final algorithm = OtpAlgorithm.tryParse(j['algorithm'] as String? ?? 'SHA1');
+    final type = OtpType.values.asNameMap()[j['type']];
+    if (algorithm == null || type == null) {
+      throw FormatException('Loại mã không được hỗ trợ: ${j['type']} ${j['algorithm']}');
+    }
+    return Account(
+      id: j['id'] as String,
+      issuer: j['issuer'] as String? ?? '',
+      name: j['name'] as String? ?? '',
+      secret: base64.decode(j['secret'] as String),
+      type: type,
+      algorithm: algorithm,
+      digits: checkDigits(j['digits'] as int? ?? 6),
+      period: checkPeriod(j['period'] as int? ?? 30),
+      counter: j['counter'] as int? ?? 0,
+      pin: j['pin'] as String? ?? '',
+      note: j['note'] as String? ?? '',
+      tags: (j['tags'] as List? ?? const []).cast<String>(),
+      pinned: j['pinned'] as bool? ?? false,
+      icon: j['icon'] as String?,
+      order: j['order'] as int? ?? 0,
+      usageCount: j['usageCount'] as int? ?? 0,
+      lastUsed: j['lastUsed'] as int? ?? 0,
+      updatedAt: j['updatedAt'] as int,
+      deletedAt: j['deletedAt'] as int?,
+      purged: j['purged'] as bool? ?? false,
+    );
+  }
+}
+
+int checkDigits(int d) =>
+    d >= 4 && d <= 10 ? d : throw FormatException('Số chữ số không hợp lệ: $d');
+
+int checkPeriod(int p) =>
+    p >= 1 && p <= 86400 ? p : throw FormatException('Chu kỳ không hợp lệ: $p');

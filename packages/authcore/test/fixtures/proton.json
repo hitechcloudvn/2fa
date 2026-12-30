@@ -1,0 +1,1 @@
+{"version": 1, "entries": [{"id": "1", "content": {"uri": "otpauth://totp/an?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&algorithm=SHA1&digits=6&period=30", "entry_type": "Totp", "name": "an"}, "note": "n"}]}
