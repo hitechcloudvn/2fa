@@ -1,5 +1,18 @@
 # Các phiên bản
 
+## 1.2.1
+
+Bản đầu tiên có tệp cài trên trang Releases, gồm toàn bộ tính năng của [1.1.0 và 1.2.0](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/CHANGELOG.md):
+
+- **Kết nối thiết bị** bằng mã QR hoặc mã gõ tay, **luôn đồng bộ các máy**, gửi riêng vài tài khoản.
+- Chia mảnh khôi phục, tài khoản ẩn, tạo mật khẩu, mã dự phòng, kiểm tra bảo mật, nhật ký, 16 ngôn ngữ.
+- Các bản vá bảo mật của 1.1.0 và 1.2.0.
+
+### Thay đổi so với 1.2.0
+
+- Thêm giấy phép [MIT + NO CLAUDE (MITNC-1.0)](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/LICENSE), hiện cả trong Cài đặt của ứng dụng.
+- Sửa khâu phát hành: tệp cài được gắn vào trang Releases.
+
 ## 1.2.0
 
 Kết nối các máy bằng mã QR hoặc mã gõ tay, và đồng bộ tức thì. Gồm cả toàn bộ thay đổi của 1.1.0, bản chưa từng công bố riêng.
@@ -9,7 +22,7 @@ Kết nối các máy bằng mã QR hoặc mã gõ tay, và đồng bộ tức t
 - **Kết nối thiết bị.** Máy mới lấy dữ liệu từ máy đã cài bằng cách quét QR hoặc gõ mã 14 ký tự. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối.
 - **Luôn đồng bộ các máy.** Sửa ở một máy, máy khác đổi theo ngay. Máy tính có thể tự làm trạm đồng bộ trong mạng nội bộ, không cần máy chủ nào.
 - **Gửi vài tài khoản** sang máy khác mà không gộp dữ liệu.
-- **Máy chủ kết nối** mã nguồn mở, một tệp chạy hoặc một ảnh Docker, để tự dựng.
+- **Máy chủ kết nối** mã nguồn công khai, một tệp chạy hoặc một ảnh Docker, để tự dựng.
 - **Chia mảnh khôi phục.** Chia mật khẩu sao lưu cho nhiều người hoặc nhiều nơi cất giữ.
 - **Tài khoản ẩn**, phải mở khoá thêm một lần mới xem được.
 - **Tạo mật khẩu** ngẫu nhiên ngay trên máy.

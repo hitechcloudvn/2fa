@@ -50,7 +50,7 @@ jobs:
       - run: flutter build linux --release --dart-define-from-file=config/oauth.json
       - run: tar -C build/linux/x64/release/bundle -czf hitechcloud-2fa-linux-x64.tar.gz .
       # Máy chủ kết nối, một tệp chạy duy nhất.
-      - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay
+      - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay LICENSE
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "*.tar.gz" }
   android:
@@ -101,47 +101,52 @@ jobs:
       - uses: ./.github/actions/flutter
       - run: flutter build macos --release --dart-define-from-file=config/oauth.json
       - run: ditto -c -k --keepParent build/macos/Build/Products/Release/*.app hitechcloud-2fa-macos.zip
-      # Chưa ký: cần tài khoản Apple Developer mới cài được lên iPhone.
+      # Chưa ký: phải ký lại bằng tài khoản Apple mới cài được lên iPhone.
       - run: flutter build ios --release --no-codesign --dart-define-from-file=config/oauth.json
-      - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app hitechcloud-2fa-ios-unsigned.zip
+      - run: |
+          mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry hitechcloud-2fa-ios-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: apple, path: "*.zip" }
-  release:
-    name: Bản nháp trên trang Releases
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, linux, android, windows, apple]
+        with:
+          name: apple
+          path: |
+            *.zip
+            *.ipa
+  # Chạy ở mọi lần dựng, để lỗi khâu gom tệp lộ ra trước ngày phát hành.
+  package:
+    name: Gom tệp phát hành
+    needs: [linux, android, windows, apple]
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: tai-ve }
-      - name: Gom tệp, tính mã SHA-256
-        run: |
-          mkdir phat-hanh
-          (cd tai-ve/windows && zip -qr ../../phat-hanh/hitechcloud-2fa-windows-x64.zip .)
-          find tai-ve/linux tai-ve/android tai-ve/apple -type f -exec cp {} phat-hanh/ \;
-          rm -f phat-hanh/anh-man-hinh*
-          # Chỉ lấy phần của phiên bản này trong nhật ký.
-          awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0,"## ")==1{on=index($0,v)==1;next} on' CHANGELOG.md > ghi-chu.md
-          if [ -d tai-ve/android-ky-thu ]; then
-            # Khoá gỡ lỗi mỗi lần dựng một khác: bản sau không cài đè được, phải gỡ ra, tức là mất kho trên máy.
-            (cd phat-hanh && for f in *.apk; do mv "$f" "ky-thu-$f"; done; rm -f *.aab)
-            { echo "> **Tệp Android của bản này ký bằng khoá thử.** Chỉ dùng để cài thử: không cập nhật đè được, muốn lên bản sau phải gỡ ra. Hãy xuất tệp sao lưu trước khi gỡ."; echo; cat ghi-chu.md; } > g && mv g ghi-chu.md
-            echo "LOAI=--prerelease" >> "$GITHUB_ENV"
-          fi
-          (cd phat-hanh && sha256sum * > SHA256SUMS)
+      - run: sh tool/gom-phat-hanh.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: phat-hanh, path: "phat-hanh/", if-no-files-found: error }
+  release:
+    name: Bản nháp trên trang Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: phat-hanh }
       # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
       # Nếu người phát hành đã tạo bản này trên web thì chỉ bổ sung tệp và ghi chú còn thiếu, không ghi đè.
       - run: |
+          LOAI=
+          if ls tep/ky-thu-*.apk >/dev/null 2>&1; then LOAI=--prerelease; fi
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
+            gh release create "$GITHUB_REF_NAME" tep/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
           elif [ "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')" = 0 ]; then
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file ghi-chu.md
             fi
-            gh release upload "$GITHUB_REF_NAME" phat-hanh/*
+            gh release upload "$GITHUB_REF_NAME" tep/*
           fi
-        env:
-          GH_TOKEN: ${{ github.token }}
