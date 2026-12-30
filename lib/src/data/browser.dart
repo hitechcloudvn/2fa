@@ -149,6 +149,7 @@ class BrowserService extends ChangeNotifier implements BrowserLinkHost {
     await vault.record(Event.browser, b.name);
   }
 
+  @override
   Future<void> removeBrowser(String id) async {
     await vault.setLocal(_browsers, [for (final b in browsers) if (b.id != id) b.toJson()]);
     if (browsers.isNotEmpty) return;
@@ -169,6 +170,14 @@ class BrowserService extends ChangeNotifier implements BrowserLinkHost {
       vault.setLocal(_sites, {...sites, host: {...?sites[host], a.id}.toList()});
 
   Future<void> forgetSite(String host) => vault.setLocal(_sites, sites..remove(host));
+
+  @override
+  Future<void> forgetChoice(String host, String account) async {
+    final all = sites, left = [for (final id in all[host] ?? const <String>[]) if (id != account) id];
+    if (!all.containsKey(host)) return;
+    left.isEmpty ? all.remove(host) : all[host] = left;
+    await vault.setLocal(_sites, all);
+  }
 
   @override
   Future<bool> approve(LinkedBrowser b, Account a, String host) async {

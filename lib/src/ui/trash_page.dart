@@ -4,6 +4,7 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 
 import '../data/activity.dart';
+import 'art.dart';
 import 'common.dart';
 import 'service_icon.dart';
 
@@ -64,7 +65,15 @@ class _TrashPageState extends State<TrashPage> {
               ],
             ),
             body: items.isEmpty
-                ? Center(child: Text(l.trashEmpty, style: TextStyle(color: c.onSurfaceVariant)))
+                ? Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(spacing: 14, children: [
+                        const Art(ArtKind.trash),
+                        Text(l.trashEmpty, textAlign: TextAlign.center, style: TextStyle(color: c.onSurfaceVariant)),
+                      ]),
+                    ),
+                  )
                 : PageBody(children: [
                     Section(footer: l.trashFooter, children: [
                       for (final a in items) _row(context, a, picking),

@@ -37,9 +37,11 @@ class AuthenticatorApp extends StatefulWidget {
   /// Liên kết `otpauth://` mở từ ứng dụng khác.
   final Stream<Uri>? links;
 
-  /// Windows đưa liên kết vào tham số dòng lệnh [args]; ứng dụng đang chạy sẵn thì nhận qua [Bridge.listen].
+  /// Windows và Linux đưa liên kết vào tham số dòng lệnh [args]; ứng dụng đang chạy sẵn thì nhận qua [Bridge.listen].
   static Stream<Uri>? systemLinks(List<String> args) {
-    if (Platform.isWindows) return Stream.fromIterable([for (final a in args) if (a.startsWith('otpauth')) ?Uri.tryParse(a)]);
+    if (Platform.isWindows || Platform.isLinux) {
+      return Stream.fromIterable([for (final a in args) if (a.startsWith(RegExp('otpauth|hitechcloud-2fa://'))) ?Uri.tryParse(a)]);
+    }
     return Platform.isAndroid || Platform.isIOS || Platform.isMacOS ? AppLinks().uriLinkStream : null;
   }
 
@@ -94,10 +96,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _browser;
     _quick;
     _status = _vault.status;
-    _links = widget.links?.listen((u) {
-      _pendingLink = u;
-      _openPendingLink();
-    });
+    _links = widget.links?.listen(_open);
     if (hasTray || hasHomeShortcuts) Bridge.listen(_onSystem);
     if (Platform.isAndroid) _onSystem('shared', '');
     if (Platform.isIOS) unawaited(_takeLink());
@@ -143,6 +142,17 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
   Account? _find(String? id) =>
       _vault.status == VaultStatus.unlocked ? _vault.accounts.where((a) => a.id == id && !a.hidden).firstOrNull : null;
 
+  /// Mở một địa chỉ. Đang khoá thì chờ tới khi mở khoá, trừ lệnh khoá.
+  void _open(Uri? link) {
+    if (link?.scheme == 'hitechcloud-2fa' && link?.host == 'lock') {
+      if (_vault.status == VaultStatus.unlocked) unawaited(_vault.lock());
+      if (Platform.isAndroid) unawaited(Bridge.minimize());
+      return;
+    }
+    _pendingLink = link;
+    _openPendingLink();
+  }
+
   /// Việc phần gốc báo sang, xem [Bridge.listen].
   void _onSystem(String event, String text) {
     switch (event) {
@@ -160,8 +170,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         _shared = true;
         _openPendingLink();
       case 'link':
-        _pendingLink = Uri.tryParse(text);
-        _openPendingLink();
+        _open(Uri.tryParse(text));
     }
   }
 
@@ -176,9 +185,14 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
 
   void _syncTray(AppLocalizations l) {
     final wanted = (widget.settings.tray, l.localeName);
-    if (!hasTray || _tray == wanted) return;
+    if (_tray == wanted) return;
     _tray = wanted;
-    unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, lock: l.lockNow, quit: l.trayQuit));
+    if (hasTray) unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, scan: l.fromScreen, password: l.passwordMaker, lock: l.lockNow, quit: l.trayQuit));
+    unawaited(Bridge.setActions([
+      (link: 'hitechcloud-2fa://scan', title: l.scanQr, icon: 'qrcode.viewfinder'),
+      (link: 'hitechcloud-2fa://password', title: l.passwordMaker, icon: 'textformat.abc.dottedunderline'),
+      (link: 'hitechcloud-2fa://lock', title: l.lockNow, icon: 'lock'),
+    ]));
   }
 
   void _applySettings() {
@@ -210,13 +224,16 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     }
     if (link == null) return;
     _pendingLink = null;
-    // Lối tắt trên biểu tượng ứng dụng và tiện ích màn hình chính, xem res/xml/shortcuts.xml và QuickAccess.kt.
+    // Lối tắt trên biểu tượng ứng dụng và tiện ích màn hình chính, xem res/xml/shortcuts.xml, QuickAccess.kt
+    // và tool/dong-goi-deb.sh.
     if (link.scheme == 'hitechcloud-2fa') {
       switch (link.host) {
         case 'copy':
           if (_find(link.pathSegments.firstOrNull) case final a?) unawaited(copyAccountCode(context, a, leave: true));
         case 'scan':
           unawaited(scanAndAdd(context));
+        case 'screen':
+          unawaited(screenAndAdd(context));
         case 'password':
           unawaited(context.push<void>(const PasswordPage()));
       }

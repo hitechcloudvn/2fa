@@ -1,11 +1,14 @@
 import Carbon.HIToolbox
 import Cocoa
 import FlutterMacOS
+import ScreenCaptureKit
+import ServiceManagement
 
 class MainFlutterWindow: NSWindow {
   private var channel: FlutterMethodChannel?
   private var statusItem: NSStatusItem?
-  private var titles = ["", "", ""]
+  /// Chữ trong bảng chọn: mở, quét màn hình, khoá, thoát.
+  private var titles = ["", "", "", ""]
   private var quick: [(id: String, title: String)] = []
   private var hotKey: EventHotKeyRef?
   private var handlerReady = false
@@ -43,13 +46,30 @@ class MainFlutterWindow: NSWindow {
       case "setTray":
         self?.setStatusItem(
           args?["on"] as? Bool ?? false,
-          titles: ["show", "lock", "quit"].map { args?[$0] as? String ?? "" })
+          titles: ["show", "scan", "lock", "quit"].map { args?[$0] as? String ?? "" })
         result(nil)
       case "setQuick":
         let ids = args?["ids"] as? [String] ?? [], names = args?["titles"] as? [String] ?? []
         self?.quick = zip(ids, names).map { (id: $0, title: $1) }
         self?.buildMenu()
         result(nil)
+      case "captureScreen":
+        self?.captureScreen(result)
+      case "autostart":
+        // macOS 12 không có cách này, phần Dart sẽ giấu công tắc đi.
+        if #available(macOS 13.0, *) { result(SMAppService.mainApp.status == .enabled) } else { result(nil) }
+      case "setAutostart":
+        guard #available(macOS 13.0, *) else { return result(false) }
+        do {
+          if call.arguments as? Bool ?? false {
+            try SMAppService.mainApp.register()
+          } else {
+            try SMAppService.mainApp.unregister()
+          }
+          result(true)
+        } catch {
+          result(false)
+        }
       case "keepFolder":
         self?.keepFolder(call.arguments as? String ?? "")
         result(nil)
@@ -75,7 +95,71 @@ class MainFlutterWindow: NSWindow {
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(away), name: NSWorkspace.willSleepNotification, object: nil)
 
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(launched), name: NSApplication.didFinishLaunchingNotification, object: nil)
+
     super.awakeFromNib()
+  }
+
+  /// Khởi động cùng máy thì nằm sẵn trên thanh menu, không bật cửa sổ.
+  @objc private func launched() {
+    let event = NSAppleEventManager.shared().currentAppleEvent
+    if event?.eventID == kAEOpenApplication,
+      event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+    {
+      orderOut(nil)
+    }
+  }
+
+  /// Ảnh PNG của mọi màn hình, không có cửa sổ của ứng dụng. Lần đầu macOS hỏi người dùng có cho xem màn hình không.
+  private func captureScreen(_ result: @escaping FlutterResult) {
+    guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+      return result(FlutterError(code: "denied", message: "Screen recording is not allowed", details: nil))
+    }
+    guard #available(macOS 14.0, *) else {
+      let image =
+        isVisible
+        ? CGWindowListCreateImage(.infinite, .optionOnScreenBelowWindow, CGWindowID(windowNumber), .bestResolution)
+        : CGWindowListCreateImage(.infinite, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
+      return result(Self.png([image].compactMap { $0 }))
+    }
+    Task { @MainActor in
+      do {
+        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        let own = content.applications.filter { $0.processID == getpid() }
+        var images: [CGImage] = []
+        for display in content.displays {
+          let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
+          let setup = SCStreamConfiguration()
+          setup.width = Int(filter.contentRect.width * CGFloat(filter.pointPixelScale))
+          setup.height = Int(filter.contentRect.height * CGFloat(filter.pointPixelScale))
+          setup.showsCursor = false
+          images.append(try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: setup))
+        }
+        result(Self.png(images))
+      } catch {
+        result(FlutterError(code: "denied", message: error.localizedDescription, details: nil))
+      }
+    }
+  }
+
+  /// Xếp các màn hình thành một ảnh, từ trên xuống. Nil khi không có gì.
+  private static func png(_ images: [CGImage]) -> FlutterStandardTypedData? {
+    let width = images.map { $0.width }.max() ?? 0, height = images.reduce(0) { $0 + $1.height }
+    guard
+      let canvas = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+    else { return nil }
+    var y = 0
+    for image in images {
+      canvas.draw(image, in: CGRect(x: 0, y: y, width: image.width, height: image.height))
+      y += image.height
+    }
+    guard let whole = canvas.makeImage(),
+      let data = NSBitmapImageRep(cgImage: whole).representation(using: .png, properties: [:])
+    else { return nil }
+    return FlutterStandardTypedData(bytes: data)
   }
 
   /// Hộp cát chỉ cho vào thư mục người dùng chọn tới khi tắt ứng dụng. Dấu trang này giữ quyền đó cho lần sau.
@@ -102,8 +186,13 @@ class MainFlutterWindow: NSWindow {
 
   @objc private func away() { channel?.invokeMethod("away", arguments: "") }
   @objc private func lockNow() { channel?.invokeMethod("lock", arguments: "") }
+  @objc private func scanScreen() {
+    present()
+    channel?.invokeMethod("link", arguments: "hitechcloud-2fa://screen")
+  }
 
   private func setStatusItem(_ on: Bool, titles: [String]) {
+    self.titles = titles
     guard on else {
       if let item = statusItem { NSStatusBar.system.removeStatusItem(item) }
       statusItem = nil
@@ -114,13 +203,23 @@ class MainFlutterWindow: NSWindow {
     let item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = NSImage(systemSymbolName: "lock.shield", accessibilityDescription: "HiTechCloud 2FA")
     statusItem = item
-    self.titles = titles
     buildMenu()
     setHotKey(true)
   }
 
   private func buildMenu() {
     guard let item = statusItem else { return }
+    let menu = quickMenu()
+    menu.insertItem(withTitle: titles[0], action: #selector(present), keyEquivalent: "", at: quick.isEmpty ? 0 : quick.count + 1).target = self
+    menu.addItem(.separator())
+    menu.addItem(withTitle: titles[3], action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
+    item.menu = menu
+  }
+
+  /// macOS tự thêm các mục mở và thoát.
+  func dockMenu() -> NSMenu? { titles[1].isEmpty ? nil : quickMenu() }
+
+  private func quickMenu() -> NSMenu {
     let menu = NSMenu()
     for account in quick {
       let entry = menu.addItem(withTitle: account.title, action: #selector(copyQuick(_:)), keyEquivalent: "")
@@ -128,11 +227,9 @@ class MainFlutterWindow: NSWindow {
       entry.representedObject = account.id
     }
     if !quick.isEmpty { menu.addItem(.separator()) }
-    menu.addItem(withTitle: titles[0], action: #selector(present), keyEquivalent: "").target = self
-    menu.addItem(withTitle: titles[1], action: #selector(lockNow), keyEquivalent: "").target = self
-    menu.addItem(.separator())
-    menu.addItem(withTitle: titles[2], action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
-    item.menu = menu
+    menu.addItem(withTitle: titles[1], action: #selector(scanScreen), keyEquivalent: "").target = self
+    menu.addItem(withTitle: titles[2], action: #selector(lockNow), keyEquivalent: "").target = self
+    return menu
   }
 
   @objc private func copyQuick(_ sender: NSMenuItem) {

@@ -41,7 +41,7 @@ Future<void> showAddSheet(BuildContext context) {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (canScanCamera) item(Icons.qr_code_scanner, l.scanQr, l.scanQrHint, () => scanAndAdd(context)),
             item(Icons.keyboard_outlined, l.enterKey, l.enterKeyHint, () => context.push(const EditPage())),
-            if (Platform.isWindows) item(Icons.screenshot_monitor, l.fromScreen, l.fromScreenHint, () => screenAndAdd(context)),
+            if (isDesktop) item(Icons.screenshot_monitor, l.fromScreen, l.fromScreenHint, () => screenAndAdd(context)),
             item(Icons.image_outlined, l.fromImage, l.fromImageHint, () => imageAndAdd(context)),
             item(Icons.content_paste, l.fromClipboard, l.fromClipboardHint, () => pasteAndAdd(context)),
             IfNfc(child: item(Icons.nfc, l.nfcRead, l.nfcReadHint, () => tagAndAdd(context))),
@@ -112,7 +112,13 @@ Future<void> addShared(BuildContext context) async {
 
 /// Tìm mã QR đang hiện ở bất cứ đâu trên màn hình. Cửa sổ ứng dụng tự ẩn đi trong lúc chụp.
 Future<void> screenAndAdd(BuildContext context) async {
-  final image = await context.services.vault.withoutAutoLock(Bridge.captureScreen);
+  final Uint8List? image;
+  try {
+    image = await context.services.vault.withoutAutoLock(Bridge.captureScreen);
+  } on PlatformException {
+    if (context.mounted) context.toast(Platform.isMacOS ? context.l10n.screenDeniedMac : context.l10n.screenDenied);
+    return;
+  }
   if (!context.mounted) return;
   final text = image == null ? null : await decodeQrImage(image);
   if (!context.mounted) return;

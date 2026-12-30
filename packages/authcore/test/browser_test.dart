@@ -27,6 +27,10 @@ class Host implements BrowserLinkHost {
   final sites = <String, List<String>>{};
   @override
   Future<void> rememberSite(String host, Account a) async => (sites[host] ??= []).add(a.id);
+  @override
+  Future<void> forgetChoice(String host, String account) async => sites[host]?.remove(account);
+  @override
+  Future<void> removeBrowser(String id) async => list.removeWhere((b) => b.id == id);
   bool agree = true;
   final asked = <String>[];
   @override
@@ -116,6 +120,11 @@ void main() {
     await chrome.ask({'op': 'code', 'host': 'www.kho.example', 'account': host.accounts[2].id});
     j = await chrome.ask({'op': 'list', 'host': 'kho.example'});
     expect([for (final a in j['known'] as List) a['title']], ['Kho nội bộ']);
+    // Chỉ mục do người dùng chọn mới có nút quên, quên xong thì trang thành lạ như trước.
+    expect((j['known'] as List).single['chosen'], isTrue);
+    expect(((await chrome.ask({'op': 'list', 'host': 'github.com'}))['known'] as List).single, isNot(contains('chosen')));
+    expect(await chrome.ask({'op': 'forget', 'host': 'www.kho.example', 'account': host.accounts[2].id}), isEmpty);
+    expect((await chrome.ask({'op': 'list', 'host': 'kho.example'}))['known'], isEmpty);
     // Còn dưới 2 giây thì đưa mã kế tiếp.
     host.time = DateTime.fromMillisecondsSinceEpoch(1800000029000);
     j = await chrome.ask({'op': 'code', 'host': 'github.com', 'account': github['id']});
@@ -133,6 +142,12 @@ void main() {
     expect((await link.handle('/v1/ask', await chrome.question({'op': 'list'}))).$1, 423);
     host.locked = false;
     host.list.clear();
+    expect((await link.handle('/v1/ask', await chrome.question({'op': 'list'}))).$1, 401);
+  });
+
+  test('trình duyệt tự ngắt kết nối: ứng dụng quên nó', () async {
+    expect(await chrome.ask({'op': 'bye'}), isEmpty);
+    expect(host.browsers, isEmpty);
     expect((await link.handle('/v1/ask', await chrome.question({'op': 'list'}))).$1, 401);
   });
 

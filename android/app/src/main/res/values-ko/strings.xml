@@ -5,4 +5,8 @@
     <string name="widget_empty">설정에서 홈 화면에서 코드 가져오기를 켜세요</string>
     <string name="widget_about">계정을 탭하면 코드가 복사됩니다</string>
     <string name="pair_tag">HiTechCloud 2FA로 기기 연결</string>
+    <string name="lock_now">지금 잠그기</string>
+    <string name="widget_codes">자주 쓰는 코드</string>
+    <string name="widget_bar">빠른 버튼</string>
+    <string name="widget_bar_about">QR 코드 스캔, 비밀번호 만들기, 앱 잠금</string>
 </resources>

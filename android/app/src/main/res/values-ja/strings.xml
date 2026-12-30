@@ -5,4 +5,8 @@
     <string name="widget_empty">設定で「ホーム画面からコードを取得」をオンにしてください</string>
     <string name="widget_about">アカウントをタップするとコードをコピーします</string>
     <string name="pair_tag">HiTechCloud 2FA で端末を接続</string>
+    <string name="lock_now">今すぐロック</string>
+    <string name="widget_codes">よく使うコード</string>
+    <string name="widget_bar">クイックボタン</string>
+    <string name="widget_bar_about">QRコードの読み取り、パスワード作成、アプリのロック</string>
 </resources>

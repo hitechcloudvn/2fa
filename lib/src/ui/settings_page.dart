@@ -11,6 +11,7 @@ import '../data/settings.dart';
 import '../platform/bridge.dart';
 import 'account_card.dart';
 import 'activity_page.dart';
+import 'app_icon_tile.dart';
 import 'background_tiles.dart';
 import 'browser_page.dart';
 import 'common.dart';
@@ -176,7 +177,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ('${mod}L', l.lockNow),
           ('$mod,', l.settings),
           ('Esc', l.clear),
-          if (hasTray && context.services.settings.tray) (Platform.isMacOS ? '⌥⌘2' : 'Ctrl+Shift+F2', l.hotkeyOpen),
+          if (hasGlobalKey && context.services.settings.tray) (Platform.isMacOS ? '⌥⌘2' : 'Ctrl+Shift+F2', l.hotkeyOpen),
         ])
           ListTile(title: Text(text), trailing: Text(k, style: TextStyle(fontWeight: FontWeight.w600, color: c.colors.primary))),
       ]),
@@ -299,6 +300,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: Text(l.uiContrastBody),
                 value: s.highContrast,
                 onChanged: (x) => s.highContrast = x),
+            if (hasAppIcons) const AppIconTile(),
             SwitchListTile(
                 secondary: const Icon(Icons.dark_mode_outlined),
                 title: Text(l.pureBlack),

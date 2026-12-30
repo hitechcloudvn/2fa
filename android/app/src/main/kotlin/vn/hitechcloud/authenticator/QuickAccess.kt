@@ -38,12 +38,15 @@ object QuickAccess {
         for (id in m.getAppWidgetIds(ComponentName(c, QuickWidget::class.java))) QuickWidget.draw(c, m, id)
     }
 
-    fun open(c: Context, id: String?): Intent = Intent(c, MainActivity::class.java)
+    fun open(c: Context, id: String?): Intent = go(c, id?.let { "copy/$it" })
+
+    /** Mở ứng dụng để làm [action], đọc ở lib/src/app.dart. */
+    fun go(c: Context, action: String?): Intent = Intent(c, AppActivity::class.java)
         .setAction(Intent.ACTION_VIEW)
-        .apply { if (id != null) data = Uri.parse("hitechcloud-2fa://copy/$id") }
+        .apply { if (action != null) data = Uri.parse("hitechcloud-2fa://$action") }
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private fun updateShortcuts(c: Context) {
+    fun updateShortcuts(c: Context) {
         if (Build.VERSION.SDK_INT < 25) return
         val m = c.getSystemService(ShortcutManager::class.java) ?: return
         val now = items(c).take(minOf(SHORTCUTS, m.maxShortcutCountPerActivity - m.manifestShortcuts.size))
@@ -72,10 +75,13 @@ class QuickWidget : AppWidgetProvider() {
 
         fun draw(c: Context, m: AppWidgetManager, id: Int) {
             val items = QuickAccess.items(c)
-            val height = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            val options = m.getAppWidgetOptions(id)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            // Đủ rộng thì chia hai cột, tên vẫn đọc được.
+            val wide = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= 300
             // Lần đầu có màn hình chính chưa báo kích thước. Mỗi hàng cao 44dp, lề hai đầu 16dp.
-            val fits = if (height == 0) 3 else ((height - 16) / 44).coerceIn(1, rows.size)
-            val v = RemoteViews(c.packageName, R.layout.quick_widget)
+            val fits = (if (height == 0) 3 else ((height - 16) / 44).coerceIn(1, rows.size)) * (if (wide) 2 else 1)
+            val v = RemoteViews(c.packageName, if (wide) R.layout.quick_widget_wide else R.layout.quick_widget)
             rows.forEachIndexed { i, row ->
                 val item = items.getOrNull(i)?.takeIf { i < fits }
                 v.setViewVisibility(row, if (item == null) View.GONE else View.VISIBLE)
@@ -89,7 +95,18 @@ class QuickWidget : AppWidgetProvider() {
             m.updateAppWidget(id, v)
         }
 
-        private fun tap(c: Context, code: Int, intent: Intent): PendingIntent =
+        fun tap(c: Context, code: Int, intent: Intent): PendingIntent =
             PendingIntent.getActivity(c, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+}
+
+/** Hàng nút: quét mã, tạo mật khẩu, khoá ứng dụng. Không có tên tài khoản nào nên không cần bật gì trong Cài đặt. */
+class BarWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+        val v = RemoteViews(c.packageName, R.layout.bar_widget)
+        for ((i, x) in listOf(R.id.scan to "scan", R.id.password to "password", R.id.lock to "lock").withIndex()) {
+            v.setOnClickPendingIntent(x.first, QuickWidget.tap(c, 20 + i, QuickAccess.go(c, x.second)))
+        }
+        ids.forEach { m.updateAppWidget(it, v) }
     }
 }

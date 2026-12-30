@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "इस पेज पर 2FA कोड भरें"
+  },
+  "settings": {
+    "message": "सेटिंग"
+  },
+  "theme": {
+    "message": "थीम"
+  },
+  "themeLight": {
+    "message": "हल्की"
+  },
+  "themeDark": {
+    "message": "गहरी"
+  },
+  "shortcuts": {
+    "message": "कीबोर्ड शॉर्टकट"
+  },
+  "disconnect": {
+    "message": "डिसकनेक्ट करें"
+  },
+  "notConnected": {
+    "message": "अभी कनेक्ट नहीं है"
+  },
+  "themeAuto": {
+    "message": "सिस्टम जैसा"
+  },
+  "bigText": {
+    "message": "बड़ा टेक्स्ट"
+  },
+  "submit": {
+    "message": "कोड भरते ही सबमिट करें"
+  },
+  "submitBody": {
+    "message": "अगर साइट पर सबमिट से पहले कुछ और चुनना हो तो इसे बंद करें।"
+  },
+  "changeShortcuts": {
+    "message": "शॉर्टकट बदलें"
+  },
+  "openPopup": {
+    "message": "एक्सटेंशन खोलें"
+  },
+  "app": {
+    "message": "इस कंप्यूटर का ऐप"
+  },
+  "connected": {
+    "message": "कनेक्ट है"
+  },
+  "forget": {
+    "message": "इस साइट की पसंद भूल जाएँ"
+  },
+  "expired": {
+    "message": "कोड की समय-सीमा खत्म हो गई।"
   }
 }

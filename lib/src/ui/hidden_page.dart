@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'account_card.dart';
 import 'account_menu.dart';
+import 'art.dart';
 import 'common.dart';
 
 /// Các tài khoản không hiện ở danh sách chính. Mở trang này phải xác nhận lại người dùng.
@@ -41,9 +42,10 @@ class _HiddenPageState extends State<HiddenPage> {
         builder: (context, _) {
           final list = [for (final a in s.vault.accounts) if (a.hidden) a];
           return PageBody(children: [
-            if (list.isEmpty)
-              Section(children: [ListTile(leading: const Icon(Icons.visibility_off_outlined), title: Text(l.hiddenEmpty), subtitle: Text(l.hiddenHelp))])
-            else
+            if (list.isEmpty) ...[
+              const Padding(padding: EdgeInsets.only(top: 12, bottom: 20), child: Center(child: Art(ArtKind.hidden))),
+              Section(children: [ListTile(leading: const Icon(Icons.visibility_off_outlined), title: Text(l.hiddenEmpty), subtitle: Text(l.hiddenHelp))]),
+            ] else
               for (final a in list)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),

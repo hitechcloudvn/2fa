@@ -63,6 +63,12 @@ abstract interface class BrowserLinkHost {
   Map<String, List<String>> get sites;
   Future<void> rememberSite(String host, Account a);
 
+  /// Bỏ một lựa chọn đã nhớ cho trang [host].
+  Future<void> forgetChoice(String host, String account);
+
+  /// Trình duyệt tự xin ngắt kết nối.
+  Future<void> removeBrowser(String id);
+
   /// Hỏi người dùng trước khi đưa mã, nếu họ muốn vậy.
   Future<bool> approve(LinkedBrowser b, Account a, String host);
   DateTime now();
@@ -134,19 +140,28 @@ class BrowserLink {
       'list' => _list(site),
       'code' => await _code(b, q['account'] as String, site),
       'add' => await host.addFromPage(b, base64.decode(q['image'] as String)) ? const <String, Object?>{} : const {'error': 'noQr'},
+      'forget' => await _forget(q['account'] as String, site),
+      'bye' => const <String, Object?>{},
       _ => const {'error': 'unsupported'},
     };
     // Khoá trong lúc chờ người dùng trả lời thì thôi.
     if (host.locked) return (423, '');
     // Gắn câu trả lời với đúng câu hỏi, để không ai phát lại một câu trả lời cũ.
-    return (200, await encode(b.key, 'answer|$nonce', answer));
+    final sealed = await encode(b.key, 'answer|$nonce', answer);
+    if (q['op'] == 'bye') await host.removeBrowser(b.id);
+    return (200, sealed);
+  }
+
+  Future<Map<String, Object?>> _forget(String id, String site) async {
+    await host.forgetChoice(site, id);
+    return const {};
   }
 
   Map<String, Object?> _list(String site) {
-    final all = host.accounts, known = {for (final a in accountsFor(site, all, host.sites)) a.id};
+    final all = host.accounts, known = {for (final a in accountsFor(site, all, host.sites)) a.id}, chosen = host.sites[site] ?? const [];
     Map<String, Object?> brief(Account a) => {'id': a.id, 'title': a.title, 'name': a.issuer.isEmpty ? '' : a.name};
     return {
-      'known': [for (final a in all) if (known.contains(a.id)) brief(a)],
+      'known': [for (final a in all) if (known.contains(a.id)) {...brief(a), if (chosen.contains(a.id)) 'chosen': true}],
       'others': [for (final a in all) if (!known.contains(a.id)) brief(a)],
     };
   }

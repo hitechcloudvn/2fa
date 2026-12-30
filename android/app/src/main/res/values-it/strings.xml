@@ -5,4 +5,8 @@
     <string name="widget_empty">Attiva “Ottieni i codici dalla schermata Home” nelle Impostazioni</string>
     <string name="widget_about">Tocca un account per copiarne il codice</string>
     <string name="pair_tag">Collega i dispositivi con HiTechCloud 2FA</string>
+    <string name="lock_now">Blocca ora</string>
+    <string name="widget_codes">Codici frequenti</string>
+    <string name="widget_bar">Pulsanti rapidi</string>
+    <string name="widget_bar_about">Scansiona un codice QR, crea una password, blocca l’app</string>
 </resources>

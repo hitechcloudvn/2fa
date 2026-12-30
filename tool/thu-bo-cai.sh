@@ -6,7 +6,7 @@ T=$(mktemp -d)
 trap 'WINEPREFIX=$T/w wineserver -k 2>/dev/null || true; rm -rf "$T"' EXIT
 export WINEPREFIX="$T/w" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 co="-std=c++17 -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -static -Iwindows/runner tool/thu-khay.cpp windows/runner/desktop.cpp"
-lib="-lwtsapi32 -lgdi32 -ladvapi32 -lshell32"
+lib="-lwtsapi32 -lgdi32 -ladvapi32 -lshell32 -lole32 -luuid"
 mkdir -p "$T/src/data"
 # shellcheck disable=SC2086
 x86_64-w64-mingw32-g++-posix $co -o "$T/thu-khay.exe" $lib &

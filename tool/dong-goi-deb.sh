@@ -6,23 +6,40 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
 app=$T/usr/lib/hitechcloud-2fa id=vn.hitechcloud.authenticator
-mkdir -p "$app" "$T/DEBIAN" "$T/usr/bin" "$T/usr/share/applications" "$T/usr/share/doc/hitechcloud-2fa" "$T/usr/share/icons/hicolor/512x512/apps"
+mkdir -p "$app" "$T/DEBIAN" "$T/usr/bin" "$T/usr/share/applications" "$T/usr/share/doc/hitechcloud-2fa"
 cp -R "$1"/. extension "$app/"
 ln -s ../lib/hitechcloud-2fa/hitechcloud_2fa "$T/usr/bin/hitechcloud-2fa"
 cp LICENSE "$T/usr/share/doc/hitechcloud-2fa/copyright"
-cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png "$T/usr/share/icons/hicolor/512x512/apps/$id.png"
-cat > "$T/usr/share/applications/$id.desktop" <<E
-[Desktop Entry]
+for n in 16 32 64 128 256 512; do
+  mkdir -p "$T/usr/share/icons/hicolor/${n}x$n/apps"
+  cp "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$n.png" "$T/usr/share/icons/hicolor/${n}x$n/apps/$id.png"
+done
+# Mở được liên kết otpauth. Bấm chuột phải vào biểu tượng có các việc hay làm, chữ lấy từ bản dịch của ứng dụng.
+python3 - "$id" > "$T/usr/share/applications/$id.desktop" <<'E'
+import glob, json, sys
+words = {p[13:-4]: json.load(open(p, encoding='utf8')) for p in sorted(glob.glob('lib/l10n/app_*.arb'))}
+names = {'zh': ['zh_CN'], 'zh_Hant': ['zh_TW', 'zh_HK']}
+def text(key, field):
+    print(f"{field}={words['en'][key]}")
+    for lang, w in words.items():
+        for name in names.get(lang, [lang]) if lang != 'en' else []:
+            print(f'{field}[{name}]={w[key]}')
+print("""[Desktop Entry]
 Type=Application
-Name=HiTechCloud 2FA
-Comment=Two-factor authentication codes
-Comment[vi]=Mã xác thực hai lớp
-Exec=hitechcloud-2fa
-Icon=$id
+Name=HiTechCloud 2FA""")
+text('tagline', 'Comment')
+print(f"""Exec=hitechcloud-2fa %u
+Icon={sys.argv[1]}
 Terminal=false
 Categories=Utility;Security;
 Keywords=2fa;otp;totp;authenticator;
-StartupWMClass=$id
+MimeType=x-scheme-handler/otpauth;x-scheme-handler/otpauth-migration;
+StartupWMClass={sys.argv[1]}
+Actions=screen;password;lock;""")
+for action, key in (('screen', 'fromScreen'), ('password', 'passwordMaker'), ('lock', 'lockNow')):
+    print(f'\n[Desktop Action {action}]')
+    text(key, 'Name')
+    print(f'Exec=hitechcloud-2fa hitechcloud-2fa://{action}')
 E
 # Bản glibc cũ nhất chạy được, đọc từ chính các tệp đã dựng.
 glibc=$(find "$app" -type f \( -name '*.so*' -o -name hitechcloud_2fa \) -exec objdump -T {} + | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)

@@ -51,14 +51,14 @@ int main(int argc, char** argv) {
   d.Show();
 #ifdef CHAY
   // Đóng vai ứng dụng đang nằm ở khay, để thử bộ cài thay tệp lúc đang chạy (tool/thu-bo-cai.sh).
-  d.SetTray(true, L"Mở", L"Khoá", L"Thoát");
+  d.SetTray(true, L"Mở", L"Quét", L"Khoá", L"Thoát");
   d.Hide();
   while (!destroyed && WaitMessage()) Pump();
   desktop = nullptr;
   return 0;
 #endif
   Check(IsWindowVisible(w), "hien cua so");
-  d.SetTray(true, L"Mở", L"Khoá", L"Thoát");
+  d.SetTray(true, L"Mở", L"Quét", L"Khoá", L"Thoát");
   SendMessageW(w, WM_CLOSE, 0, 0);
   Check(!IsWindowVisible(w) && !destroyed, "bat khay: dong la an");
   SendMessageW(w, WM_HOTKEY, 1, 0);
@@ -106,12 +106,25 @@ int main(int argc, char** argv) {
     HMENU m = reinterpret_cast<HMENU>(SendMessageW(menu, MN_GETHMENU, 0, 0));
     wchar_t label[64] = {};
     GetMenuStringW(m, 1, label, 64, MF_BYPOSITION);
-    Check(GetMenuItemCount(m) == 7 && !std::wcscmp(label, L"Q&&A (an)"), "bang chon co cac tai khoan");
+    Check(GetMenuItemCount(m) == 8 && !std::wcscmp(label, L"Q&&A (an)"), "bang chon co cac tai khoan");
     for (WPARAM key : {VK_DOWN, VK_DOWN, VK_RETURN}) PostMessageW(menu, WM_KEYDOWN, key, 0);
   });
   SendMessageW(w, WM_APP + 1, 0, WM_RBUTTONUP);
   Check(events == "copy:ma-2;", "chon tai khoan o khay");
   d.Notice(L"Đã chép mã");
+
+  events.clear();
+  SetTimer(w, 7, 300, [](HWND h, UINT, UINT_PTR id, DWORD) {
+    KillTimer(h, id);
+    HWND menu = FindWindowW(L"#32768", nullptr);
+    for (WPARAM key : {VK_DOWN, VK_DOWN, VK_DOWN, VK_DOWN, VK_RETURN}) PostMessageW(menu, WM_KEYDOWN, key, 0);
+  });
+  SendMessageW(w, WM_APP + 1, 0, WM_RBUTTONUP);
+  Check(events == "link:hitechcloud-2fa://screen;", "quet man hinh tu khay");
+
+  // Wine chưa có bảng chọn trên thanh tác vụ, ở đó chỉ xem có sập không.
+  CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  std::printf("%s bang chon tren thanh tac vu\n", Desktop::SetTasks({{L"Quét", L"hitechcloud-2fa://screen"}, {L"Khoá", L"hitechcloud-2fa://lock"}}) ? "dat " : "bo qua");
 
   d.Show();
   SetWindowPos(w, nullptr, 120, 90, 640, 480, SWP_NOZORDER);
@@ -125,9 +138,9 @@ int main(int argc, char** argv) {
   RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\vn.hitechcloud.authenticator");
 
   d.Hide();
-  d.SetTray(false, L"", L"", L"");
+  d.SetTray(false, L"", L"", L"", L"");
   Check(IsWindowVisible(w), "tat khay khi dang an thi hien lai");
-  d.SetTray(true, L"Mở", L"Khoá", L"Thoát");
+  d.SetTray(true, L"Mở", L"Quét", L"Khoá", L"Thoát");
   SendMessageW(w, RegisterWindowMessageW(L"vn.hitechcloud.authenticator.quit"), 0, 0);
   Check(destroyed, "bo cai yeu cau thoat");
   desktop = nullptr;

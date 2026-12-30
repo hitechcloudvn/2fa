@@ -56,8 +56,10 @@ void main() {
     settings = await Settings.load(dir);
     browser = BrowserService(vault, settings);
   });
-  tearDown(() {
+  tearDown(() async {
     browser.dispose();
+    // Tuỳ chọn được ghi ở nền, chờ nó ghi xong rồi mới xoá thư mục.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     dir.deleteSync(recursive: true);
   });
 
@@ -93,6 +95,17 @@ void main() {
     expect(settings.browserLink, isTrue);
     await browser.removeBrowser('a');
     expect([settings.browserLink, browser.browsers], [false, isEmpty]);
+  });
+
+  test('quên một lựa chọn: các tài khoản khác của trang còn nguyên', () async {
+    final [a, b, _] = vault.accounts;
+    await browser.rememberSite('kho.example', a);
+    await browser.rememberSite('kho.example', b);
+    await browser.forgetChoice('kho.example', a.id);
+    expect(browser.sites, {'kho.example': [b.id]});
+    await browser.forgetChoice('la.example', b.id);
+    await browser.forgetChoice('kho.example', b.id);
+    expect(browser.sites, isEmpty);
   });
 
   test('thêm tài khoản từ ảnh chụp trang: chỉ nhận mã 2FA, không tự thêm vào kho', () async {
@@ -135,8 +148,10 @@ void main() {
     expect(r.exitCode, 0);
     // Lượt điền sau nằm trong một phút đã đồng ý nên không hỏi lại; tài khoản khác thì hỏi.
     expect(asked, ['GitHub 127.0.0.1', 'Google 127.0.0.1']);
-    expect(browser.sites.keys, ['127.0.0.1']);
-    expect(browser.browsers.single.name, 'Chromium');
+    // Cuối bài thử, tiện ích bấm quên trang rồi tự ngắt kết nối.
+    expect(browser.sites, isEmpty);
+    expect(vault.activity.where((e) => e.$2 == Event.browser).single.$3, 'Chromium');
+    expect([browser.browsers, settings.browserLink], [isEmpty, false]);
     expect(found, [link]);
   }, skip: Platform.environment['THU_TIEN_ICH'] == null, timeout: const Timeout(Duration(minutes: 2)));
 }

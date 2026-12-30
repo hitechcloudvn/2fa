@@ -116,7 +116,7 @@ class NearTest {
         val c = RuntimeEnvironment.getApplication()
         fun opens(action: String, uri: String, vararg categories: String) = c.packageManager.queryIntentActivities(
             Intent(action, Uri.parse(uri)).setPackage(c.packageName).apply { categories.forEach(::addCategory) }, 0
-        ).any { it.activityInfo.name == MainActivity::class.java.name }
+        ).any { it.activityInfo.name == AppActivity::class.java.name }
         assertTrue(opens("android.nfc.action.NDEF_DISCOVERED", offer))
         assertTrue(opens("android.nfc.action.NDEF_DISCOVERED", "otpauth://totp/a?secret=AAAA"))
         assertFalse(opens(Intent.ACTION_VIEW, offer, Intent.CATEGORY_BROWSABLE))

@@ -1,7 +1,26 @@
-import { accounts, addFromImage, hostOf, linked, LinkError, pair, unlink } from './link.js';
+import { accounts, addFromImage, forget, hostOf, linked, LinkError, pair, unlink } from './link.js';
+import { dress } from './prefs.js';
 
 const t = (key) => chrome.i18n.getMessage(key);
 const main = document.getElementById('main');
+void dress();
+const gear = document.getElementById('settings');
+gear.title = gear.ariaLabel = t('settings');
+gear.onclick = () => chrome.runtime.openOptionsPage();
+
+/** Mũi tên lên xuống đi qua ô tìm và các tài khoản, Esc xoá chữ đang tìm rồi mới đóng bảng. */
+main.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && e.target.type === 'search' && e.target.value) {
+    e.preventDefault();
+    e.target.value = '';
+    e.target.dispatchEvent(new Event('input'));
+  }
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], stops = [...main.querySelectorAll('.account, input[type=search]')];
+  if (!step || !stops.length) return;
+  e.preventDefault();
+  const at = stops.indexOf(document.activeElement.closest('.row')?.querySelector('.account') ?? document.activeElement);
+  stops[(at + step + stops.length) % stops.length].focus();
+});
 
 /** Dựng thẻ HTML. Chữ luôn đi qua textContent, vì tên tài khoản và tên miền là dữ liệu lạ. */
 function el(tag, props = {}, ...children) {
@@ -56,7 +75,7 @@ async function choose(account) {
   main.querySelectorAll('button').forEach((b) => (b.disabled = true));
   // Người dùng có thể đã bật "hỏi trước khi gửi mã" trong ứng dụng.
   const slow = setTimeout(() => show(el('p', { textContent: t('waiting') })), 700);
-  const { code, error } = await chrome.runtime.sendMessage({ account: account.id, host, page: url?.hostname ?? '', tab: tab.id });
+  const { code, left, error } = await chrome.runtime.sendMessage({ account: account.id, host, page: url?.hostname ?? '', tab: tab.id });
   clearTimeout(slow);
   if (error) return fail(new LinkError(error));
   if (!code) {
@@ -69,7 +88,15 @@ async function choose(account) {
     await navigator.clipboard.writeText(code);
     copy.textContent = t('copied');
   };
-  show(el('p', { textContent: t('noField') }), el('div', { className: 'big', textContent: code }), copy);
+  // Vạch ngắn dần theo hạn của mã. Hết hạn thì bỏ mã cũ đi, để không ai chép nhầm.
+  const bar = el('div', { className: 'bar' });
+  bar.style.animationDuration = `${left ?? 0}ms`;
+  bar.onanimationend = () => {
+    const again = el('button', { className: 'main', textContent: t('retry'), onclick: () => choose(account) });
+    show(el('p', { textContent: t('expired') }), again);
+    again.focus();
+  };
+  show(el('p', { textContent: t('noField') }), el('div', { className: 'big', textContent: code }), ...(left ? [bar] : []), copy);
   copy.focus();
 }
 
@@ -85,10 +112,25 @@ async function addAccount() {
   }
 }
 
-const row = (a) =>
+const button = (a) =>
   el('button', { className: 'account', onclick: () => choose(a) },
     el('i', { textContent: [...a.title][0]?.toUpperCase() ?? '?', ariaHidden: 'true' }),
     el('span', {}, el('b', { textContent: a.title }), ...(a.name ? [el('small', { textContent: a.name })] : [])));
+
+/** Mục do người dùng tự chọn cho trang này thì có thêm nút quên, phòng khi chọn nhầm. */
+function row(a) {
+  if (!a.chosen) return button(a);
+  const name = t('forget'), drop = el('button', { className: 'drop', title: name, ariaLabel: `${name}: ${a.title}` });
+  drop.onclick = async () => {
+    try {
+      await forget(a.id, host);
+    } catch (e) {
+      return fail(e);
+    }
+    await start();
+  };
+  return el('div', { className: 'row' }, button(a), drop);
+}
 
 async function start() {
   if (!(await linked())) return connect();
@@ -115,7 +157,7 @@ async function start() {
     ...(known.length ? [el('h2', { textContent: t('others') })] : host ? [el('p', { className: 'warn', textContent: t('newSite') })] : []),
     search, others,
     el('button', { className: 'add', textContent: t('addFromPage'), onclick: addAccount }));
-  (known[0] ?? search).focus();
+  (known.length ? main.querySelector('.account') : search).focus();
 }
 
 await start();

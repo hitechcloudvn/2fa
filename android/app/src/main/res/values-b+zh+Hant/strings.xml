@@ -5,4 +5,8 @@
     <string name="widget_empty">請在設定中開啟「從主畫面取得驗證碼」</string>
     <string name="widget_about">點一下帳戶即可複製驗證碼</string>
     <string name="pair_tag">使用 HiTechCloud 2FA 連接裝置</string>
+    <string name="lock_now">立即鎖定</string>
+    <string name="widget_codes">常用驗證碼</string>
+    <string name="widget_bar">快速按鈕</string>
+    <string name="widget_bar_about">掃描 QR 碼、產生密碼、鎖定應用程式</string>
 </resources>

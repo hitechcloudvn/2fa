@@ -47,13 +47,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends clang cmake ninja-build lld pkg-config libgtk-3-dev libsecret-1-dev xvfb
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends clang cmake ninja-build lld pkg-config libgtk-3-dev libsecret-1-dev xvfb dbus xdotool python3-gi python3-dbus gir1.2-gtk-3.0
       - uses: ./.github/actions/flutter
       - run: SHOTS=$PWD/shots xvfb-run -a -s "-screen 0 1400x1000x24" flutter test integration_test/app_test.dart -d linux
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: anh-man-hinh, path: shots, if-no-files-found: ignore }
       - run: flutter build linux --release --dart-define-from-file=config/oauth.json
+      - name: Khay hệ thống, mở lần hai, chạy nền, thoát
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1400x1000x24" /usr/bin/python3 tool/thu-khay-linux.py build/linux/x64/release/bundle/hitechcloud_2fa
       - run: sh tool/dong-goi-deb.sh build/linux/x64/release/bundle hitechcloud-2fa-linux-x64.deb
       - name: Cài tệp .deb, mở ứng dụng rồi gỡ
         run: |
@@ -140,6 +142,7 @@ jobs:
       # Chưa ký: phải ký lại bằng tài khoản Apple mới cài được lên iPhone.
       - run: flutter build ios --release --no-codesign --dart-define-from-file=config/oauth.json
       - run: |
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundleAlternateIcons:AppIcon-Night' build/ios/iphoneos/Runner.app/Info.plist
           mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qry hitechcloud-2fa-ios-unsigned.ipa Payload
       - run: sh tool/thu-ky-ipa.sh hitechcloud-2fa-ios-unsigned.ipa

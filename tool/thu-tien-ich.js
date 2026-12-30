@@ -26,6 +26,7 @@ const pages = {
   '/mot-o': '<input type="search" name="q"><input type="email" name="email"><input name="otp" style="display:none"><input id="ma" autocomplete="one-time-code">',
   '/sau-o': '<input name="email">' + '<input class="so" maxlength="1" oninput="this.nextElementSibling?.focus()">'.repeat(6),
   '/ma-qr': `<h1>Bật xác thực hai lớp</h1><img width="240" src="data:image/png;base64,${process.env.ANH_QR}">`,
+  '/bieu-mau': '<form action="/da-gui"><input name="otp"><button>Tiếp</button></form>',
   '/khong-co': '<input type="email" name="email"><input name="search">',
 };
 
@@ -85,6 +86,11 @@ const pages = {
     await p.waitForSelector('h2');
     assert.equal(await p.locator('.warn').count(), 0, 'trang đã nhớ thì không nhắc nữa');
     assert.match(await p.locator(':focus').innerText(), /GitHub/);
+    // Mũi tên: tài khoản đã nhớ, ô tìm, tài khoản khác, rồi vòng lại.
+    for (const want of [/search/, /Google/, /GitHub/]) {
+      await p.keyboard.press('ArrowDown');
+      assert.match(await p.locator(':focus').evaluate((e) => e.type + e.innerText), want);
+    }
     await shot(p, 'da-nho', 'github.com');
     await p.keyboard.press('Enter');
     await p.waitForSelector('.center');
@@ -96,7 +102,12 @@ const pages = {
     await p.keyboard.press('Enter');
     await p.waitForSelector('.big');
     assert(valid(await p.innerText('.big')));
+    // Tua vạch đếm tới cuối: mã cũ phải biến mất.
+    assert.equal(await p.locator('.bar').count(), 1);
     await shot(p, 'chep');
+    await p.locator('.bar').evaluate((e) => e.getAnimations()[0].finish());
+    await p.getByText('Mã đã hết hạn').waitFor();
+    assert.equal(await p.locator('.big').count(), 0);
     await p.close();
 
     p = await popup('/mot-o');
@@ -122,6 +133,39 @@ const pages = {
     for (let i = 0; i < 50 && !(await worker.evaluate(() => globalThis.opened)); i++) await web.waitForTimeout(100);
     assert.equal(await worker.evaluate(() => globalThis.opened), 1, 'trang không có ô thì phải mở bảng');
 
+    // Trang cài đặt: nền tối, chữ to, tự gửi. Bảng nhỏ theo đúng lựa chọn.
+    const options = async () => {
+      const o = await browser.newPage();
+      await o.setViewportSize({ width: 600, height: 760 });
+      await o.goto(`chrome-extension://${id}/options.html`);
+      return o;
+    };
+    let o = await options();
+    await o.getByText('Đã kết nối').waitFor();
+    await o.getByLabel('Tối').check();
+    await o.getByLabel('Chữ to hơn').check();
+    await o.getByLabel('Bấm gửi luôn sau khi điền mã').check();
+    await o.waitForFunction(() => document.documentElement.classList.contains('big-text'));
+    await shot(o, 'cai-dat');
+    await o.setViewportSize({ width: 320, height: 760 });
+    assert(await o.evaluate(() => document.documentElement.scrollWidth <= 320), 'trang cài đặt tràn ngang ở 320 điểm');
+    await o.close();
+    p = await popup('/bieu-mau');
+    await p.waitForSelector('.row');
+    assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(15, 20, 29)');
+    await shot(p, 'toi', 'github.com');
+    await p.keyboard.press('Enter');
+    await web.waitForURL('**/da-gui?**');
+    assert(valid(new URL(web.url()).searchParams.get('otp')), 'biểu mẫu gửi sai mã');
+    await p.close();
+
+    // Quên trang này thì trang thành lạ, có lời nhắc như lần đầu.
+    p = await popup('/mot-o');
+    await p.click('.drop');
+    await p.waitForSelector('.warn');
+    assert.equal(await p.locator('.row').count(), 0);
+    await p.close();
+
     p = await popup('/khong-co');
     await p.click('.add');
     await p.getByText('Không thấy mã QR 2FA').waitFor();
@@ -131,6 +175,11 @@ const pages = {
     await shot(p, 'them', 'github.com');
     await p.click('.add');
     await p.getByText('Đã gửi sang ứng dụng').waitFor();
+    await p.close();
+
+    o = await options();
+    await o.getByRole('button', { name: 'Ngắt kết nối' }).click();
+    await o.waitForFunction(() => document.getElementById('disconnect').hidden);
   } finally {
     await browser.close();
     server.close();
