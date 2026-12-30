@@ -3,6 +3,7 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../platform/icon_image.dart';
 import 'common.dart';
 import 'service_icon.dart';
 import 'tags_page.dart';
@@ -104,7 +105,14 @@ class _EditPageState extends State<EditPage> {
 
   Future<void> _pickIcon() async {
     final choice = await showDialog<String>(context: context, builder: (_) => _IconPicker(_issuer.text));
-    if (choice != null) setState(() => _icon = choice == 'auto' ? null : choice);
+    if (choice == null || !mounted) return;
+    if (choice != 'image') return setState(() => _icon = choice == 'auto' ? null : choice);
+    final s = context.services, l = context.l10n;
+    final bytes = await s.vault.withoutAutoLock(() => s.device.pickFile(image: true));
+    if (bytes == null) return;
+    final icon = await makeIcon(bytes);
+    if (!mounted) return;
+    icon == null ? context.toast(l.iconBad) : setState(() => _icon = icon);
   }
 
   @override
@@ -301,6 +309,7 @@ class _IconPickerState extends State<_IconPicker> {
         ]),
       ),
       actions: [
+        TextButton(onPressed: () => Navigator.pop(context, 'image'), child: Text(l.iconImage)),
         TextButton(onPressed: () => Navigator.pop(context, 'auto'), child: Text(l.iconAuto)),
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
       ],

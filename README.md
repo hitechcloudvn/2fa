@@ -27,30 +27,31 @@ HiTechCloud 2FA is an authenticator app for Android, iOS, HarmonyOS, Windows, ma
 | | |
 | --- | --- |
 | **Codes** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Preview of the next code, tap to copy, full-screen view, time correction when the clock is wrong |
-| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox. Fills a code into a website with one click; secret keys never leave the app. [How to install](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
+| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox. Fills a code into a website with one click and adds an account from a QR code on the page. Secret keys never leave the app. [How to install](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
+| **On a computer** | Keeps running in the Windows tray and the Mac menu bar. Drop QR code pictures and backup files onto the window. Windows: Ctrl Shift F2 opens it from anywhere, scans a code shown on the screen, updates itself |
 | **Pairing** | An installed device shows a QR code; the new one scans it or types a 14-character code. Merge both devices, or send only a few accounts. Works over Wi-Fi, or over the Internet with a relay server |
 | **Sync** | An edit on one device appears on the others. Three ways: a computer as a station on the local network, [your own relay](docs/MAY-CHU-KET-NOI.md), or cloud storage |
 | **Cloud storage** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, a folder on a computer |
 | **Import** | Google Authenticator, Aegis, 2FAS, Ente Auth, Bitwarden, Proton, LastPass, 1Password, KeePassXC, Apple Passwords and others |
 | **Backup** | Automatic password-protected backups kept for 10 days. Export to file, QR or paper. Split the backup password into shares |
 | **Lending codes** | Give someone the codes for the next 5 to 60 minutes without giving them the key |
-| **Protection** | Password, fingerprint, face, auto lock, screenshot blocking, hidden accounts, wipe after 10 wrong attempts, security check, activity log |
-| **Convenience** | Search without accents, labels, pins, grouping, multi-select, merging duplicates, a directory of where to turn on 2FA, three code sizes, recovery codes, password generator, 16 languages, five accent colours, pure black theme, keyboard shortcuts |
+| **Protection** | Password, fingerprint, face, auto lock, locks with the computer, screenshot blocking, hidden accounts, wipe after 10 wrong attempts, security check, activity log |
+| **Convenience** | Search without accents, labels, pins, grouping, multi-select, merging duplicates, a directory of where to turn on 2FA, three code sizes, recovery codes, password and passphrase generator, code check, icons from pictures, 16 languages, five accent colours, pure black theme, keyboard shortcuts |
 
 Google Drive, OneDrive and Dropbox work only in builds that include a [registration code](docs/OAUTH.md) from each provider.
 
 ## Download
 
-From the [Releases](https://github.com/hitechcloudvn/2fa/releases) page. Check downloads against `SHA256SUMS`.
+One install file per system. Older versions and the `SHA256SUMS` checksums are on the [Releases](https://github.com/hitechcloudvn/2fa/releases) page.
 
 | System | File | Note |
 | --- | --- | --- |
-| Android 7 or later | `app-arm64-v8a-release.apk` | Files with `ky-thu` in the name are for trials only, see [Build and release](docs/PHAT-HANH.md) |
-| Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Unpack and run `hitechcloud_2fa.exe`. Not signed, so Windows asks for confirmation |
-| macOS 12 or later | `hitechcloud-2fa-macos.zip` | Not notarised: allow the first start in System Settings, Privacy & Security |
-| Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Needs GTK 3 and libsecret |
-| iOS 15 or later | `hitechcloud-2fa-ios-unsigned.ipa` | Not signed: sign it again with your own Apple account before installing, see the [user guide](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) (Vietnamese) |
-| Browser on a computer | `hitechcloud-2fa-tien-ich-trinh-duyet.zip` | Install by [these steps](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
+| Android 7 or later | [`hitechcloud-2fa-android.apk`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-android.apk) | One file for every phone |
+| Windows 10, 11 | [`hitechcloud-2fa-windows-setup.exe`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-windows-setup.exe) | Double-click to install, no administrator rights needed. Not signed, so Windows asks for confirmation |
+| macOS 12 or later | [`hitechcloud-2fa-macos.dmg`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-macos.dmg) | Drag into Applications. Not notarised: allow the first start in System Settings, Privacy & Security |
+| Linux x64 | [`hitechcloud-2fa-linux-x64.deb`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-linux-x64.deb) | Debian, Ubuntu, Mint. For other distributions see the [user guide](docs/HUONG-DAN.md#cài-trên-linux) (Vietnamese) |
+| iOS 15 or later | [`hitechcloud-2fa-ios-unsigned.ipa`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-ios-unsigned.ipa) | Not signed: sign it with ESign or a similar tool, then install. See the [user guide](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) (Vietnamese) |
+| Browser on a computer | [`hitechcloud-2fa-tien-ich-trinh-duyet.zip`](https://github.com/hitechcloudvn/2fa/releases/latest/download/hitechcloud-2fa-tien-ich-trinh-duyet.zip) | Already included on Windows and Linux. Install by [these steps](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
 | HarmonyOS | [Build it yourself](docs/HARMONYOS.md) | The code is written but has never been compiled |
 
 ## Run from source

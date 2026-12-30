@@ -7,6 +7,7 @@
 #include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "resource.h"
 
 namespace {
 
@@ -18,6 +19,24 @@ bool SetClipboardBytes(UINT format, const void* data, size_t size) {
   if (::SetClipboardData(format, memory)) return true;
   ::GlobalFree(memory);
   return false;
+}
+
+std::wstring ToWide(const std::string& utf8) {
+  int length = ::MultiByteToWideChar(CP_UTF8, 0, utf8.data(),
+                                     static_cast<int>(utf8.size()), nullptr, 0);
+  std::wstring wide(length, L'\0');
+  ::MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()),
+                        wide.data(), length);
+  return wide;
+}
+
+template <typename T>
+T Argument(const flutter::EncodableMap* args, const char* name) {
+  if (!args) return T();
+  const auto found = args->find(flutter::EncodableValue(name));
+  if (found == args->end()) return T();
+  const T* value = std::get_if<T>(&found->second);
+  return value ? *value : T();
 }
 
 // Chép văn bản, báo Windows không lưu vào lịch sử (Win+V) và không đồng bộ
@@ -68,24 +87,63 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(),
       "vn.hitechcloud.authenticator/platform",
       &flutter::StandardMethodCodec::GetInstance());
+  desktop_ = std::make_unique<Desktop>(
+      GetHandle(),
+      ::LoadIconW(::GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON)),
+      [this](const std::string& name, const std::string& text) {
+        if (!channel_) return;
+        channel_->InvokeMethod(
+            name, std::make_unique<flutter::EncodableValue>(text));
+      });
   channel_->SetMethodCallHandler([this](const auto& call, auto result) {
     const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
-    if (call.method_name() != "copySecret" || !args) {
-      result->NotImplemented();
-      return;
-    }
-    const auto text = args->find(flutter::EncodableValue("text"));
-    if (text != args->end() &&
-        CopySecret(GetHandle(), std::get<std::string>(text->second))) {
+    const std::string& method = call.method_name();
+    if (method == "copySecret") {
+      if (CopySecret(GetHandle(), Argument<std::string>(args, "text"))) {
+        result->Success();
+      } else {
+        result->Error("clipboard", "The clipboard is in use");
+      }
+    } else if (method == "setTray") {
+      desktop_->SetTray(Argument<bool>(args, "on"),
+                        ToWide(Argument<std::string>(args, "show")),
+                        ToWide(Argument<std::string>(args, "lock")),
+                        ToWide(Argument<std::string>(args, "quit")));
+      // Chạy ẩn mà khay đã tắt thì phải hiện, nếu không sẽ chẳng ai thấy.
+      if (start_hidden_ && !desktop_->tray()) {
+        start_hidden_ = false;
+        desktop_->Show();
+      }
       result->Success();
+    } else if (method == "showWindow") {
+      start_hidden_ = false;
+      desktop_->Show();
+      result->Success();
+    } else if (method == "minimize") {
+      desktop_->Hide();
+      result->Success();
+    } else if (method == "quit") {
+      result->Success();
+      ::PostMessageW(GetHandle(),
+                     ::RegisterWindowMessageW(
+                         L"vn.hitechcloud.authenticator.quit"),
+                     0, 0);
+    } else if (method == "captureScreen") {
+      result->Success(flutter::EncodableValue(desktop_->Capture()));
+    } else if (method == "autostart") {
+      result->Success(flutter::EncodableValue(Desktop::Autostart()));
+    } else if (method == "setAutostart") {
+      const bool* on = std::get_if<bool>(call.arguments());
+      result->Success(
+          flutter::EncodableValue(on && Desktop::SetAutostart(*on)));
     } else {
-      result->Error("clipboard", "The clipboard is in use");
+      result->NotImplemented();
     }
   });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
+    if (!start_hidden_) this->Show();
   });
 
   // Flutter can complete the first frame before the "show window" callback is
@@ -97,6 +155,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  desktop_ = nullptr;
   channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -109,6 +168,13 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Trước Flutter: đóng cửa sổ khi đang bật khay chỉ là ẩn đi.
+  if (desktop_) {
+    if (auto result = desktop_->Handle(message, wparam, lparam)) {
+      return *result;
+    }
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

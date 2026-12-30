@@ -66,6 +66,9 @@ abstract interface class BrowserLinkHost {
   /// Hỏi người dùng trước khi đưa mã, nếu họ muốn vậy.
   Future<bool> approve(LinkedBrowser b, Account a, String host);
   DateTime now();
+
+  /// Nhận ảnh chụp trang web có mã QR. Trả về false khi trong ảnh không có mã 2FA nào.
+  Future<bool> addFromPage(LinkedBrowser b, Uint8List image);
 }
 
 class BrowserLink {
@@ -130,6 +133,7 @@ class BrowserLink {
     final answer = switch (q['op']) {
       'list' => _list(site),
       'code' => await _code(b, q['account'] as String, site),
+      'add' => await host.addFromPage(b, base64.decode(q['image'] as String)) ? const <String, Object?>{} : const {'error': 'noQr'},
       _ => const {'error': 'unsupported'},
     };
     // Khoá trong lúc chờ người dùng trả lời thì thôi.

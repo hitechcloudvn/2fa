@@ -77,11 +77,19 @@ class Settings extends ChangeNotifier {
   bool get browserAsk => _get('browserAsk', false);
   set browserAsk(bool v) => _set('browserAsk', v);
 
+  /// Đóng cửa sổ thì chạy tiếp ở khay hệ thống.
+  bool get tray => _get('tray', false);
+  set tray(bool v) => _set('tray', v);
+
+  /// Khoá ứng dụng ngay khi máy tính bị khoá hoặc ngủ.
+  bool get lockWithSystem => _get('lockWithSystem', true);
+  set lockWithSystem(bool v) => _set('lockWithSystem', v);
+
   /// Số chữ số mỗi nhóm khi hiện mã. 0 là không chia.
   int get grouping => _get('grouping', 3);
   set grouping(int v) => _set('grouping', v);
 
-  /// Thu nhỏ ứng dụng ngay sau khi chép mã. Chỉ có trên Android.
+  /// Thu nhỏ ứng dụng ngay sau khi chép mã. Android, và máy tính đang chạy ở khay.
   bool get minimizeOnCopy => _get('minimizeOnCopy', false);
   set minimizeOnCopy(bool v) => _set('minimizeOnCopy', v);
 

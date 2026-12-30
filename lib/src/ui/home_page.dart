@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:authcore/authcore.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +12,7 @@ import 'account_card.dart';
 import 'account_menu.dart';
 import 'add_flow.dart';
 import 'browser_page.dart';
+import 'check_page.dart';
 import 'common.dart';
 import 'directory_page.dart';
 import 'edit_page.dart';
@@ -26,6 +28,9 @@ import 'settings_page.dart';
 import 'sync_page.dart';
 import 'tags_page.dart';
 import 'trash_page.dart';
+
+/// Phím tắt toàn máy vừa bấm: đưa con trỏ vào ô tìm kiếm.
+final searchRequests = ValueNotifier(0);
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -50,6 +55,9 @@ class _HomePageState extends State<HomePage> {
   /// Chỉ lượt hiện đầu tiên mới trượt vào, cuộn lại thì hiện ngay.
   bool _entering = true;
 
+  /// Đang kéo tệp qua cửa sổ.
+  bool _dragging = false;
+
   @override
   void initState() {
     super.initState();
@@ -59,15 +67,39 @@ class _HomePageState extends State<HomePage> {
     });
     Timer(const Duration(milliseconds: 900), () => _entering = false);
     _query.addListener(() => setState(() {}));
+    searchRequests.addListener(_search);
   }
 
   @override
   void dispose() {
+    searchRequests.removeListener(_search);
     _timer.cancel();
     _query.dispose();
     _focus.dispose();
     _tick.dispose();
     super.dispose();
+  }
+
+  void _search() {
+    _query.clear();
+    _focus.requestFocus();
+  }
+
+  Future<void> _dropped(DropDoneDetails d) async {
+    setState(() => _dragging = false);
+    // Đang mở trang hoặc hộp thoại khác thì tệp không dành cho danh sách này.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    for (final f in d.files) {
+      try {
+        if (await f.length() > 20 << 20) throw const FormatException();
+        final bytes = await f.readAsBytes();
+        if (mounted) await addFromFile(context, bytes);
+      } on Exception {
+        // Thư mục, hoặc tệp không đọc được.
+        if (mounted) context.toast(context.l10n.dropBad(f.name));
+      }
+      if (!mounted) return;
+    }
   }
 
   void _pick(Account a) => setState(() => _picked.contains(a.id) ? _picked.remove(a.id) : _picked.add(a.id));
@@ -200,18 +232,49 @@ class _HomePageState extends State<HomePage> {
                   const VerticalDivider(width: 1),
                 ],
                 Expanded(
-                  child: SafeArea(
+                  child: _dropZone(SafeArea(
                     child: ListenableBuilder(
                       listenable: Listenable.merge([s.vault, s.settings]),
                       builder: (context, _) => _content(context, wide),
                     ),
-                  ),
+                  )),
                 ),
               ]),
             );
           }),
         ),
       ),
+    );
+  }
+
+  Widget _dropZone(Widget child) {
+    if (!isDesktop) return child;
+    final c = context.colors;
+    return DropTarget(
+      onDragEntered: (_) => setState(() => _dragging = true),
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (d) => unawaited(_dropped(d)),
+      child: Stack(children: [
+        child,
+        if (_dragging)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Container(
+                margin: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                    color: c.surface.withValues(alpha: .92),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: c.primary, width: 2)),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 14, children: [
+                  Icon(Icons.file_download_outlined, size: 56, color: c.primary),
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(context.l10n.dropHere, textAlign: TextAlign.center, style: context.texts.titleMedium)),
+                ]),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 
@@ -543,6 +606,7 @@ class _Menu extends StatelessWidget {
         item(Icons.travel_explore, l.directory, () => context.push(const DirectoryPage())),
         item(Icons.label_outline, l.manageTags, () => context.push(const TagsPage())),
         item(Icons.verified_user_outlined, l.health, () => context.push(const HealthPage())),
+        item(Icons.fact_check_outlined, l.checkCode, () => context.push(const CheckPage())),
         item(Icons.password, l.passwordMaker, () => context.push(const PasswordPage())),
         item(Icons.visibility_off_outlined, l.hiddenAccounts, () async {
           if (await reauthenticate(context) && context.mounted) await context.push<void>(const HiddenPage());

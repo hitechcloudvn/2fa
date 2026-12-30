@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "No hay cuentas que coincidan"
+  },
+  "addFromPage": {
+    "message": "Añadir una cuenta con el código QR de esta página"
+  },
+  "added": {
+    "message": "Enviado a la aplicación. Revísalo y añádelo allí."
+  },
+  "noQr": {
+    "message": "No hay ningún código QR de 2FA en esta página. Desplázate hasta ver el código completo e inténtalo de nuevo."
+  },
+  "unsupported": {
+    "message": "La aplicación de este ordenador es demasiado antigua. Actualiza HiTechCloud 2FA e inténtalo de nuevo."
   }
 }

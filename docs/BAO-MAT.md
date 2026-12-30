@@ -11,6 +11,8 @@ Mã nguồn do nhóm phát triển tự rà soát. Chưa có bên thứ ba nào 
 - Đặt mật khẩu: khoá được bọc bằng khoá suy từ mật khẩu qua Argon2id (64 MiB, 2 vòng), và bản trong kho khoá của hệ điều hành bị gỡ đi.
 - Tên tài khoản, nhãn, ghi chú, mật khẩu đồng bộ và nhật ký đều nằm trong phần mã hoá. Tuỳ chọn hiển thị nằm ngoài.
 
+- **iPhone cài từ tệp IPA tự ký:** các ứng dụng ký cùng một chứng chỉ có thể dùng chung vùng Keychain. Khoá của kho nằm trong ngăn mang tên gói nên không bị ghi đè nhầm, nhưng ứng dụng xấu ký cùng chứng chỉ vẫn đọc được. Đặt mật khẩu ứng dụng để khoá không nằm ở đó.
+
 ## Tệp sao lưu và kho đồng bộ
 
 Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id với muối ngẫu nhiên. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
@@ -55,13 +57,22 @@ Shamir trên GF(256), hệ số ngẫu nhiên cho từng byte. Thiếu một m�
 - Trình duyệt nhận tên tài khoản và từng mã, không có lệnh nào trả về khoá bí mật.
 - Khoá của trình duyệt nằm trong hồ sơ trình duyệt, không có thêm lớp bảo vệ. Ai đọc được hồ sơ đó và chạy được chương trình trên máy thì xin được mã khi ứng dụng đang mở khoá. Bật **Hỏi trước khi gửi mã** để chặn.
 
+- Thêm tài khoản từ trang web: tiện ích chụp phần đang hiện của trang khi bạn bấm, mã hoá rồi gửi cho ứng dụng. Ứng dụng tìm mã QR, bỏ ảnh đi, và hỏi bạn trước khi thêm.
+
+## Máy tính: chạy nền và cập nhật
+
+- Khoá màn hình hoặc cho máy ngủ thì ứng dụng khoá ngay, kể cả khi đang nằm ở khay. Tắt được trong Cài đặt, phải mở khoá lại mới tắt.
+- Chạy nền không làm mất giờ tự khoá: hết giờ là khoá.
+- Quét mã trên màn hình chỉ chụp khi bạn bấm, ảnh nằm trong bộ nhớ và bỏ đi ngay sau khi tìm.
+- Cập nhật trên Windows tải bộ cài và `SHA256SUMS` từ trang phát hành trên GitHub, sai mã kiểm tra thì xoá tệp và không chạy. Bộ cài chưa có chữ ký số, nên lớp bảo vệ ở đây là HTTPS và tài khoản GitHub của HiTechCloud: ai chiếm được trang phát hành thì thay được cả hai tệp.
+
 ## Cho mượn mã
 
 Danh sách mã là chữ thường, ai có nó đều đăng nhập được trong khoảng thời gian đã chọn nếu biết cả mật khẩu của dịch vụ. Từ các mã đó không tính ngược ra khoá được.
 
 ## Mạng
 
-Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ, bấm chỉnh giờ hoặc bấm xem bản mới (hỏi GitHub, không kèm dữ liệu nào của bạn). Không có thống kê, quảng cáo hay báo lỗi tự động.
+Ứng dụng chỉ dùng mạng khi bạn ghép máy, bật đồng bộ, bấm chỉnh giờ hoặc bấm xem và tải bản mới (hỏi GitHub, không kèm dữ liệu nào của bạn). Không có thống kê, quảng cáo hay báo lỗi tự động.
 
 | Cổng | Khi nào mở | Phục vụ gì |
 | --- | --- | --- |

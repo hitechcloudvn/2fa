@@ -53,11 +53,22 @@ jobs:
         if: always()
         with: { name: anh-man-hinh, path: shots, if-no-files-found: ignore }
       - run: flutter build linux --release --dart-define-from-file=config/oauth.json
-      - run: tar -C build/linux/x64/release/bundle -czf hitechcloud-2fa-linux-x64.tar.gz .
+      - run: sh tool/dong-goi-deb.sh build/linux/x64/release/bundle hitechcloud-2fa-linux-x64.deb
+      - name: Cài tệp .deb, mở ứng dụng rồi gỡ
+        run: |
+          sudo apt-get install -y -qq ./hitechcloud-2fa-linux-x64.deb
+          xvfb-run -a hitechcloud-2fa & sleep 8
+          pgrep -x hitechcloud_2fa
+          pkill -x hitechcloud_2fa
+          sudo apt-get remove -y -qq hitechcloud-2fa && test ! -e /usr/lib/hitechcloud-2fa
       # Máy chủ kết nối, một tệp chạy duy nhất.
       - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay LICENSE
       - uses: actions/upload-artifact@v4
-        with: { name: linux, path: "*.tar.gz" }
+        with:
+          name: linux
+          path: |
+            *.deb
+            *.tar.gz
   android:
     name: Android
     runs-on: ubuntu-24.04
@@ -78,14 +89,14 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$MK" -alias hitechcloud > /dev/null
           { echo "HTC_KEYSTORE=$RUNNER_TEMP/release.jks"; echo "HTC_KEYSTORE_PASSWORD=$MK"; echo "HTC_KEY_ALIAS=hitechcloud"; } >> "$GITHUB_ENV"
       - run: |
-          flutter build apk --release --split-per-abi --dart-define-from-file=config/oauth.json
+          flutter build apk --release --dart-define-from-file=config/oauth.json
           flutter build appbundle --release --dart-define-from-file=config/oauth.json
+      - run: mv build/app/outputs/flutter-apk/app-release.apk hitechcloud-2fa-android.apk
       - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.KHOA != '' && 'android' || 'android-ky-thu' }}
-          path: |
-            build/app/outputs/flutter-apk/*-release.apk
-            build/app/outputs/bundle/release/*.aab
+        with: { name: "${{ env.KHOA != '' && 'android' || 'android-ky-thu' }}", path: hitechcloud-2fa-android.apk }
+      # Chỉ để đưa lên Google Play, không nằm trong bản phát hành.
+      - uses: actions/upload-artifact@v4
+        with: { name: google-play, path: build/app/outputs/bundle/release/app-release.aab }
   windows:
     name: Windows
     runs-on: windows-2022
@@ -96,8 +107,16 @@ jobs:
       - uses: ./.github/actions/flutter
       - run: flutter test integration_test/app_test.dart -d windows
       - run: flutter build windows --release --dart-define-from-file=config/oauth.json
+      - name: Đóng thành một tệp cài
+        run: |
+          PATH="/c/Program Files (x86)/NSIS:$PATH"
+          command -v makensis || choco install nsis -y --no-progress
+          v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          makensis -V2 -DVERSION="$v" -DSOURCE="$(cygpath -w "$PWD/build/windows/x64/runner/Release")" -DOUT="$(cygpath -w "$PWD/hitechcloud-2fa-windows-setup.exe")" windows/installer.nsi
+      - name: Cài, mở, cài đè rồi gỡ trên Windows thật
+        run: sh tool/thu-cai-windows.sh ./hitechcloud-2fa-windows-setup.exe
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: build/windows/x64/runner/Release }
+        with: { name: windows, path: hitechcloud-2fa-windows-setup.exe }
   apple:
     name: macOS và iOS
     runs-on: macos-15
@@ -105,17 +124,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/flutter
       - run: flutter build macos --release --dart-define-from-file=config/oauth.json
-      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/*.app hitechcloud-2fa-macos.zip
+      - run: |
+          mkdir dmg && cp -R build/macos/Build/Products/Release/*.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -quiet -volname 'HiTechCloud 2FA' -srcfolder dmg -format ULFO hitechcloud-2fa-macos.dmg
+      - name: Chép ứng dụng từ tệp .dmg ra rồi mở
+        run: |
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/dia" hitechcloud-2fa-macos.dmg
+          test -L "$RUNNER_TEMP/dia/Applications"
+          cp -R "$RUNNER_TEMP"/dia/*.app "$RUNNER_TEMP/" && hdiutil detach -quiet "$RUNNER_TEMP/dia"
+          codesign --verify --deep "$RUNNER_TEMP"/*.app
+          open "$RUNNER_TEMP"/*.app && sleep 8 && pkill -x hitechcloud_2fa
       # Chưa ký: phải ký lại bằng tài khoản Apple mới cài được lên iPhone.
       - run: flutter build ios --release --no-codesign --dart-define-from-file=config/oauth.json
       - run: |
           mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qry hitechcloud-2fa-ios-unsigned.ipa Payload
+      - run: sh tool/thu-ky-ipa.sh hitechcloud-2fa-ios-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: apple
           path: |
-            *.zip
+            *.dmg
             *.ipa
   # Chạy ở mọi lần dựng, để lỗi khâu gom tệp lộ ra trước ngày phát hành.
   package:

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:simple_icons/simple_icons.dart';
 
+import '../platform/icon_image.dart';
+
 /// Biểu tượng dịch vụ. Khoá là tên viết liền, chữ thường; so khớp với đầu hoặc cả từ trong tên.
 const serviceIcons = <String, (IconData, Color)>{
   'google': (SimpleIcons.google, Color(0xFF4285F4)),
@@ -114,6 +116,18 @@ class ServiceIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final picture = iconBytes(icon);
+    if (picture == null) return _drawn(context);
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * .3),
+        child: Image.memory(picture,
+            width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (context, _, _) => _drawn(context)),
+      ),
+    );
+  }
+
+  Widget _drawn(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final own = icon == 'hitechcloud' || (icon == null && isHiTechCloud(issuer));
     final entry = own || icon == 'letter' ? null : serviceIcons[icon ?? guessIcon(issuer)];

@@ -1,11 +1,13 @@
 # Hướng dẫn sử dụng
 
 - [Bắt đầu](#bắt-đầu)
+- [Cài trên Linux](#cài-trên-linux)
 - [Thêm tài khoản](#thêm-tài-khoản)
 - [Chuyển từ ứng dụng khác](#chuyển-từ-ứng-dụng-khác)
 - [Kết nối thiết bị](#kết-nối-thiết-bị)
 - [Đồng bộ và sao lưu](#đồng-bộ-và-sao-lưu)
 - [Gỡ cài đặt, mất máy, đổi máy](#gỡ-cài-đặt-mất-máy-đổi-máy)
+- [Chạy nền trên máy tính](#chạy-nền-trên-máy-tính)
 - [Điền mã trong trình duyệt](#điền-mã-trong-trình-duyệt)
 - [Cho mượn mã](#cho-mượn-mã)
 - [Khoá và riêng tư](#khoá-và-riêng-tư)
@@ -25,6 +27,20 @@ Lần đầu mở, chọn một trong ba:
 
 Việc nên làm ngay sau khi thêm tài khoản đầu tiên: bật **Sao lưu tự động** trong mục **Sao lưu và đồng bộ**, rồi đặt **Mật khẩu ứng dụng** hoặc vân tay trong **Cài đặt**.
 
+## Cài trên Linux
+
+Debian, Ubuntu, Mint: tải tệp `.deb`, bấm đúp để cài, hoặc chạy ở thư mục chứa tệp:
+
+```bash
+sudo apt install ./hitechcloud-2fa-linux-x64.deb
+```
+
+Fedora, Arch và các bản khác: cài GTK 3 và libsecret, giải nén tệp rồi chạy `usr/lib/hitechcloud-2fa/hitechcloud_2fa`.
+
+```bash
+ar x hitechcloud-2fa-linux-x64.deb && tar -xf data.tar.xz
+```
+
 ## Thêm tài khoản
 
 Bấm **Thêm**, rồi chọn cách:
@@ -32,6 +48,9 @@ Bấm **Thêm**, rồi chọn cách:
 - **Quét mã QR** bằng camera (điện thoại và macOS).
 - **Nhập khoá thiết lập** khi dịch vụ đưa một chuỗi chữ và số.
 - **Chọn ảnh có mã QR**, hoặc **Dán từ bộ nhớ tạm**: chụp màn hình mã QR trên máy tính rồi dán thẳng vào.
+- **Quét mã trên màn hình** (Windows): tìm mã QR đang hiện trong trình duyệt hoặc cửa sổ khác.
+- Kéo ảnh mã QR hoặc tệp sao lưu vào cửa sổ ứng dụng trên máy tính.
+- Bấm **Thêm tài khoản từ mã QR trên trang này** trong tiện ích trình duyệt.
 - Bấm vào liên kết `otpauth://` trong ứng dụng khác. Ứng dụng luôn hỏi lại trước khi thêm.
 
 Dịch vụ cấp mã dự phòng thì mở bảng thao tác của tài khoản, chọn **Mã dự phòng** và dán cả danh sách vào.
@@ -107,6 +126,16 @@ Gỡ ứng dụng thì mã trên máy đó mất theo. Lấy lại bằng một 
 
 **Mất một máy đang đồng bộ:** kẻ cầm máy vẫn phải qua khoá ứng dụng. Để máy đó không nhận thay đổi mới, trên máy còn lại bấm **Ngắt kết nối**, **Đổi mật khẩu sao lưu**, rồi kết nối các máy còn giữ lại từ đầu. Với tài khoản quan trọng, hãy vào từng dịch vụ và thiết lập lại 2FA.
 
+## Chạy nền trên máy tính
+
+Bật **Chạy nền khi đóng cửa sổ** trong **Cài đặt**. Đóng cửa sổ thì ứng dụng nằm ở khay hệ thống của Windows hoặc trên thanh menu của Mac, tiện ích trình duyệt vẫn lấy được mã. Muốn tắt hẳn thì bấm vào biểu tượng đó rồi chọn **Thoát**.
+
+Trên Windows, **Ctrl Shift F2** mở ứng dụng từ bất cứ đâu và đặt sẵn con trỏ vào ô tìm. Bật thêm **Khởi động cùng Windows** để ứng dụng nằm sẵn ở khay khi mở máy.
+
+Bật **Thu nhỏ sau khi chép** thì cửa sổ tự ẩn ngay khi chép mã xong.
+
+**Cập nhật:** **Cài đặt**, **Xem có bản mới**. Trên Windows, ứng dụng tải bản mới, đối chiếu mã kiểm tra, cài rồi tự mở lại.
+
 ## Điền mã trong trình duyệt
 
 Trên máy tính, tiện ích cho Chrome, Edge, Brave, Opera và Firefox lấy mã từ ứng dụng rồi điền vào trang web. Cách cài và kết nối ở [Tiện ích trình duyệt](TIEN-ICH-TRINH-DUYET.md).
@@ -124,6 +153,7 @@ Người nhận chỉ đăng nhập được trong khoảng thời gian ấy. Nh
 | Mật khẩu ứng dụng | Khoá giải mã được bọc bằng mật khẩu. Đây là mức bảo vệ cao nhất |
 | Mở bằng khoá của máy | Vân tay, khuôn mặt hoặc mã PIN của máy |
 | Tự khoá sau khi rời ứng dụng | Ngay lập tức đến 10 phút sau khi rời ứng dụng, trên máy tính tới 60 phút |
+| Khoá cùng máy tính | Windows và macOS. Khoá ứng dụng ngay khi khoá màn hình hoặc máy ngủ. Bật sẵn |
 | Hỏi trước khi gửi mã | Mỗi lần trình duyệt lấy mã phải bấm đồng ý. Nằm trong trang Tiện ích trình duyệt |
 | Xoá dữ liệu sau 10 lần nhập sai | Tắt sẵn. Bản sao lưu vẫn còn |
 | Tài khoản ẩn | Không hiện ở danh sách và tìm kiếm, phải mở khoá thêm một lần mới xem được |
@@ -141,6 +171,9 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 - **Cài đặt**, **Cỡ mã** để chữ số lớn hơn.
 - **Bật 2FA ở đâu** trong trình đơn mở thẳng trang cài đặt của 65 dịch vụ.
 - Android: nhấn giữ biểu tượng ứng dụng để quét mã ngay, hoặc thêm ô HiTechCloud 2FA vào bảng cài đặt nhanh.
+- **Đối chiếu mã** trong trình đơn: gõ mã đang hiện ở máy khác để biết nó thuộc tài khoản nào và đồng hồ hai máy lệch bao nhiêu.
+- **Tạo mật khẩu**, **Cụm từ dễ gõ**: hợp với mật khẩu phải tự gõ.
+- Sửa tài khoản, **Đổi biểu tượng**, **Chọn ảnh** để dùng logo của riêng bạn.
 - Số nhỏ cạnh tên hiện ra khi mã sắp hết hạn: đó là mã kế tiếp.
 
 | Phím (Windows, Linux) | Phím (macOS) | Việc |
@@ -150,12 +183,13 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 | Ctrl N | ⌘ N | Thêm |
 | Ctrl L | ⌘ L | Khoá ngay |
 | Ctrl , | ⌘ , | Cài đặt |
+| Ctrl Shift F2 | | Mở từ bất cứ đâu, chỉ Windows, khi đang chạy nền |
 
 ## Khi gặp trục trặc
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
-| Dịch vụ báo mã sai | **Cài đặt**, **Chỉnh giờ cho mã**. Mã phụ thuộc vào đồng hồ |
+| Dịch vụ báo mã sai | **Cài đặt**, **Chỉnh giờ cho mã**. Mã phụ thuộc vào đồng hồ. Có máy khác đang đúng giờ thì dùng **Đối chiếu mã** để biết lệch bao nhiêu |
 | Không tới được máy kia | Kiểm tra hai máy chung mạng Wi-Fi. Trên Windows, cho phép ứng dụng khi tường lửa hỏi. Trên iPhone và Mac, bật quyền Mạng cục bộ |
 | "Không có máy nào đang chờ với mã này" | Mã đã hết hạn hoặc gõ sai. Bấm **Tạo mã mới** trên máy mời |
 | Tiện ích báo không thấy ứng dụng | Mở ứng dụng trên cùng máy tính, xem trình duyệt còn trong danh sách ở trang **Tiện ích trình duyệt** không |
@@ -164,9 +198,25 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 
 ## Cài tệp IPA lên iPhone
 
-Ứng dụng chưa có trên App Store. Tệp `hitechcloud-2fa-ios-unsigned.ipa` chưa ký, nên mở thẳng trên iPhone sẽ không cài được. Cần một công cụ ký lại bằng tài khoản Apple của bạn, ví dụ Sideloadly hoặc AltStore trên máy tính.
+Ứng dụng chưa có trên App Store. Tệp `hitechcloud-2fa-ios-unsigned.ipa` chưa ký, nên phải ký bằng một chứng chỉ Apple rồi mới cài được.
 
-- Tài khoản Apple miễn phí: ứng dụng chạy được 7 ngày, sau đó phải ký lại.
-- Tài khoản Apple Developer: chạy được một năm.
+| Cách | Dùng được bao lâu | Công cụ |
+| --- | --- | --- |
+| Chứng chỉ Apple Developer theo từng máy, tự có hoặc mua của dịch vụ như [chungchi.store](https://chungchi.store/) | Tới một năm, nếu chứng chỉ không bị thu hồi | ESign, GBox, KSign ngay trên iPhone |
+| Tài khoản Apple miễn phí | 7 ngày, sau đó ký lại | Sideloadly, AltStore trên máy tính |
 
-Hãy bật **Sao lưu tự động** hoặc xuất tệp sao lưu ngay sau khi cài. Ứng dụng hết hạn thì không mở được cho tới khi ký lại, và gỡ ra là mất mã trên máy.
+**Ký bằng ESign:**
+
+1. Cài ESign và nhận tệp chứng chỉ theo hướng dẫn của nơi bán. Bật **Chế độ nhà phát triển** trên iPhone.
+2. Trong ESign, nhập tệp `.p12`, tệp `.mobileprovision` và mật khẩu chứng chỉ.
+3. Nhập tệp IPA, bấm ký rồi cài. Giữ nguyên mã gói `vn.hitechcloud.authenticator`, để lần sau cài đè được lên bản cũ.
+
+**Quyền cần có:** chỉ Keychain (`keychain-access-groups`, `application-identifier`), hồ sơ của các dịch vụ trên đều có sẵn. Camera, Face ID, ảnh và mạng nội bộ do iPhone hỏi khi dùng tới. Ứng dụng không dùng thông báo đẩy, VPN, iCloud, App Groups hay HealthKit, nên hồ sơ có hay không cũng không ảnh hưởng.
+
+**Để không mất mã**, làm ngay sau khi cài:
+
+- Bật **Sao lưu tự động**. Các bản sao lưu nằm trong ứng dụng **Tệp**, mục **Trên iPhone**, thư mục **HiTechCloud 2FA**, **Backups**.
+- Đặt **Mật khẩu ứng dụng**. Khoá của kho khi đó không nằm trong Keychain, nơi các ứng dụng ký cùng chứng chỉ có thể dùng chung.
+- Nên ký ngay trên máy bằng ESign thay vì tải tệp IPA lên trang ký trực tuyến, để không ai chen vào giữa được.
+
+**Chứng chỉ bị thu hồi hoặc hết hạn** thì ứng dụng không mở được. **Đừng gỡ ra vội.** Mở ứng dụng **Tệp**, chép thư mục **Backups** sang chỗ khác trước. Sau đó cài bản ký bằng chứng chỉ mới và chọn **Khôi phục từ tệp sao lưu**.

@@ -8,6 +8,9 @@ import 'package:hitechcloud_2fa/src/data/activity.dart';
 import 'package:hitechcloud_2fa/src/data/browser.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
+import 'package:hitechcloud_2fa/src/platform/icon_image.dart';
+import 'package:image/image.dart' as img;
+import 'package:qr/qr.dart';
 
 import 'fake_device.dart';
 
@@ -24,6 +27,18 @@ Future<int> post(Map<String, String> headers, {String method = 'POST', String bo
   } finally {
     client.close(force: true);
   }
+}
+
+/// Ảnh PNG của một mã QR, mỗi ô 8 điểm ảnh, có viền trắng.
+Future<Uint8List> qrPng(String text) async {
+  final qr = QrImage(QrCode.fromData(data: text, errorCorrectLevel: QrErrorCorrectLevel.M));
+  final im = img.Image(width: (qr.moduleCount + 8) * 8, height: (qr.moduleCount + 8) * 8);
+  for (final p in im) {
+    final x = p.x ~/ 8 - 4, y = p.y ~/ 8 - 4, inside = x >= 0 && y >= 0 && x < qr.moduleCount && y < qr.moduleCount;
+    final v = inside && qr.isDark(y, x) ? 0 : 255;
+    p.setRgb(v, v, v);
+  }
+  return img.encodePng(im);
 }
 
 void main() {
@@ -55,6 +70,8 @@ void main() {
     expect(await post({'origin': 'chrome-extension://abc'}, method: 'PUT'), 405);
     expect(await post({'origin': 'chrome-extension://abc'}), 401);
     expect(await post({}, body: 'x' * 70000), 400);
+    // Ảnh lớn thì nhận, lớn quá mức thì ngắt.
+    expect(await post({}, body: jsonEncode({'id': 'a', 'd': 'x' * (9 << 20)})), 401);
     // Không trình duyệt nào kết nối thì đóng lại.
     await browser.cancelInvite();
     await expectLater(post({}), throwsA(isA<SocketException>()));
@@ -78,6 +95,27 @@ void main() {
     expect([settings.browserLink, browser.browsers], [false, isEmpty]);
   });
 
+  test('thêm tài khoản từ ảnh chụp trang: chỉ nhận mã 2FA, không tự thêm vào kho', () async {
+    final found = <String>[], b = LinkedBrowser(id: 'a', name: 'Chrome', key: Uint8List(32), added: 1);
+    browser.onFound = found.add;
+    final link = toOtpAuth(acc('Kho', 9));
+    expect(await browser.addFromPage(b, await qrPng('https://trang-la.example')), isFalse);
+    expect(await browser.addFromPage(b, utf8.encode('không phải ảnh')), isFalse);
+    expect(await browser.addFromPage(b, await qrPng(link)), isTrue);
+    expect(found, [link]);
+    expect(vault.accounts, hasLength(3));
+  });
+
+  test('biểu tượng từ ảnh: thu nhỏ thành hình vuông, bỏ ảnh hỏng hoặc khổng lồ', () async {
+    final icon = await makeIcon(img.encodeJpg(img.Image(width: 900, height: 400)));
+    final small = img.decodePng(iconBytes(icon)!)!;
+    expect([small.width, small.height], [96, 96]);
+    expect(icon!.length, lessThan(30000));
+    expect(await makeIcon(utf8.encode('không phải ảnh')), isNull);
+    expect([for (final x in [null, 'github', 'png:', 'png:%%', 'png:${base64.encode(Uint8List(8))}']) iconBytes(x)], everyElement(isNull));
+    expect(iconBytes('png:${base64.encode(img.encodePng(img.Image(width: 2000, height: 10)))}'), isNull);
+  });
+
   // Cần Node và Playwright: THU_TIEN_ICH=1 flutter test test/browser_test.dart
   test('tiện ích thật trong Chromium: kết nối, điền mã, nhớ trang, từ chối', () async {
     settings.browserAsk = true;
@@ -86,9 +124,12 @@ void main() {
       asked.add('${a.issuer} $site');
       return answers.removeAt(0);
     };
+    final found = <String>[], link = toOtpAuth(acc('Kho', 9));
+    browser.onFound = found.add;
     await browser.invite();
     final r = await Process.run('node', ['tool/thu-tien-ich.js', '${browser.pending}'], environment: {
       for (final a in vault.accounts.where((a) => !a.hidden)) 'MA_${a.issuer.toUpperCase()}': base32Encode(a.secret),
+      'ANH_QR': base64.encode(await qrPng(link)),
     });
     printOnFailure('${r.stdout}${r.stderr}');
     expect(r.exitCode, 0);
@@ -96,5 +137,6 @@ void main() {
     expect(asked, ['GitHub 127.0.0.1', 'Google 127.0.0.1']);
     expect(browser.sites.keys, ['127.0.0.1']);
     expect(browser.browsers.single.name, 'Chromium');
+    expect(found, [link]);
   }, skip: Platform.environment['THU_TIEN_ICH'] == null, timeout: const Timeout(Duration(minutes: 2)));
 }

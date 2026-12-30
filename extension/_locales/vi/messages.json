@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Không có tài khoản nào khớp"
+  },
+  "addFromPage": {
+    "message": "Thêm tài khoản từ mã QR trên trang này"
+  },
+  "added": {
+    "message": "Đã gửi sang ứng dụng. Hãy xem lại và bấm thêm ở đó."
+  },
+  "noQr": {
+    "message": "Không thấy mã QR 2FA trên trang. Hãy cuộn để mã hiện đủ trên màn hình rồi thử lại."
+  },
+  "unsupported": {
+    "message": "Ứng dụng trên máy đã cũ. Hãy cập nhật HiTechCloud 2FA rồi thử lại."
   }
 }

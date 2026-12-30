@@ -1,4 +1,4 @@
-import { accounts, linked, LinkError, pair, unlink } from './link.js';
+import { accounts, addFromImage, linked, LinkError, pair, unlink } from './link.js';
 
 const t = (key) => chrome.i18n.getMessage(key);
 const main = document.getElementById('main');
@@ -75,6 +75,18 @@ async function choose(account) {
   copy.focus();
 }
 
+async function addAccount() {
+  main.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  try {
+    const picture = await chrome.tabs.captureVisibleTab({ format: 'jpeg', quality: 92 });
+    await addFromImage(picture.slice(picture.indexOf(',') + 1));
+    show(el('p', { textContent: t('added') }));
+  } catch (e) {
+    // Không chụp được là trang của trình duyệt hoặc kho tiện ích, coi như không thấy mã.
+    fail(e instanceof LinkError ? e : new LinkError('noQr'));
+  }
+}
+
 const row = (a) =>
   el('button', { className: 'account', onclick: () => choose(a) },
     el('i', { textContent: [...a.title][0]?.toUpperCase() ?? '?', ariaHidden: 'true' }),
@@ -103,7 +115,8 @@ async function start() {
   show(
     ...known,
     ...(known.length ? [el('h2', { textContent: t('others') })] : host ? [el('p', { className: 'warn', textContent: t('newSite') })] : []),
-    search, others);
+    search, others,
+    el('button', { className: 'add', textContent: t('addFromPage'), onclick: addAccount }));
   (known[0] ?? search).focus();
 }
 

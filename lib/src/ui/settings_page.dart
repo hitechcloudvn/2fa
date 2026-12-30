@@ -10,11 +10,13 @@ import '../data/activity.dart';
 import '../data/settings.dart';
 import '../platform/bridge.dart';
 import 'activity_page.dart';
+import 'background_tiles.dart';
 import 'browser_page.dart';
 import 'common.dart';
 import 'health_page.dart';
 import 'languages.dart';
 import 'theme.dart';
+import 'update.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -101,13 +103,13 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// Hỏi GitHub xem đã có bản mới chưa. Chỉ gọi mạng khi người dùng bấm.
   Future<void> _checkUpdate() async {
-    final l = context.l10n, device = context.services.device, client = http.Client();
+    final l = context.l10n, client = http.Client();
     setState(() => _asking = true);
     try {
       final (version, page) = await latestRelease(client);
       if (!mounted) return;
       if (!isNewer(version, _version.split(' ').first)) return context.toast(l.updateNone);
-      if (await confirm(context, title: l.updateFound(version), body: l.updateFoundBody, action: l.updateOpen)) await device.openUrl(page);
+      await offerUpdate(context, version, page);
     } on Object {
       if (mounted) context.toast(l.updateFailed);
     } finally {
@@ -129,6 +131,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ('${mod}L', l.lockNow),
           ('$mod,', l.settings),
           ('Esc', l.clear),
+          if (Platform.isWindows && context.services.settings.tray) ('Ctrl+Shift+F2', l.hotkeyOpen),
         ])
           ListTile(title: Text(text), trailing: Text(k, style: TextStyle(fontWeight: FontWeight.w600, color: c.colors.primary))),
       ]),
@@ -189,6 +192,16 @@ class _SettingsPageState extends State<SettingsPage> {
             if (v.hasLock)
               choice(Icons.timer_outlined, l.autoLock, s.lockAfter,
                   {0: l.immediately, 10: l.seconds(10), 60: l.minutes(1), 300: l.minutes(5), 600: l.minutes(10), if (isDesktop) ...{1800: l.minutes(30), 3600: l.minutes(60)}}, (x) => s.lockAfter = x),
+            if (v.hasLock && hasTray)
+              SwitchListTile(
+                  secondary: const Icon(Icons.bedtime_outlined),
+                  title: Text(l.lockWithSystem),
+                  subtitle: Text(l.lockWithSystemBody),
+                  value: s.lockWithSystem,
+                  onChanged: (x) async {
+                    // Tắt là nới lỏng bảo vệ nên phải xác nhận lại.
+                    if (x || await reauthenticate(context)) s.lockWithSystem = x;
+                  }),
             if (v.hasPassword)
               SwitchListTile(
                   secondary: const Icon(Icons.gpp_bad_outlined),
@@ -255,7 +268,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: Text(l.showNextBody),
                 value: s.showNext,
                 onChanged: (x) => s.showNext = x),
-            if (Platform.isAndroid)
+            if (Platform.isAndroid || (hasTray && s.tray))
               SwitchListTile(
                   secondary: const Icon(Icons.close_fullscreen),
                   title: Text(l.minimizeOnCopy),
@@ -263,6 +276,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: s.minimizeOnCopy,
                   onChanged: (x) => s.minimizeOnCopy = x),
           ]),
+          if (hasTray) const Section(children: [BackgroundTiles()]),
           Section(title: l.tools, children: [
             if (isDesktop)
               ListTile(

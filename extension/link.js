@@ -1,11 +1,16 @@
 // Nói chuyện với ứng dụng trên máy này. Phía ứng dụng: packages/authcore/lib/src/browser_link.dart
 const ports = [47280, 47281, 47282, 47283, 47284];
 const text = new TextEncoder();
-const toBase64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+function toBase64(bytes) {
+  // Từng khúc một, vì ảnh chụp trang có thể tới vài triệu byte.
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(s);
+}
 const fromBase64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const random = (n) => crypto.getRandomValues(new Uint8Array(n));
 
-/** kind: noApp, locked, unlinked, badCode, refused, gone. */
+/** kind: noApp, locked, unlinked, badCode, refused, gone, noQr, unsupported. */
 export class LinkError extends Error {
   constructor(kind) {
     super(kind);
@@ -18,7 +23,10 @@ const aes = (bytes) => crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, [
 async function seal(key, kind, json) {
   const iv = random(12);
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: text.encode(kind) }, key, text.encode(JSON.stringify(json)));
-  return toBase64(new Uint8Array([...iv, ...new Uint8Array(data)]));
+  const out = new Uint8Array(12 + data.byteLength);
+  out.set(iv);
+  out.set(new Uint8Array(data), 12);
+  return toBase64(out);
 }
 
 async function open(key, kind, sealed) {
@@ -84,4 +92,6 @@ async function ask(question) {
 }
 
 export const accounts = (host) => ask({ op: 'list', host });
+/** Gửi ảnh chụp trang để ứng dụng tự tìm mã QR. Người dùng xem lại rồi mới thêm. */
+export const addFromImage = (image) => ask({ op: 'add', image });
 export const codeOf = (account, host) => ask({ op: 'code', account, host });

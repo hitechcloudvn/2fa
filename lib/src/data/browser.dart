@@ -7,6 +7,7 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../platform/bridge.dart';
+import '../platform/qr_image.dart';
 import 'activity.dart';
 import 'settings.dart';
 import 'vault.dart';
@@ -32,10 +33,15 @@ class BrowserService extends ChangeNotifier implements BrowserLinkHost {
   /// Hỏi người dùng trên màn hình. Giao diện gắn vào.
   Future<bool> Function(String browser, Account account, String site)? onAsk;
 
+  /// Có mã QR từ trang web gửi sang. Giao diện gắn vào, luôn để người dùng xem lại.
+  void Function(String text)? onFound;
+
   /// Gọi mỗi lần trình duyệt lấy mã: người dùng vẫn đang ngồi ở máy.
   VoidCallback? onUsed;
 
   static const ports = [47280, 47281, 47282, 47283, 47284];
+  /// Đủ cho ảnh chụp một trang web trên màn hình 4K, tính cả hai lớp Base64.
+  static const _maxBody = 16 << 20;
   static const _browsers = 'browsers', _sites = 'browserSites';
 
   LinkCode? get pending => _link.pending;
@@ -104,7 +110,7 @@ class BrowserService extends ChangeNotifier implements BrowserLinkHost {
         final body = BytesBuilder(copy: false);
         await for (final chunk in r.timeout(const Duration(seconds: 10))) {
           body.add(chunk);
-          if (body.length > 65536) throw const FormatException();
+          if (body.length > _maxBody) throw const FormatException();
         }
         final (status, text) = await _link.handle(r.uri.path, utf8.decode(body.takeBytes()));
         out.statusCode = status;
@@ -178,6 +184,15 @@ class BrowserService extends ChangeNotifier implements BrowserLinkHost {
     } finally {
       _asking = false;
     }
+  }
+
+  @override
+  Future<bool> addFromPage(LinkedBrowser b, Uint8List image) async {
+    final text = await decodeQrImage(image);
+    if (text == null || !RegExp('^otpauth(-migration)?://').hasMatch(text)) return false;
+    onUsed?.call();
+    onFound?.call(text);
+    return true;
   }
 
   @override

@@ -3,8 +3,7 @@
 set -eu
 mkdir -p phat-hanh/tep
 T=$PWD/phat-hanh/tep
-(cd tai-ve/windows && zip -qr "$T/hitechcloud-2fa-windows-x64.zip" .)
-find tai-ve/linux tai-ve/apple -type f -exec cp {} "$T" \;
+find tai-ve/windows tai-ve/linux tai-ve/apple -type f -exec cp {} "$T" \;
 # Ghi chú là phần của phiên bản này trong nhật ký.
 v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
 grep -q "\"version\": \"$v\"" extension/manifest.json || { echo "extension/manifest.json chưa phải phiên bản $v" >&2; exit 1; }
@@ -19,5 +18,8 @@ else
   { echo "> **Tệp Android của bản này ký bằng khoá thử.** Chỉ dùng để cài thử: không cập nhật đè được, muốn lên bản sau phải gỡ ra. Hãy xuất tệp sao lưu trước khi gỡ."; echo; cat phat-hanh/ghi-chu.md; } > phat-hanh/g
   mv phat-hanh/g phat-hanh/ghi-chu.md
 fi
-ls "$T"/*.apk "$T"/hitechcloud-2fa-macos.zip "$T"/hitechcloud-2fa-ios-unsigned.ipa "$T"/hitechcloud-2fa-windows-x64.zip "$T"/hitechcloud-2fa-linux-x64.tar.gz "$T"/hitechcloud-2fa-relay-linux-x64.tar.gz >/dev/null
+# Mỗi hệ điều hành đúng một tệp cài. Ứng dụng đang dùng tìm bản mới theo các tên này.
+for f in android.apk windows-setup.exe macos.dmg linux-x64.deb ios-unsigned.ipa relay-linux-x64.tar.gz; do
+  [ -s "$T/hitechcloud-2fa-$f" ] || [ -s "$T/ky-thu-hitechcloud-2fa-$f" ] || { echo "Thiếu hitechcloud-2fa-$f" >&2; exit 1; }
+done
 (cd "$T" && sha256sum -- * > SHA256SUMS)

@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Keine passenden Konten"
+  },
+  "addFromPage": {
+    "message": "Konto über den QR-Code auf dieser Seite hinzufügen"
+  },
+  "added": {
+    "message": "An die App gesendet. Prüfen Sie es dort und fügen Sie es hinzu."
+  },
+  "noQr": {
+    "message": "Kein 2FA-QR-Code auf dieser Seite gefunden. Scrollen Sie, bis der ganze Code sichtbar ist, und versuchen Sie es erneut."
+  },
+  "unsupported": {
+    "message": "Die App auf diesem Computer ist zu alt. Aktualisieren Sie HiTechCloud 2FA und versuchen Sie es erneut."
   }
 }

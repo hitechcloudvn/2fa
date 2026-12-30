@@ -4,6 +4,7 @@ library;
 export 'src/account.dart';
 export 'src/base32.dart';
 export 'src/browser_link.dart';
+export 'src/check_code.dart';
 export 'src/directory.dart';
 export 'src/envelope.dart';
 export 'src/exporters.dart';

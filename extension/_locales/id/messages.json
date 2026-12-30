@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Tidak ada akun yang cocok"
+  },
+  "addFromPage": {
+    "message": "Tambah akun dari kode QR di halaman ini"
+  },
+  "added": {
+    "message": "Terkirim ke aplikasi. Periksa lalu tambahkan di sana."
+  },
+  "noQr": {
+    "message": "Tidak ada kode QR 2FA di halaman ini. Gulir sampai seluruh kode terlihat lalu coba lagi."
+  },
+  "unsupported": {
+    "message": "Aplikasi di komputer ini terlalu lama. Perbarui HiTechCloud 2FA lalu coba lagi."
   }
 }

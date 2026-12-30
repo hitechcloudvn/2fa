@@ -25,6 +25,7 @@ const valid = (v) => [-1, 0, 1].some((s) => totp(process.env.MA_GITHUB, s) === v
 const pages = {
   '/mot-o': '<input type="search" name="q"><input type="email" name="email"><input name="otp" style="display:none"><input id="ma" autocomplete="one-time-code">',
   '/sau-o': '<input name="email">' + '<input class="so" maxlength="1" oninput="this.nextElementSibling?.focus()">'.repeat(6),
+  '/ma-qr': `<h1>Bật xác thực hai lớp</h1><img width="240" src="data:image/png;base64,${process.env.ANH_QR}">`,
   '/khong-co': '<input type="email" name="email"><input name="search">',
 };
 
@@ -43,10 +44,13 @@ const pages = {
     const popup = async (address) => {
       await web.goto(site + address);
       const p = await browser.newPage();
+      // Trong trang thử không có lượt bấm lên biểu tượng tiện ích, nên quyền chụp trang được thay bằng ảnh của Playwright.
+      await p.exposeFunction('chup', async () => (await web.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'));
       await p.setViewportSize({ width: 340, height: 420 });
       await p.addInitScript((url) => {
         const query = chrome.tabs.query.bind(chrome.tabs);
         chrome.tabs.query = async () => (await query({})).filter((t) => t.url === url);
+        chrome.tabs.captureVisibleTab = async () => 'data:image/jpeg;base64,' + (await window.chup());
         window.close = () => (document.title = 'đã đóng');
       }, site + address);
       await p.goto(`chrome-extension://${id}/popup.html`);
@@ -99,6 +103,17 @@ const pages = {
     await p.getByText('Google').click();
     await p.getByText('từ chối').waitFor();
     assert.equal(await web.inputValue('#ma'), '');
+    await p.close();
+
+    p = await popup('/khong-co');
+    await p.click('.add');
+    await p.getByText('Không thấy mã QR 2FA').waitFor();
+    await p.close();
+    p = await popup('/ma-qr');
+    await p.waitForSelector('.add');
+    await shot(p, 'them', 'github.com');
+    await p.click('.add');
+    await p.getByText('Đã gửi sang ứng dụng').waitFor();
   } finally {
     await browser.close();
     server.close();

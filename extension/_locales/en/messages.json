@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "No matching accounts"
+  },
+  "addFromPage": {
+    "message": "Add an account from the QR code on this page"
+  },
+  "added": {
+    "message": "Sent to the app. Review it and add it there."
+  },
+  "noQr": {
+    "message": "No 2FA QR code found on this page. Scroll until the whole code is visible and try again."
+  },
+  "unsupported": {
+    "message": "The app on this computer is too old. Update HiTechCloud 2FA and try again."
   }
 }

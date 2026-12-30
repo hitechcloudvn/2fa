@@ -33,7 +33,8 @@ android {
         applicationId = "vn.hitechcloud.authenticator"
         minSdk = maxOf(24, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
+        // Các bản trước tách theo kiến trúc nên mang số từ 1000 tới 4999. Tệp chung phải lớn hơn mới cài đè được.
+        versionCode = 5000 + flutter.versionCode
         versionName = flutter.versionName
 
         // Google quy định địa chỉ trả về là mã ứng dụng viết ngược; Dropbox là db-<khoá>.
@@ -44,6 +45,9 @@ android {
         manifestPlaceholders["dropboxScheme"] =
             if (dropbox.isEmpty()) "vn.hitechcloud.authenticator.dropbox" else "db-$dropbox"
     }
+
+    // Một tệp dùng cho mọi máy: nén thư viện gốc lại để tệp tải về không phình ra.
+    packaging.jniLibs.useLegacyPackaging = true
 
     signingConfigs {
         if (keystore != null) create("release") {

@@ -55,5 +55,17 @@
   },
   "none": {
     "message": "Nenhuma conta encontrada"
+  },
+  "addFromPage": {
+    "message": "Adicionar conta pelo código QR desta página"
+  },
+  "added": {
+    "message": "Enviado ao aplicativo. Confira e adicione por lá."
+  },
+  "noQr": {
+    "message": "Nenhum código QR de 2FA nesta página. Role até o código aparecer por inteiro e tente novamente."
+  },
+  "unsupported": {
+    "message": "O aplicativo deste computador é antigo demais. Atualize o HiTechCloud 2FA e tente novamente."
   }
 }
