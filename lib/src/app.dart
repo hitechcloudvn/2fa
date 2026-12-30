@@ -24,6 +24,7 @@ import 'ui/gate_pages.dart';
 import 'ui/home_page.dart';
 import 'ui/core_messages.dart';
 import 'ui/languages.dart';
+import 'ui/nfc_sheet.dart';
 import 'ui/password_page.dart';
 import 'ui/theme.dart';
 
@@ -221,6 +222,8 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
       }
       return;
     }
+    // Chạm vào máy đang hiện mã ghép, hoặc thẻ có mảnh khôi phục.
+    if (link.scheme == 'htc2fa') return unawaited(openTagText(context, '$link'));
     if (!const {'otpauth', 'otpauth-migration'}.contains(link.scheme)) return;
     // Không thêm thẳng, vì trang web nào cũng có thể mở loại liên kết này.
     unawaited(addFromText(context, '$link', review: true));

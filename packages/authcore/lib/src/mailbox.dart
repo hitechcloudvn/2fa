@@ -12,6 +12,9 @@ class PairingExpired implements Exception {
   String toString() => tr('Mã ghép nối đã hết hạn, hãy tạo mã mới', 'The pairing code has expired, please create a new one');
 }
 
+/// Hai máy gặp nhau bằng đường nào.
+enum PairingRoute { wifi, internet, bluetooth }
+
 /// Hộp thư của một lần ghép máy. Mỗi ngăn ghi một lần, đọc một lần, riêng `offer` đọc lại được.
 abstract interface class Mailbox {
   /// Ném [PairingExpired] nếu ngăn này đã có máy khác dùng.
@@ -19,6 +22,7 @@ abstract interface class Mailbox {
 
   /// Null khi hết [wait] giây mà chưa có gì.
   Future<Uint8List?> take(String slot, {int wait = 20});
+  PairingRoute get route;
   void close();
 }
 
@@ -27,6 +31,9 @@ class HttpMailbox implements Mailbox {
   HttpMailbox(this.url, this.id, this._client);
   final String url, id;
   final http.Client _client;
+
+  @override
+  PairingRoute get route => isPrivateHost(Uri.parse(url).host) ? PairingRoute.wifi : PairingRoute.internet;
 
   Uri _uri(String slot, [int wait = 0]) => Uri.parse('$url/v1/box/$id/$slot${wait == 0 ? '' : '?wait=$wait'}');
 
@@ -58,6 +65,9 @@ class _Slot {
 class MemoryMailbox implements Mailbox {
   final _slots = <String, _Slot>{};
   bool _closed = false;
+
+  @override
+  PairingRoute get route => PairingRoute.bluetooth;
 
   @override
   Future<void> put(String slot, Uint8List bytes) async {
@@ -101,6 +111,9 @@ abstract interface class PartLink {
 const _slotNames = ['offer', 'hello', 'reply', 'data'];
 const _put = 1, _take = 2, _found = 0, _nothing = 1, _taken = 2;
 
+/// Đã chở [done] trên [total] byte của một gói. [sending] là gói đi từ máy này.
+typedef LinkProgress = void Function(int done, int total, {required bool sending});
+
 /// Lớn nhất một gói qua Bluetooth, bằng trần của máy chủ chuyển tiếp.
 const maxLinkMessage = 4 << 20;
 
@@ -110,6 +123,10 @@ class PartCodec {
   static const _first = 0x80;
   BytesBuilder? _body;
   int _length = 0, _next = 0;
+
+  /// Độ dài gói đang ghép và số byte đã có. Ghép xong thì hai số bằng nhau.
+  int get length => _length;
+  int get received => _body?.length ?? _length;
 
   static Iterable<Uint8List> split(Uint8List message, int size) sync* {
     var at = 0, n = 0;
@@ -153,7 +170,7 @@ class PartCodec {
 /// Máy mời: trả lời máy khách ở đầu kia của [link] bằng nội dung trong [box]. [id] là mã số lời mời, hỏi sai mã số
 /// thì coi như không có gì. Máy khách thật hỏi xong câu này mới tới câu sau, nên hỏi dồn là phá: ngắt luôn, kẻo hàng chờ
 /// phình ra không giới hạn.
-void serveMailbox(PartLink link, Mailbox box, String id) {
+void serveMailbox(PartLink link, Mailbox box, String id, {LinkProgress? onProgress}) {
   final codec = PartCodec(), mine = hexDecode(id);
   var working = Future<void>.value();
   var waiting = 0;
@@ -180,9 +197,7 @@ void serveMailbox(PartLink link, Mailbox box, String id) {
         }
       }
     }
-    for (final p in PartCodec.split(Uint8List.fromList([status, ...?body]), link.partSize)) {
-      await link.send(p);
-    }
+    await _sendAll(link, Uint8List.fromList([status, ...?body]), onProgress);
   }
 
   link.parts.listen((p) {
@@ -192,11 +207,23 @@ void serveMailbox(PartLink link, Mailbox box, String id) {
     } on FormatException {
       return link.close();
     }
+    onProgress?.call(codec.received, codec.length, sending: false);
     if (m == null) return;
     if (waiting >= 2) return link.close();
     waiting++;
     working = working.then((_) => answer(m!)).catchError((Object _) => link.close()).whenComplete(() => waiting--);
   }, onError: (Object _) {});
+}
+
+Future<void> _sendAll(PartLink link, Uint8List message, LinkProgress? onProgress) async {
+  final size = link.partSize;
+  // Mẩu đầu mang 5 byte đầu mục, các mẩu sau 1 byte.
+  var done = -4;
+  for (final p in PartCodec.split(message, size)) {
+    await link.send(p);
+    done += p.length - 1;
+    onProgress?.call(done, message.length, sending: true);
+  }
 }
 
 bool _equal(Uint8List a, Uint8List b) {
@@ -209,10 +236,12 @@ bool _equal(Uint8List a, Uint8List b) {
 
 /// Máy khách: hộp thư ở đầu kia của [_link].
 class LinkMailbox implements Mailbox {
-  LinkMailbox(this._link, this.id) {
+  LinkMailbox(this._link, this.id, {this.onProgress}) {
     _link.parts.listen((p) {
       try {
         final m = _codec.add(p);
+        _heard.reset();
+        onProgress?.call(_codec.received, _codec.length, sending: false);
         if (m != null) _answer?.complete(m);
         if (m != null) _answer = null;
       } on FormatException catch (e) {
@@ -222,7 +251,11 @@ class LinkMailbox implements Mailbox {
   }
   final PartLink _link;
   final String id;
+  final LinkProgress? onProgress;
   final _codec = PartCodec();
+
+  /// Từ lúc nhận mẩu gần nhất. Gói lớn đi lâu tới đâu cũng được, miễn là còn nhúc nhích.
+  final _heard = Stopwatch()..start();
   Completer<Uint8List>? _answer;
   Future<void> _before = Future.value();
   bool _broken = false;
@@ -243,14 +276,19 @@ class LinkMailbox implements Mailbox {
       answer.future.ignore();
       final message = Uint8List.fromList([op, _slotNames.indexOf(slot), wait, ...hexDecode(id), ...?body]);
       try {
-        for (final p in PartCodec.split(message, _link.partSize)) {
-          await _link.send(p);
+        await _sendAll(_link, message, onProgress);
+        _heard.reset();
+        final silence = Duration(seconds: 25 + wait);
+        final watch = Timer.periodic(const Duration(seconds: 1), (_) => _heard.elapsed < silence ? null : _fail(null));
+        try {
+          final r = await answer.future;
+          return r.isEmpty ? throw const FormatException('answer') : r;
+        } finally {
+          watch.cancel();
         }
-        final r = await answer.future.timeout(Duration(minutes: 2, seconds: wait));
-        return r.isEmpty ? throw const FormatException('answer') : r;
       } on RemoteException {
         rethrow;
-      } on Exception {
+      } on Object {
         _broken = true;
         throw _lost();
       }
@@ -270,6 +308,9 @@ class LinkMailbox implements Mailbox {
     if (r[0] == _taken) throw PairingExpired();
     return r[0] == _found ? r.sublist(1) : null;
   }
+
+  @override
+  PairingRoute get route => PairingRoute.bluetooth;
 
   @override
   void close() => _link.close();

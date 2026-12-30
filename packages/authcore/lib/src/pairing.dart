@@ -171,10 +171,16 @@ class PairingCode {
 
 String _short(String name) => name.length > 40 ? name.substring(0, 40) : name;
 
+/// Máy kia tự khai, nên chỉ nhận đúng dạng.
+String? _deviceId(Object? id) => id is String && RegExp(r'^[0-9a-f]{16,32}$').hasMatch(id) ? id : null;
+
 /// Thứ hai máy trao cho nhau.
 class PairingPayload {
-  PairingPayload(this.accounts, {this.sync, this.password, this.oneWay = false});
+  PairingPayload(this.accounts, {this.sync, this.password, this.oneWay = false, this.device});
   final List<Account> accounts;
+
+  /// Mã số ngẫu nhiên của máy gửi, để lần sau nhận ra vẫn là máy đó. Null khi máy kia là bản cũ.
+  final String? device;
 
   /// Chỉ gửi vài tài khoản sang, không cần máy kia gửi lại gì.
   final bool oneWay;
@@ -184,13 +190,14 @@ class PairingPayload {
   final String? password;
 
   Map<String, Object?> _toJson() =>
-      {'accounts': [for (final a in accounts) a.toJson()], 'sync': ?sync, 'password': ?password, if (oneWay) 'oneWay': true};
+      {'accounts': [for (final a in accounts) a.toJson()], 'sync': ?sync, 'password': ?password, 'device': ?device, if (oneWay) 'oneWay': true};
 
   factory PairingPayload._fromJson(Map<Object?, Object?> j) => PairingPayload(
         [for (final a in j['accounts'] as List) Account.fromJson((a as Map).cast())],
         sync: (j['sync'] as Map?)?.cast(),
         password: j['password'] as String?,
         oneWay: j['oneWay'] == true,
+        device: _deviceId(j['device']),
       );
 }
 
@@ -301,8 +308,8 @@ class PairingHost {
     final hybrid = hello.length > cipherEnd, cipher = hybrid ? hello.sublist(32, cipherEnd) : null;
     final keys = await _Keys.derive(offer, _pair, public, public,
         kemShared: cipher == null ? null : MlKem768.decapsulate(_kemSecret, cipher), kemCipher: cipher);
-    final name = (await _open(keys.guest, 'hello', hello.sublist(hybrid ? cipherEnd : 32)))['name'] as String;
-    return PairingGuest._(mail, keys, _short(name));
+    final about = await _open(keys.guest, 'hello', hello.sublist(hybrid ? cipherEnd : 32));
+    return PairingGuest._(mail, keys, _short(about['name'] as String), _deviceId(about['device']));
   }
 
   /// Chờ máy khách trên mọi đường cùng lúc. Null nếu hết [limit] hoặc đã [close].
@@ -344,10 +351,14 @@ class PairingHost {
 
 /// Máy khách, nhìn từ phía máy mời.
 class PairingGuest {
-  PairingGuest._(this._mail, this._keys, this.name);
+  PairingGuest._(this._mail, this._keys, this.name, this.device);
   final Mailbox _mail;
   final _Keys _keys;
   final String name;
+
+  /// Xem [PairingPayload.device].
+  final String? device;
+  PairingRoute get route => _mail.route;
   String get code => _keys.code;
   bool get quantumSafe => _keys.quantumSafe;
 
@@ -357,7 +368,8 @@ class PairingGuest {
   Future<PairingPayload> exchange(PairingPayload mine) async {
     await _mail.put('reply', await _seal(_keys.host, 'reply', mine._toJson()));
     if (mine.oneWay) return PairingPayload(const []);
-    final data = await waitFor(_mail, 'data', const Duration(minutes: 3));
+    // Qua Bluetooth thì kho lớn đi lâu hơn. Máy kia bỏ đi giữa chừng thì hộp thư Bluetooth tự báo lỗi, không chờ hết giờ.
+    final data = await waitFor(_mail, 'data', Duration(minutes: route == PairingRoute.bluetooth ? 10 : 3));
     return PairingPayload._fromJson(await _open(_keys.guest, 'data', data));
   }
 }
@@ -369,10 +381,11 @@ class PairingClient {
   final _Keys _keys;
   String get code => _keys.code;
   bool get quantumSafe => _keys.quantumSafe;
+  PairingRoute get route => _mail.route;
 
-  /// [bluetooth] tìm máy đang phát lời mời có mã số cho trước, dùng khi không đường mạng nào thông.
+  /// [device] xem [PairingPayload.device]. [bluetooth] tìm máy đang phát lời mời có mã số cho trước, dùng khi không đường mạng nào thông.
   static Future<PairingClient> connect(PairingOffer offer,
-      {required String name, http.Client? client, Future<Mailbox?> Function(String id)? bluetooth}) async {
+      {required String name, String? device, http.Client? client, Future<Mailbox?> Function(String id)? bluetooth}) async {
     final c = client ?? http.Client();
     final url = offer.urls.isEmpty ? null : await _reachable(offer.urls, c);
     final mail = url != null ? HttpMailbox(url, offer.id, c) : (offer.bluetooth ? await bluetooth?.call(offer.id) : null);
@@ -391,7 +404,7 @@ class PairingClient {
     final public = Uint8List.fromList((await pair.extractPublicKey()).bytes);
     final (kemShared, kemCipher) = offer.kemKey == null ? (null, null) : MlKem768.encapsulate(offer.kemKey!);
     final keys = await _Keys.derive(offer, pair, offer.publicKey, public, kemShared: kemShared, kemCipher: kemCipher);
-    await mail.put('hello', Uint8List.fromList([...public, ...?kemCipher, ...await _seal(keys.guest, 'hello', {'name': _short(name)})]));
+    await mail.put('hello', Uint8List.fromList([...public, ...?kemCipher, ...await _seal(keys.guest, 'hello', {'name': _short(name), 'device': ?device})]));
     return PairingClient._(mail, keys);
   }
 
@@ -433,7 +446,7 @@ class PairingClient {
     }
   }
 
-  static RemoteException _unreachable() => RemoteException(tr('Không tới được máy kia. Hãy cho hai máy dùng chung một mạng Wi-Fi.', 'Could not reach the other device. Put both devices on the same Wi-Fi network.'));
+  static RemoteException _unreachable() => RemoteException(tr('Không tới được máy kia. Hãy cho hai máy dùng chung một mạng Wi-Fi, hoặc bật Bluetooth trên cả hai và để gần nhau.', 'Could not reach the other device. Put both devices on the same Wi-Fi network, or turn on Bluetooth on both and keep them close.'));
 
   /// Đường đầu tiên trả lời. Đường trong mạng nội bộ gần như luôn nhanh hơn Internet.
   static Future<String?> _reachable(List<String> urls, http.Client c) {

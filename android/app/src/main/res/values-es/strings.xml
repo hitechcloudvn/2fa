@@ -4,4 +4,5 @@
     <string name="password_maker">Generador de contraseñas</string>
     <string name="widget_empty">Activa «Obtener códigos desde la pantalla de inicio» en Ajustes</string>
     <string name="widget_about">Toca una cuenta para copiar su código</string>
+    <string name="pair_tag">Conecta tus dispositivos con HiTechCloud 2FA</string>
 </resources>

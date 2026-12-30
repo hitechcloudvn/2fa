@@ -4,4 +4,5 @@
     <string name="password_maker">Pembuat sandi</string>
     <string name="widget_empty">Aktifkan Ambil kode dari layar utama di Setelan</string>
     <string name="widget_about">Ketuk akun untuk menyalin kodenya</string>
+    <string name="pair_tag">Hubungkan perangkat dengan HiTechCloud 2FA</string>
 </resources>

@@ -125,6 +125,49 @@ void main() {
       client.close();
     });
 
+    test('biết đường đang đi và tiến độ từng gói', () async {
+      expect([for (final u in ['http://192.168.1.9:4000', 'http://10.0.0.2:80', url, 'https://relay.example']) HttpMailbox(u, 'ab' * 16, http.Client()).route],
+          [PairingRoute.wifi, PairingRoute.wifi, PairingRoute.wifi, PairingRoute.internet]);
+      final a = StreamController<Uint8List>(), b = StreamController<Uint8List>(), box = MemoryMailbox(), id = 'ab' * 16;
+      final hostSaw = <(int, int, bool)>[], guestSaw = <(int, int, bool)>[];
+      serveMailbox(_Pipe(a.stream, b), box, id, onProgress: (d, t, {required sending}) => hostSaw.add((d, t, sending)));
+      final guest = LinkMailbox(_Pipe(b.stream, a), id, onProgress: (d, t, {required sending}) => guestSaw.add((d, t, sending)));
+      await guest.put('hello', randomBytes(1000));
+      expect(guestSaw.where((p) => p.$3).last, (1019, 1019, true));
+      expect(hostSaw.where((p) => !p.$3).last, (1019, 1019, false));
+      for (final saw in [hostSaw.where((p) => !p.$3), guestSaw.where((p) => p.$3)]) {
+        final done = [for (final p in saw) p.$1];
+        expect(done, [...done]..sort());
+        expect(done.length, greaterThan(5));
+      }
+      // Hỏi sai mã số thì như không có gì, dù gói vẫn đang nằm đó.
+      await box.put('reply', randomBytes(8));
+      final c = StreamController<Uint8List>(), d = StreamController<Uint8List>();
+      serveMailbox(_Pipe(c.stream, d), box, id);
+      expect(await LinkMailbox(_Pipe(d.stream, c), 'cd' * 16).take('reply', wait: 0), isNull);
+      expect(await guest.take('reply', wait: 0), hasLength(8));
+      guest.close();
+      await expectLater(LinkMailbox(_Pipe(const Stream.empty(), StreamController()), id).take('offer', wait: 0), throwsA(isA<RemoteException>()));
+    });
+
+    test('mã máy chỉ nhận khi đúng dạng', () async {
+      for (final (sent, got) in [('ab' * 12, 'ab' * 12), ('AB' * 12, null), ('ab' * 40, null), ('../../x', null), (null, null)]) {
+        final a = StreamController<Uint8List>(), b = StreamController<Uint8List>(), box = MemoryMailbox();
+        final host = await PairingHost.create(urls: const [], name: 'A', bluetooth: (id) async {
+          serveMailbox(_Pipe(a.stream, b), box, id);
+          return box;
+        });
+        final waiting = host.waitForGuest(const Duration(seconds: 20));
+        final client = await PairingClient.connect(host.offer, name: 'B', device: sent, bluetooth: (id) async => LinkMailbox(_Pipe(b.stream, a), id));
+        final guest = (await waiting)!;
+        expect([guest.device, guest.route], [got, PairingRoute.bluetooth]);
+        final (_, fromA) = await (guest.exchange(PairingPayload([acc('A', 1)], device: sent)), client.receive().whenComplete(() => client.send(PairingPayload(const [])))).wait;
+        expect([fromA.device, fromA.accounts.length], [got, 1]);
+        host.close();
+        client.close();
+      }
+    });
+
     test('mẩu bị mất, lặp hoặc khai quá lớn thì báo lỗi', () {
       final message = randomBytes(100), parts = PartCodec.split(message, 20).toList();
       Uint8List? join(Iterable<Uint8List> p) {

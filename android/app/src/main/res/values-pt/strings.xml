@@ -4,4 +4,5 @@
     <string name="password_maker">Gerador de senhas</string>
     <string name="widget_empty">Ative “Obter códigos na tela inicial” nas Configurações</string>
     <string name="widget_about">Toque em uma conta para copiar o código</string>
+    <string name="pair_tag">Conecte seus dispositivos com o HiTechCloud 2FA</string>
 </resources>

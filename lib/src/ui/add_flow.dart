@@ -11,6 +11,7 @@ import 'common.dart';
 import 'devices_page.dart';
 import 'edit_page.dart';
 import 'import_page.dart';
+import 'nfc_sheet.dart';
 import 'review_page.dart';
 import 'scan_page.dart';
 
@@ -43,6 +44,7 @@ Future<void> showAddSheet(BuildContext context) {
             if (Platform.isWindows) item(Icons.screenshot_monitor, l.fromScreen, l.fromScreenHint, () => screenAndAdd(context)),
             item(Icons.image_outlined, l.fromImage, l.fromImageHint, () => imageAndAdd(context)),
             item(Icons.content_paste, l.fromClipboard, l.fromClipboardHint, () => pasteAndAdd(context)),
+            IfNfc(child: item(Icons.nfc, l.nfcRead, l.nfcReadHint, () => tagAndAdd(context))),
             item(Icons.devices_outlined, l.pairTitle, l.pairHint, () => context.push(const DevicesPage())),
             item(Icons.file_download_outlined, l.importFromOther, l.importHint, () => context.push(const ImportPage())),
             const SizedBox(height: 12),

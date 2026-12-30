@@ -261,6 +261,8 @@ class _Fake implements Mailbox {
   _Fake(this.answer);
   final Uint8List? Function(String slot) answer;
   @override
+  PairingRoute get route => PairingRoute.internet;
+  @override
   Future<void> put(String slot, Uint8List bytes) async {}
   @override
   Future<Uint8List?> take(String slot, {int wait = 20}) async => answer(slot);

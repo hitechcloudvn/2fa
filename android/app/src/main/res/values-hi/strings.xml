@@ -4,4 +4,5 @@
     <string name="password_maker">पासवर्ड जनरेटर</string>
     <string name="widget_empty">सेटिंग में “होम स्क्रीन से कोड पाएँ” चालू करें</string>
     <string name="widget_about">कोड कॉपी करने के लिए खाते पर टैप करें</string>
+    <string name="pair_tag">HiTechCloud 2FA से अपने डिवाइस जोड़ें</string>
 </resources>

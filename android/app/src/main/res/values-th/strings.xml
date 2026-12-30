@@ -4,4 +4,5 @@
     <string name="password_maker">ตัวสร้างรหัสผ่าน</string>
     <string name="widget_empty">เปิด “รับรหัสจากหน้าจอหลัก” ในการตั้งค่า</string>
     <string name="widget_about">แตะบัญชีเพื่อคัดลอกรหัส</string>
+    <string name="pair_tag">เชื่อมต่ออุปกรณ์ด้วย HiTechCloud 2FA</string>
 </resources>
