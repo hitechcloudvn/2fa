@@ -22,7 +22,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Đang chạy sẵn (thường là ở khay) thì gọi cửa sổ đó lên, không mở thêm.
   std::string link;
   for (const std::string& a : command_line_arguments) {
-    if (a.rfind("otpauth", 0) == 0) link = a;
+    if (a.rfind("otpauth", 0) == 0 || a.rfind("hitechcloud-2fa://", 0) == 0) {
+      link = a;
+    }
   }
   if (Desktop::ForwardToRunning(link)) return EXIT_SUCCESS;
 

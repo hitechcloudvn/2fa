@@ -26,12 +26,18 @@ class Desktop {
   Desktop& operator=(const Desktop&) = delete;
 
   // Bật thì đóng cửa sổ chỉ đưa ứng dụng xuống khay.
-  void SetTray(bool on, const std::wstring& show, const std::wstring& lock,
-               const std::wstring& quit);
+  void SetTray(bool on, const std::wstring& show, const std::wstring& scan,
+               const std::wstring& lock, const std::wstring& quit);
   bool tray() const { return tray_; }
 
   // Các mục lấy mã nhanh trong bảng chọn ở khay: mã số và tên.
   void SetItems(std::vector<std::pair<std::string, std::wstring>> items);
+
+  // Các việc trong bảng chọn khi bấm chuột phải vào biểu tượng trên thanh tác
+  // vụ: tên và địa chỉ, Windows mở ứng dụng lần nữa với địa chỉ đó. Trả về false
+  // khi Windows không nhận.
+  static bool SetTasks(
+      const std::vector<std::pair<std::wstring, std::wstring>>& tasks);
 
   // Báo ngắn ở khay, không có tiếng.
   void Notice(const std::wstring& text);
@@ -64,7 +70,7 @@ class Desktop {
   Event event_;
   bool tray_ = false;
   bool placed_ = false;  // Đã đưa cửa sổ về chỗ của lần dùng trước.
-  std::wstring show_, lock_, quit_;
+  std::wstring show_, scan_, lock_, quit_;
   std::vector<std::pair<std::string, std::wstring>> items_;
 };
 

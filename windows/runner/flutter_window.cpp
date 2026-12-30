@@ -107,8 +107,15 @@ bool FlutterWindow::OnCreate() {
     } else if (method == "setTray") {
       desktop_->SetTray(Argument<bool>(args, "on"),
                         ToWide(Argument<std::string>(args, "show")),
+                        ToWide(Argument<std::string>(args, "scan")),
                         ToWide(Argument<std::string>(args, "lock")),
                         ToWide(Argument<std::string>(args, "quit")));
+      Desktop::SetTasks({{ToWide(Argument<std::string>(args, "scan")),
+                          L"hitechcloud-2fa://screen"},
+                         {ToWide(Argument<std::string>(args, "password")),
+                          L"hitechcloud-2fa://password"},
+                         {ToWide(Argument<std::string>(args, "lock")),
+                          L"hitechcloud-2fa://lock"}});
       // Chạy ẩn mà khay đã tắt thì phải hiện, nếu không sẽ chẳng ai thấy.
       if (start_hidden_ && !desktop_->tray()) {
         start_hidden_ = false;

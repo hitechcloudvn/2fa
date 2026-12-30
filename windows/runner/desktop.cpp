@@ -1,5 +1,7 @@
 #include "desktop.h"
 
+#include <propsys.h>
+#include <shlobj.h>
 #include <windowsx.h>
 #include <wtsapi32.h>
 
@@ -17,7 +19,8 @@ constexpr UINT kIconId = 1;
 constexpr int kHotkeyId = 1;
 constexpr ULONG_PTR kLinkData = 0x32464131;
 constexpr DWORD kMaxLink = 64 * 1024;
-enum Command : UINT { kShow = 1, kLock, kQuit, kItems = 100 };
+constexpr char kLockLink[] = "hitechcloud-2fa://lock";
+enum Command : UINT { kShow = 1, kScan, kLock, kQuit, kItems = 100 };
 
 UINT ShowMessage() {
   static const UINT id =
@@ -38,11 +41,48 @@ UINT TaskbarMessage() {
   return id;
 }
 
-std::wstring RunCommand() {
+std::wstring Self() {
   wchar_t path[MAX_PATH * 4] = {};
   DWORD n = ::GetModuleFileNameW(nullptr, path, ARRAYSIZE(path));
-  if (n == 0 || n >= ARRAYSIZE(path)) return L"";
-  return L"\"" + std::wstring(path) + L"\" --hidden";
+  return n == 0 || n >= ARRAYSIZE(path) ? L"" : path;
+}
+
+std::wstring RunCommand() {
+  const std::wstring self = Self();
+  return self.empty() ? L"" : L"\"" + self + L"\" --hidden";
+}
+
+// Tự trả lại đối tượng COM khi ra khỏi khối.
+template <typename T>
+struct Com {
+  T* p = nullptr;
+  ~Com() {
+    if (p) p->Release();
+  }
+  T* operator->() const { return p; }
+};
+
+bool AddTask(IObjectCollection* all, const std::wstring& self,
+             const std::pair<std::wstring, std::wstring>& task) {
+  // PKEY_Title: thiếu tên này thì Windows bỏ qua cả mục.
+  const PROPERTYKEY title = {
+      {0xF29F85E0, 0x4FF9, 0x1068, {0xAB, 0x91, 0x08, 0x00, 0x2B, 0x27, 0xB3, 0xD9}}, 2};
+  Com<IShellLinkW> link;
+  Com<IPropertyStore> store;
+  if (FAILED(::CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
+                                IID_PPV_ARGS(&link.p))) ||
+      FAILED(link->QueryInterface(IID_PPV_ARGS(&store.p)))) {
+    return false;
+  }
+  link->SetPath(self.c_str());
+  link->SetArguments(task.second.c_str());
+  link->SetIconLocation(self.c_str(), 0);
+  PROPVARIANT text;
+  ::ZeroMemory(&text, sizeof(text));
+  text.vt = VT_LPWSTR;
+  text.pwszVal = const_cast<wchar_t*>(task.first.c_str());
+  return SUCCEEDED(store->SetValue(title, text)) &&
+         SUCCEEDED(store->Commit()) && SUCCEEDED(all->AddObject(link.p));
 }
 
 }  // namespace
@@ -60,9 +100,34 @@ Desktop::~Desktop() {
   ::WTSUnRegisterSessionNotification(window_);
 }
 
+bool Desktop::SetTasks(
+    const std::vector<std::pair<std::wstring, std::wstring>>& tasks) {
+  const std::wstring self = Self();
+  Com<ICustomDestinationList> list;
+  Com<IObjectArray> removed, ready;
+  Com<IObjectCollection> all;
+  UINT slots = 0;
+  if (self.empty() ||
+      FAILED(::CoCreateInstance(CLSID_DestinationList, nullptr,
+                                CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&list.p))) ||
+      FAILED(::CoCreateInstance(CLSID_EnumerableObjectCollection, nullptr,
+                                CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&all.p))) ||
+      FAILED(list->BeginList(&slots, IID_PPV_ARGS(&removed.p)))) {
+    return false;
+  }
+  for (const auto& task : tasks) {
+    if (!AddTask(all.p, self, task)) return false;
+  }
+  return SUCCEEDED(all->QueryInterface(IID_PPV_ARGS(&ready.p))) &&
+         SUCCEEDED(list->AddUserTasks(ready.p)) &&
+         SUCCEEDED(list->CommitList());
+}
+
 void Desktop::SetTray(bool on, const std::wstring& show,
-                      const std::wstring& lock, const std::wstring& quit) {
+                      const std::wstring& scan, const std::wstring& lock,
+                      const std::wstring& quit) {
   show_ = show;
+  scan_ = scan;
   lock_ = lock;
   quit_ = quit;
   if (on == tray_) return;
@@ -178,6 +243,7 @@ void Desktop::ShowMenu() {
   }
   if (!items.empty()) ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   ::AppendMenuW(menu, MF_STRING, kShow, show_.c_str());
+  ::AppendMenuW(menu, MF_STRING, kScan, scan_.c_str());
   ::AppendMenuW(menu, MF_STRING, kLock, lock_.c_str());
   ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   ::AppendMenuW(menu, MF_STRING, kQuit, quit_.c_str());
@@ -195,6 +261,10 @@ void Desktop::ShowMenu() {
     event_("copy", items[chosen - kItems].first);
   }
   if (chosen == kShow) Show();
+  if (chosen == kScan) {
+    Show();
+    event_("link", "hitechcloud-2fa://screen");
+  }
   if (chosen == kLock) event_("lock", "");
   if (chosen == kQuit) ::PostMessageW(window_, QuitMessage(), 0, 0);
 }
@@ -328,8 +398,9 @@ bool Desktop::ForwardToRunning(const std::string& link) {
   ::GetWindowThreadProcessId(window, &process);
   ::AllowSetForegroundWindow(process);
   DWORD_PTR answer = 0;
-  // Cửa sổ đang treo thì đừng treo theo.
-  if (!::SendMessageTimeoutW(window, ShowMessage(), 0, 0, SMTO_ABORTIFHUNG,
+  // Cửa sổ đang treo thì đừng treo theo. Chỉ khoá thì không cần đưa cửa sổ lên.
+  if (link != kLockLink &&
+      !::SendMessageTimeoutW(window, ShowMessage(), 0, 0, SMTO_ABORTIFHUNG,
                              5000, &answer)) {
     return false;
   }
