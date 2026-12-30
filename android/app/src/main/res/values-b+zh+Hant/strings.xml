@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">掃描 QR 碼</string>
     <string name="password_maker">密碼產生器</string>
+    <string name="widget_empty">請在設定中開啟「從主畫面取得驗證碼」</string>
+    <string name="widget_about">點一下帳戶即可複製驗證碼</string>
 </resources>

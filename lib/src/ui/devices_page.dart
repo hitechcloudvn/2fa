@@ -323,7 +323,7 @@ class _InvitePageState extends State<_InvitePage> {
       }
       sent = true;
       final theirs = await guest.exchange(PairingPayload(s.vault.everything, sync: config, password: config == null ? null : s.backup.password));
-      final added = await receiveAccounts(s.vault, theirs, guest.name);
+      final added = await receiveAccounts(s.vault, theirs, guest.name, host: true);
       _show(_Phase.done, [l.receivedCount(added), if (config != null) l.nowInSync].join('\n'));
     } on Object catch (e) {
       // Báo cho máy kia biết để khỏi chờ.
@@ -460,10 +460,10 @@ class _JoinPageState extends State<_JoinPage> {
     _show(_Phase.busy);
     try {
       final p = await client.receive();
-      // Lấy trước khi gộp, để máy kia nhận đúng những gì máy này có.
-      final mine = s.vault.everything;
       final added = await receiveAccounts(s.vault, p, _host);
-      if (!p.oneWay) await client.send(PairingPayload(mine));
+      // Gửi sau khi gộp, để máy kia biết bản trùng nào đã bỏ. Mục nào vừa nhận y nguyên thì khỏi gửi lại.
+      final known = {for (final a in p.accounts) a.id: a.updatedAt};
+      if (!p.oneWay) await client.send(PairingPayload([for (final a in s.vault.everything) if (known[a.id] != a.updatedAt) a]));
       final lines = [l.receivedCount(added)];
       if (p.sync != null && p.password != null && acceptableConfig(p.sync!)) {
         if (s.sync.enabled) {

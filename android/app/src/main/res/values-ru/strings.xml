@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Сканировать QR-код</string>
     <string name="password_maker">Генератор паролей</string>
+    <string name="widget_empty">Включите «Коды с главного экрана» в настройках</string>
+    <string name="widget_about">Нажмите на аккаунт, чтобы скопировать код</string>
 </resources>

@@ -547,5 +547,10 @@
   "updateInstall": "Atualizar agora",
   "updateInstallBody": "O aplicativo baixa a nova versão do GitHub, verifica o arquivo, instala e abre de novo. Seus códigos continuam intactos.",
   "updateDownloading": "Baixando a versão {version}",
-  "browsersFolder": "Abrir a pasta da extensão"
+  "browsersFolder": "Abrir a pasta da extensão",
+  "quickNames": "Obter códigos na tela inicial",
+  "quickNamesBody": "As contas fixadas e mais usadas aparecem no widget da tela inicial e ao manter o ícone pressionado. Quem estiver com o telefone vê os nomes, mas para obter um código ainda é preciso desbloquear o aplicativo.",
+  "quickNamesBodyIos": "As contas fixadas e mais usadas aparecem ao manter o ícone pressionado. Quem estiver com o telefone vê os nomes, mas para obter um código ainda é preciso desbloquear o aplicativo.",
+  "quickCopied": "Código de {name} copiado",
+  "imagesSkipped": "Nenhum código 2FA encontrado em {n} de {total} imagens"
 }

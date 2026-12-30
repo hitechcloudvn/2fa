@@ -24,7 +24,7 @@ class FakeDevice implements Device {
   @override
   Future<void> writeKey(Uint8List k) async => keystoreWorks ? key = k : throw Exception('không có kho khoá');
   @override
-  Future<void> deleteKey() async => deleteWorks ? key = null : throw Exception('không xoá được');
+  Future<void> deleteKey({Uint8List? known}) async => deleteWorks ? key = null : throw Exception('không xoá được');
   @override
   Future<bool> canAuthenticate() async => canAuth;
   @override
@@ -35,6 +35,9 @@ class FakeDevice implements Device {
 
   @override
   Future<Uint8List?> pickFile({bool image = false}) async => nextFile;
+  List<Uint8List>? nextImages;
+  @override
+  Future<List<Uint8List>> pickImages() async => nextImages ?? [?nextFile];
   @override
   Future<bool> saveFile(String name, Uint8List bytes) async {
     saved[name] = bytes;

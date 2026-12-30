@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Scanner un code QR</string>
     <string name="password_maker">Générateur de mots de passe</string>
+    <string name="widget_empty">Activez « Obtenir les codes depuis l’écran d’accueil » dans les réglages</string>
+    <string name="widget_about">Touchez un compte pour copier son code</string>
 </resources>

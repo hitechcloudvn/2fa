@@ -2,6 +2,7 @@
 // xem tool/thu-bo-cai.sh.
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
 
 #include "desktop.h"
 
@@ -96,6 +97,32 @@ int main(int argc, char** argv) {
 
   Check(!Desktop::Autostart() && Desktop::SetAutostart(true) && Desktop::Autostart(), "bat khoi dong cung may");
   Check(Desktop::SetAutostart(false) && !Desktop::Autostart() && Desktop::SetAutostart(false), "tat khoi dong cung may");
+
+  events.clear();
+  d.SetItems({{"ma-1", L"GitHub"}, {"ma-2", L"Q&A (an)"}});
+  SetTimer(w, 7, 300, [](HWND h, UINT, UINT_PTR id, DWORD) {
+    KillTimer(h, id);
+    HWND menu = FindWindowW(L"#32768", nullptr);
+    HMENU m = reinterpret_cast<HMENU>(SendMessageW(menu, MN_GETHMENU, 0, 0));
+    wchar_t label[64] = {};
+    GetMenuStringW(m, 1, label, 64, MF_BYPOSITION);
+    Check(GetMenuItemCount(m) == 7 && !std::wcscmp(label, L"Q&&A (an)"), "bang chon co cac tai khoan");
+    for (WPARAM key : {VK_DOWN, VK_DOWN, VK_RETURN}) PostMessageW(menu, WM_KEYDOWN, key, 0);
+  });
+  SendMessageW(w, WM_APP + 1, 0, WM_RBUTTONUP);
+  Check(events == "copy:ma-2;", "chon tai khoan o khay");
+  d.Notice(L"Đã chép mã");
+
+  d.Show();
+  SetWindowPos(w, nullptr, 120, 90, 640, 480, SWP_NOZORDER);
+  SendMessageW(w, WM_ENDSESSION, TRUE, 0);
+  SetWindowPos(w, nullptr, 0, 0, 300, 200, SWP_NOZORDER);
+  ShowWindow(w, SW_HIDE);
+  d.ShowFirst();
+  RECT r;
+  GetWindowRect(w, &r);
+  Check(IsWindowVisible(w) && r.left == 120 && r.top == 90 && r.right == 760 && r.bottom == 570, "nho cho va co cua so");
+  RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\vn.hitechcloud.authenticator");
 
   d.Hide();
   d.SetTray(false, L"", L"", L"");

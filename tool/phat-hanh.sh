@@ -7,21 +7,25 @@ case $GITHUB_REF in
   *) echo "$GITHUB_REF không phải main hay thẻ $v" >&2; exit 1 ;;
 esac
 # Lỗi khác "chưa có" thì dừng, để không phát hành nhầm khi GitHub trục trặc.
-if so=$(gh release view "$v" --json assets --jq '.assets | length' 2>&1); then
-  [ "$so" = 0 ] || { echo "$v đã phát hành"; exit 0; }
-elif [ "$so" != 'release not found' ]; then
-  echo "$so" >&2; exit 1
+# SHA256SUMS được tải lên sau cùng, nên có nó là bản phát hành đã đủ tệp.
+if co=$(gh release view "$v" --json assets,isDraft --jq '(.isDraft | not) and ([.assets[].name] | index("SHA256SUMS") != null)' 2>&1); then
+  [ "$co" != true ] || { echo "$v đã phát hành"; exit 0; }
+elif [ "$co" != 'release not found' ]; then
+  echo "$co" >&2; exit 1
 else
-  so=
+  co=
 fi
 if ls phat-hanh/tep/ky-thu-*.apk >/dev/null 2>&1; then
   echo "::warning::Chưa phát hành $v: chưa có secret HTC_KHOA_ANDROID để ký bản Android"
   exit 0
 fi
-if [ "$so" = 0 ]; then
-  # Người phát hành đã tạo sẵn bản trống trên web: chỉ thêm tệp, và ghi chú nếu còn thiếu.
-  [ -n "$(gh release view "$v" --json body --jq .body)" ] || gh release edit "$v" --notes-file phat-hanh/ghi-chu.md
-  gh release upload "$v" phat-hanh/tep/*
-else
+if [ -z "$co" ]; then
+  # gh để ở dạng nháp cho tới khi tải xong hết tệp.
   gh release create "$v" phat-hanh/tep/* --target "$GITHUB_SHA" --title "HiTechCloud 2FA ${v#v}" --notes-file phat-hanh/ghi-chu.md
+else
+  # Bản trống tạo sẵn trên web, hoặc bản dở của lần chạy bị ngắt: thêm cho đủ rồi mới công khai.
+  [ -n "$(gh release view "$v" --json body --jq .body)" ] || gh release edit "$v" --notes-file phat-hanh/ghi-chu.md
+  find phat-hanh/tep -type f ! -name SHA256SUMS -exec gh release upload "$v" --clobber {} +
+  gh release upload "$v" --clobber phat-hanh/tep/SHA256SUMS
+  gh release edit "$v" --draft=false
 fi

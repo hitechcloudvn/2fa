@@ -26,6 +26,8 @@ Tiện ích chưa có trên các chợ. Bản Windows và Linux đã kèm sẵn:
 
 Ở trang đang hỏi mã, bấm biểu tượng hoặc nhấn **Ctrl Shift U** (**⌘ Shift U** trên Mac), rồi chọn tài khoản. Lần sau vào lại trang đó, tài khoản đúng nằm sẵn trên cùng, chỉ cần nhấn **Enter**.
 
+**Nhanh hơn nữa:** trang đã gắn với đúng một tài khoản thì nhấn **Alt Shift F**, hoặc bấm chuột phải vào ô nhập mã rồi chọn **Điền mã 2FA vào trang này**. Mã được điền ngay, không mở bảng. Trang chưa gắn hoặc có nhiều tài khoản thì bảng hiện ra để bạn chọn. Đổi phím ở `chrome://extensions/shortcuts`.
+
 Trang không có ô nhập mã mà tiện ích nhận ra thì mã hiện lên để bạn chép.
 
 **Thêm tài khoản:** trang đang hiện mã QR thiết lập 2FA thì mở tiện ích, bấm **Thêm tài khoản từ mã QR trên trang này**. Ứng dụng đọc mã rồi hỏi bạn trước khi thêm.

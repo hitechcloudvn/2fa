@@ -2,14 +2,17 @@
   "manifest_version": 3,
   "name": "HiTechCloud 2FA",
   "description": "__MSG_about__",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "default_locale": "en",
   "homepage_url": "https://github.com/hitechcloudvn/2fa",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "background": { "service_worker": "background.js", "scripts": ["background.js"], "type": "module" },
-  "commands": { "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+U", "mac": "Command+Shift+U" } } },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+U", "mac": "Command+Shift+U" } },
+    "fill": { "suggested_key": { "default": "Alt+Shift+F" }, "description": "__MSG_quickFill__" }
+  },
+  "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
   "host_permissions": ["http://127.0.0.1/*"],
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src http://127.0.0.1:*"

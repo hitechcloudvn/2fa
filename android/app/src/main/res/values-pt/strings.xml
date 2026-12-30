@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Ler um código QR</string>
     <string name="password_maker">Gerador de senhas</string>
+    <string name="widget_empty">Ative “Obter códigos na tela inicial” nas Configurações</string>
+    <string name="widget_about">Toque em uma conta para copiar o código</string>
 </resources>

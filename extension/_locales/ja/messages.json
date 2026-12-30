@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "このパソコンのアプリが古いバージョンです。HiTechCloud 2FA を更新してからもう一度お試しください。"
+  },
+  "quickFill": {
+    "message": "このページに 2FA コードを入力"
   }
 }

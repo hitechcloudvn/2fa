@@ -67,6 +67,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _setDevice(bool on) async {
     final v = context.services.vault, l = context.l10n;
+    // Mã PIN của máy không được thay cho mật khẩu ứng dụng: phải biết mật khẩu mới mở được lối này.
+    if (on && v.hasPassword && (!await reauthenticate(context) || !mounted)) return;
     // Bật thì thử luôn, để không tự khoá mình ở ngoài.
     if (!await v.withoutAutoLock(() => v.device.authenticate(l.authReason))) return;
     try {
@@ -131,7 +133,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ('${mod}L', l.lockNow),
           ('$mod,', l.settings),
           ('Esc', l.clear),
-          if (Platform.isWindows && context.services.settings.tray) ('Ctrl+Shift+F2', l.hotkeyOpen),
+          if (hasTray && context.services.settings.tray) (Platform.isMacOS ? '⌥⌘2' : 'Ctrl+Shift+F2', l.hotkeyOpen),
         ])
           ListTile(title: Text(text), trailing: Text(k, style: TextStyle(fontWeight: FontWeight.w600, color: c.colors.primary))),
       ]),
@@ -276,6 +278,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: s.minimizeOnCopy,
                   onChanged: (x) => s.minimizeOnCopy = x),
           ]),
+          if (hasHomeShortcuts)
+            Section(children: [
+              SwitchListTile(
+                  secondary: const Icon(Icons.widgets_outlined),
+                  title: Text(l.quickNames),
+                  subtitle: Text(Platform.isIOS ? l.quickNamesBodyIos : l.quickNamesBody),
+                  value: s.quickNames,
+                  onChanged: (x) => s.quickNames = x),
+            ]),
           if (hasTray) const Section(children: [BackgroundTiles()]),
           Section(title: l.tools, children: [
             if (isDesktop)

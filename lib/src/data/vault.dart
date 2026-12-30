@@ -127,13 +127,15 @@ class Vault extends ChangeNotifier {
 
   Future<void> _forgetDeviceKey() async {
     try {
-      await device.deleteKey();
+      await device.deleteKey(known: _key);
     } on Exception catch (e) {
       debugPrint('Không xoá được khoá trong máy: $e');
     }
   }
 
   Future<void> _open(Uint8List key) async {
+    // Vừa khoá xong mà còn thay đổi đang ghi: đọc sớm là lấy phải bản cũ, rồi lần ghi sau đè mất bản mới.
+    await _writing;
     final file = VaultFile.parse(await _path.readAsBytes());
     final data = await file.open(key);
     _file = file;
@@ -146,6 +148,8 @@ class Vault extends ChangeNotifier {
     status = VaultStatus.unlocked;
     notifyListeners();
     if (purged) await _save();
+    // Lần gỡ trước có thể không thành, hoặc lúc khởi động chưa dám chắc khoá nằm ở đó là của mình.
+    if (file.hasPassword && !file.deviceAuth) await _forgetDeviceKey();
   }
 
   /// Ném [WrongPasswordException] nếu sai.

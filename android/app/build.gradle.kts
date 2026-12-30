@@ -58,6 +58,9 @@ android {
         }
     }
 
+    // Kiểm thử phần gốc chạy ngay trên máy dựng, không cần máy ảo: ./gradlew :app:testDebugUnitTest
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     buildTypes {
         release {
             // Không có khoá phát hành thì ký bằng khoá gỡ lỗi, chỉ để cài thử.
@@ -74,4 +77,25 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
+}
+
+// Plugin Flutter chép tài nguyên vào cùng chỗ mà quên báo thứ tự cho phần kiểm thử.
+tasks.matching { it.name == "packageDebugUnitTestForUnitTest" }.configureEach { dependsOn("copyFlutterAssetsDebug") }
+
+// Bản Android 7 và 14 chạy trên máy dựng. Để Gradle tải và nhớ sẵn, vì Robolectric tự tải thì không dùng bộ nhớ đệm.
+val androidJars = tasks.register<Sync>("androidJars") {
+    for (v in listOf("7.0.0_r1-robolectric-r1-i7", "14-robolectric-10818077-i7")) {
+        from(configurations.detachedConfiguration(dependencies.create("org.robolectric:android-all-instrumented:$v")).apply { isTransitive = false })
+    }
+    into(layout.buildDirectory.dir("android-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(androidJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("android-jars").get().asFile.path)
 }

@@ -61,6 +61,15 @@ async function call(path, body, read) {
   throw new LinkError(worst);
 }
 
+/**
+ * Tên miền dùng để gợi ý và ghi nhớ tài khoản. Kết nối không mã hoá thì không biết chắc đang ở đúng trang,
+ * nên trả về chuỗi rỗng.
+ */
+export function hostOf(url) {
+  const local = ['localhost', '127.0.0.1'].includes(url?.hostname);
+  return url && (url.protocol === 'https:' || (url.protocol === 'http:' && local)) ? url.hostname : '';
+}
+
 export async function linked() {
   return (await chrome.storage.local.get('link')).link ?? null;
 }

@@ -8,13 +8,15 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 // Khay hệ thống, phím tắt toàn máy, chụp màn hình và báo máy bị khoá.
 // Chỉ dùng Win32 để chạy thử được mà không cần Flutter (tool/thu-khay.cpp).
 class Desktop {
  public:
-  // name: "search", "lock", "away", hoặc "link" kèm địa chỉ.
+  // name: "search", "lock", "away", "link" kèm địa chỉ, "copy" kèm mã số của mục
+  // vừa chọn trong [SetItems].
   using Event =
       std::function<void(const std::string& name, const std::string& text)>;
 
@@ -27,6 +29,15 @@ class Desktop {
   void SetTray(bool on, const std::wstring& show, const std::wstring& lock,
                const std::wstring& quit);
   bool tray() const { return tray_; }
+
+  // Các mục lấy mã nhanh trong bảng chọn ở khay: mã số và tên.
+  void SetItems(std::vector<std::pair<std::string, std::wstring>> items);
+
+  // Báo ngắn ở khay, không có tiếng.
+  void Notice(const std::wstring& text);
+
+  // Hiện cửa sổ ở chỗ và cỡ của lần dùng trước.
+  void ShowFirst();
   void Show();
   void Hide();
 
@@ -46,12 +57,15 @@ class Desktop {
   void AddIcon();
   void RemoveIcon();
   void ShowMenu();
+  void SavePlacement();
 
   HWND window_;
   HICON icon_;
   Event event_;
   bool tray_ = false;
+  bool placed_ = false;  // Đã đưa cửa sổ về chỗ của lần dùng trước.
   std::wstring show_, lock_, quit_;
+  std::vector<std::pair<std::string, std::wstring>> items_;
 };
 
 #endif  // RUNNER_DESKTOP_H_

@@ -12,7 +12,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
 const maxBoxBytes = 4 << 20, maxSyncBytes = 2 << 20;
-const boxLifetime = Duration(minutes: 10);
+const boxLifetime = Duration(minutes: 10), bodyTime = Duration(minutes: 2);
 
 class _Reject implements Exception {
   _Reject(this.status);
@@ -87,7 +87,7 @@ class RelayServer {
       switch (r.uri.pathSegments) {
         case ['v1', 'health'] when r.method == 'GET':
           out.write('ok');
-        case ['v1', 'box', final id, final slot] when _isId(id) && const {'offer', 'hello', 'reply', 'data'}.contains(slot):
+        case ['v1', 'box', final id, final slot] when onlyGroup == null && _isId(id) && const {'offer', 'hello', 'reply', 'data'}.contains(slot):
           await _box(r, id, slot, wait);
         case ['v1', 'sync', final id] when storage != null && _isId(id) && (onlyGroup ?? id) == id:
           await _sync(r, id, wait, client);
@@ -114,14 +114,29 @@ class RelayServer {
   /// Mã 128 bit do ứng dụng sinh ngẫu nhiên. Cũng là tên tệp, nên không cho ký tự nào khác.
   static bool _isId(String s) => RegExp(r'^[0-9a-f]{32}$').hasMatch(s);
 
-  static Future<Uint8List> _body(HttpRequest r, int limit) async {
+  /// Số byte đang nhận dở của mọi máy khách.
+  int _incoming = 0;
+  int get _held => _boxes.values.fold(0, (n, b) => n + b.size);
+
+  /// Phần đang nhận dở cũng tính vào [memoryLimit], và cả gói phải tới trong [bodyTime], để không ai giữ được bộ nhớ
+  /// bằng cách gửi nhỏ giọt.
+  Future<Uint8List> _body(HttpRequest r, int limit) async {
     if (r.contentLength > limit) throw _Reject(413);
-    final b = BytesBuilder(copy: false);
-    await for (final chunk in r.timeout(const Duration(seconds: 30))) {
-      b.add(chunk);
-      if (b.length > limit) throw _Reject(413);
+    final b = BytesBuilder(copy: false), age = Stopwatch()..start(), held = _held;
+    var got = 0;
+    try {
+      await for (final chunk in r.timeout(const Duration(seconds: 30))) {
+        b.add(chunk);
+        got += chunk.length;
+        _incoming += chunk.length;
+        if (got > limit) throw _Reject(413);
+        if (held + _incoming > memoryLimit) throw _Reject(507);
+        if (age.elapsed > bodyTime) throw _Reject(408);
+      }
+      return b.takeBytes();
+    } finally {
+      _incoming -= got;
     }
-    return b.takeBytes();
   }
 
   // Ghép nối: mỗi ngăn ghi một lần, đọc một lần.
@@ -129,7 +144,7 @@ class RelayServer {
     if (r.method == 'PUT') {
       final bytes = await _body(r, maxBoxBytes);
       if (!_boxes.containsKey(id) && _boxes.length >= 5000) throw _Reject(507);
-      if (_boxes.values.fold(0, (n, b) => n + b.size) + bytes.length > memoryLimit) throw _Reject(507);
+      if (_held + _incoming + bytes.length > memoryLimit) throw _Reject(507);
       final slot = _boxes.putIfAbsent(id, _Box.new).slots.putIfAbsent(name, _Slot.new);
       if (slot.used) throw _Reject(409);
       slot

@@ -1,9 +1,14 @@
+import Carbon.HIToolbox
 import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private var channel: FlutterMethodChannel?
   private var statusItem: NSStatusItem?
+  private var titles = ["", "", ""]
+  private var quick: [(id: String, title: String)] = []
+  private var hotKey: EventHotKeyRef?
+  private var handlerReady = false
 
   /// Có biểu tượng trên thanh menu: ứng dụng vẫn chạy khi đã đóng cửa sổ.
   var keepsRunning: Bool { statusItem != nil }
@@ -15,6 +20,8 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
     // Đóng rồi còn mở lại được từ thanh menu và Dock.
     self.isReleasedWhenClosed = false
+    // Nhớ chỗ và cỡ cửa sổ của lần dùng trước.
+    self.setFrameAutosaveName("main")
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
@@ -38,6 +45,17 @@ class MainFlutterWindow: NSWindow {
           args?["on"] as? Bool ?? false,
           titles: ["show", "lock", "quit"].map { args?[$0] as? String ?? "" })
         result(nil)
+      case "setQuick":
+        let ids = args?["ids"] as? [String] ?? [], names = args?["titles"] as? [String] ?? []
+        self?.quick = zip(ids, names).map { (id: $0, title: $1) }
+        self?.buildMenu()
+        result(nil)
+      case "keepFolder":
+        self?.keepFolder(call.arguments as? String ?? "")
+        result(nil)
+      case "notice":
+        self?.flashDone()
+        result(nil)
       case "showWindow":
         self?.present()
         result(nil)
@@ -49,6 +67,7 @@ class MainFlutterWindow: NSWindow {
       }
     }
     self.channel = channel
+    openKeptFolders()
 
     let system = DistributedNotificationCenter.default()
     system.addObserver(
@@ -57,6 +76,23 @@ class MainFlutterWindow: NSWindow {
       self, selector: #selector(away), name: NSWorkspace.willSleepNotification, object: nil)
 
     super.awakeFromNib()
+  }
+
+  /// Hộp cát chỉ cho vào thư mục người dùng chọn tới khi tắt ứng dụng. Dấu trang này giữ quyền đó cho lần sau.
+  private func keepFolder(_ path: String) {
+    guard let mark = try? URL(fileURLWithPath: path, isDirectory: true).bookmarkData(options: .withSecurityScope) else { return }
+    var all = UserDefaults.standard.dictionary(forKey: "folders") ?? [:]
+    all[path] = mark
+    UserDefaults.standard.set(all, forKey: "folders")
+  }
+
+  /// Mở lại quyền trước khi phần Dart chạy. Quyền giữ tới khi tắt ứng dụng.
+  private func openKeptFolders() {
+    for case let mark as Data in (UserDefaults.standard.dictionary(forKey: "folders") ?? [:]).values {
+      var stale = false
+      let url = try? URL(resolvingBookmarkData: mark, options: .withSecurityScope, bookmarkDataIsStale: &stale)
+      _ = url?.startAccessingSecurityScopedResource()
+    }
   }
 
   @objc func present() {
@@ -71,17 +107,70 @@ class MainFlutterWindow: NSWindow {
     guard on else {
       if let item = statusItem { NSStatusBar.system.removeStatusItem(item) }
       statusItem = nil
+      setHotKey(false)
       if !isVisible && !isMiniaturized { present() }
       return
     }
     let item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = NSImage(systemSymbolName: "lock.shield", accessibilityDescription: "HiTechCloud 2FA")
+    statusItem = item
+    self.titles = titles
+    buildMenu()
+    setHotKey(true)
+  }
+
+  private func buildMenu() {
+    guard let item = statusItem else { return }
     let menu = NSMenu()
+    for account in quick {
+      let entry = menu.addItem(withTitle: account.title, action: #selector(copyQuick(_:)), keyEquivalent: "")
+      entry.target = self
+      entry.representedObject = account.id
+    }
+    if !quick.isEmpty { menu.addItem(.separator()) }
     menu.addItem(withTitle: titles[0], action: #selector(present), keyEquivalent: "").target = self
     menu.addItem(withTitle: titles[1], action: #selector(lockNow), keyEquivalent: "").target = self
     menu.addItem(.separator())
     menu.addItem(withTitle: titles[2], action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
     item.menu = menu
-    statusItem = item
+  }
+
+  @objc private func copyQuick(_ sender: NSMenuItem) {
+    if let id = sender.representedObject as? String { channel?.invokeMethod("copy", arguments: id) }
+  }
+
+  /// Không có cửa sổ nào để báo, nên đổi biểu tượng trong giây lát.
+  private func flashDone() {
+    let old = statusItem?.button?.image
+    statusItem?.button?.image = NSImage(systemSymbolName: "checkmark.circle", accessibilityDescription: titles[0])
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.statusItem?.button?.image = old }
+  }
+
+  /// ⌥⌘2 mở cửa sổ từ bất cứ đâu. Cách này của Carbon không cần xin quyền Trợ năng.
+  private func setHotKey(_ on: Bool) {
+    if !on {
+      if let key = hotKey { UnregisterEventHotKey(key) }
+      hotKey = nil
+      return
+    }
+    guard hotKey == nil else { return }
+    if !handlerReady {
+      var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+      let me = Unmanaged.passUnretained(self).toOpaque()
+      let status = InstallEventHandler(
+        GetApplicationEventTarget(),
+        { _, _, data in
+          guard let data = data else { return OSStatus(eventNotHandledErr) }
+          let window = Unmanaged<MainFlutterWindow>.fromOpaque(data).takeUnretainedValue()
+          window.present()
+          window.channel?.invokeMethod("search", arguments: "")
+          return noErr
+        }, 1, &type, me, nil)
+      handlerReady = status == noErr
+    }
+    // Ứng dụng khác đã giữ phím này thì thôi, vẫn còn biểu tượng trên thanh menu.
+    RegisterEventHotKey(
+      UInt32(kVK_ANSI_2), UInt32(cmdKey | optionKey), EventHotKeyID(signature: 0x4854_4346, id: 1),
+      GetApplicationEventTarget(), 0, &hotKey)
   }
 }

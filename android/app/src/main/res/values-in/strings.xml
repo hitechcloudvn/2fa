@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Pindai kode QR</string>
     <string name="password_maker">Pembuat sandi</string>
+    <string name="widget_empty">Aktifkan Ambil kode dari layar utama di Setelan</string>
+    <string name="widget_about">Ketuk akun untuk menyalin kodenya</string>
 </resources>

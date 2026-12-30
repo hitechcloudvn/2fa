@@ -21,9 +21,11 @@ class IosKey {
 
   Future<void> set(String value) => write(bundle, value);
 
-  Future<void> remove() async {
-    final mine = await read(bundle), old = await read(null);
-    if (old != null && (mine == null || mine == old)) await delete(null);
+  /// Chỉ dọn ngăn mặc định khi chắc chắn thứ nằm ở đó là của mình: giống khoá trong ngăn riêng, hoặc giống khoá
+  /// [known] mà kho đang mở bằng. Không chắc thì để yên, vì bản nhân bản khác có thể chưa kịp chép khoá của nó đi.
+  Future<void> remove({String? known}) async {
+    final mine = known ?? await read(bundle);
+    if (mine != null && await read(null) == mine) await delete(null);
     await delete(bundle);
   }
 }

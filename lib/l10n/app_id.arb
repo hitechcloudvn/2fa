@@ -547,5 +547,10 @@
   "updateInstall": "Perbarui sekarang",
   "updateInstallBody": "Aplikasi mengunduh versi baru dari GitHub, memeriksa berkasnya, memasang, lalu terbuka kembali. Kode Anda tetap utuh.",
   "updateDownloading": "Mengunduh versi {version}",
-  "browsersFolder": "Buka folder ekstensi"
+  "browsersFolder": "Buka folder ekstensi",
+  "quickNames": "Ambil kode dari layar utama",
+  "quickNamesBody": "Akun yang disematkan dan sering dipakai muncul di widget layar utama dan saat Anda menahan ikon aplikasi. Siapa pun yang memegang ponsel bisa melihat namanya, tetapi mengambil kode tetap perlu membuka kunci aplikasi.",
+  "quickNamesBodyIos": "Akun yang disematkan dan sering dipakai muncul saat Anda menahan ikon aplikasi. Siapa pun yang memegang ponsel bisa melihat namanya, tetapi mengambil kode tetap perlu membuka kunci aplikasi.",
+  "quickCopied": "Kode {name} disalin",
+  "imagesSkipped": "Tidak ada kode 2FA di {n} dari {total} gambar"
 }

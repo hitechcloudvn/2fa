@@ -547,5 +547,10 @@
   "updateInstall": "Şimdi güncelle",
   "updateInstallBody": "Uygulama yeni sürümü GitHub’dan indirir, dosyayı denetler, kurar ve yeniden açılır. Kodlarınız olduğu gibi kalır.",
   "updateDownloading": "{version} sürümü indiriliyor",
-  "browsersFolder": "Uzantı klasörünü aç"
+  "browsersFolder": "Uzantı klasörünü aç",
+  "quickNames": "Kodları ana ekrandan al",
+  "quickNamesBody": "Sabitlenen ve sık kullanılan hesaplar ana ekran widget’ında ve uygulama simgesine uzun basınca görünür. Telefonu eline alan herkes adları görebilir, ancak kod almak için uygulamanın kilidini açmak gerekir.",
+  "quickNamesBodyIos": "Sabitlenen ve sık kullanılan hesaplar uygulama simgesine uzun basınca görünür. Telefonu eline alan herkes adları görebilir, ancak kod almak için uygulamanın kilidini açmak gerekir.",
+  "quickCopied": "{name} kodu kopyalandı",
+  "imagesSkipped": "{total} resmin {n} tanesinde 2FA kodu bulunamadı"
 }

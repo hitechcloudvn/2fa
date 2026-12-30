@@ -77,9 +77,35 @@ Future<String?> scanText(BuildContext context, bool Function(String) accept) asy
 
 Future<void> imageAndAdd(BuildContext context) async {
   final s = context.services;
-  final bytes = await s.vault.withoutAutoLock(() => s.device.pickFile(image: true));
-  if (bytes == null || !context.mounted) return;
-  await _addFromImage(context, bytes);
+  final images = await s.vault.withoutAutoLock(s.device.pickImages);
+  if (images.isEmpty || !context.mounted) return;
+  if (images.length == 1) return _addFromImage(context, images.single);
+  // Google Authenticator chia danh sách dài thành nhiều mã: đọc hết rồi cho xem lại một lần.
+  final found = <Account>[], l = context.l10n;
+  var bad = 0;
+  for (final x in images) {
+    try {
+      final text = await decodeQrImage(x);
+      final part = text == null ? const <Account>[] : isMigrationUri(text) ? parseMigration(text).accounts : importUriList(text).accounts;
+      part.isEmpty ? bad++ : found.addAll([for (final a in part) if (!found.any(a.sameSecretAs)) a]);
+    } on FormatException {
+      bad++;
+    }
+  }
+  if (!context.mounted) return;
+  if (bad > 0) context.toast(l.imagesSkipped(bad, images.length));
+  if (found.isNotEmpty) await addAccounts(context, found, review: true);
+}
+
+/// Ảnh chia sẻ sang từ ứng dụng khác. Luôn cho xem lại, vì ứng dụng nào cũng gửi sang được.
+Future<void> addShared(BuildContext context) async {
+  final Uint8List? image;
+  try {
+    image = await Bridge.takeShared();
+  } on Exception {
+    return; // Ứng dụng kia không cho đọc ảnh, hoặc đang chạy thử không có phần gốc.
+  }
+  if (image != null && context.mounted) await _addFromImage(context, image, review: true);
 }
 
 /// Tìm mã QR đang hiện ở bất cứ đâu trên màn hình. Cửa sổ ứng dụng tự ẩn đi trong lúc chụp.
@@ -104,10 +130,10 @@ bool _isImage(Uint8List b) {
       (starts('RIFF'.codeUnits) && b.length > 12 && String.fromCharCodes(b, 8, 12) == 'WEBP');
 }
 
-Future<void> _addFromImage(BuildContext context, Uint8List bytes) async {
+Future<void> _addFromImage(BuildContext context, Uint8List bytes, {bool review = false}) async {
   final text = await decodeQrImage(bytes);
   if (!context.mounted) return;
-  text == null ? context.toast(context.l10n.noQrInImage) : await addFromText(context, text);
+  text == null ? context.toast(context.l10n.noQrInImage) : await addFromText(context, text, review: review);
 }
 
 /// Bộ nhớ tạm có thể chứa địa chỉ `otpauth://` hoặc ảnh chụp mã QR.

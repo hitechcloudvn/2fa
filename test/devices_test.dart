@@ -75,6 +75,26 @@ void main() {
     expect(m.vault.activity.first.$2, Event.paired);
   });
 
+  test('gộp hai chiều: khoá trùng còn đúng một bản ở cả hai máy, kể cả khi ghép với bản cũ', () async {
+    for (final old in [false, true]) {
+      final host = await Machine.create([acc('GitHub', 1), acc('Google', 2)]), guest = await Machine.create([acc('GitHub', 1), acc('Zalo', 3)]);
+      addTearDown(host.close);
+      addTearDown(guest.close);
+      final sent = host.vault.everything, before = guest.vault.everything;
+      await receiveAccounts(guest.vault, PairingPayload(sent), 'máy mời');
+      // Bản trước 1.5.0 gửi danh sách lấy từ trước khi gộp.
+      await receiveAccounts(host.vault, PairingPayload(old ? before : guest.vault.everything), 'máy khách', host: true);
+      for (final (a, b) in [(host, guest), (guest, host), (host, guest)]) {
+        await a.vault.applySync(b.vault.everything);
+      }
+      final keep = sent.first.id;
+      for (final m in [host, guest]) {
+        expect(m.names, ['GitHub', 'Google', 'Zalo'], reason: 'bản cũ: $old');
+        expect(m.vault.accounts.firstWhere((a) => a.issuer == 'GitHub').id, keep);
+      }
+    }
+  });
+
   test('cách giữ đồng bộ theo từng tình huống', () async {
     final m = await Machine.create(const []);
     addTearDown(m.close);

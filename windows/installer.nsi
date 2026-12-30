@@ -118,7 +118,7 @@ Function ${un}CloseApp
     ${EndIf}
     IntOp $2 $2 + 1
     ${If} $2 = 40
-      nsExec::Exec 'taskkill /f /im ${EXE}'
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /f /im ${EXE}'
       Pop $4
     ${EndIf}
     ${If} $2 > 60
@@ -216,4 +216,5 @@ Section Uninstall
   !insertmacro DropScheme otpauth
   !insertmacro DropScheme otpauth-migration
   DeleteRegKey HKCU "${UNINSTALL}"
+  DeleteRegKey HKCU "Software\${ID}"
 SectionEnd

@@ -11,7 +11,8 @@ permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Trên main thì để chạy hết: cắt ngang lúc đang tải tệp lên sẽ bỏ lại một bản phát hành thiếu.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   OAUTH_JSON: ${{ secrets.HTC_OAUTH_JSON }}
 jobs:
@@ -91,6 +92,8 @@ jobs:
       - run: |
           flutter build apk --release --dart-define-from-file=config/oauth.json
           flutter build appbundle --release --dart-define-from-file=config/oauth.json
+      - name: Tiện ích màn hình chính, lối tắt và nhận ảnh chia sẻ
+        run: cd android && ./gradlew :app:testDebugUnitTest --tests '*QuickAccessTest*'
       - run: mv build/app/outputs/flutter-apk/app-release.apk hitechcloud-2fa-android.apk
       - uses: actions/upload-artifact@v4
         with: { name: "${{ env.KHOA != '' && 'android' || 'android-ky-thu' }}", path: hitechcloud-2fa-android.apk }

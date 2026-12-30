@@ -1180,5 +1180,27 @@
       }
     }
   },
-  "browsersFolder": "Mở thư mục tiện ích"
+  "browsersFolder": "Mở thư mục tiện ích",
+  "quickNames": "Lấy mã từ màn hình chính",
+  "quickNamesBody": "Tài khoản ghim và hay dùng hiện ở tiện ích màn hình chính và khi nhấn giữ biểu tượng ứng dụng. Ai cầm máy cũng thấy tên, nhưng muốn lấy mã vẫn phải mở khoá ứng dụng.",
+  "quickNamesBodyIos": "Tài khoản ghim và hay dùng hiện khi nhấn giữ biểu tượng ứng dụng. Ai cầm máy cũng thấy tên, nhưng muốn lấy mã vẫn phải mở khoá ứng dụng.",
+  "quickCopied": "Đã chép mã {name}",
+  "@quickCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imagesSkipped": "Không thấy mã 2FA trong {n} trên {total} ảnh",
+  "@imagesSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

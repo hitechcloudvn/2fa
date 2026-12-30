@@ -1,5 +1,37 @@
 # Các phiên bản
 
+## 1.5.0
+
+Bản hoàn thiện. **Nên cập nhật**, nhất là khi bạn ghép hai máy hoặc cho nhiều máy sao lưu chung một thư mục: có ba lỗi làm mất dữ liệu đã được sửa.
+
+### Lấy mã nhanh hơn
+
+- **Khay Windows và thanh menu Mac** có sẵn tài khoản ghim và hay dùng: bấm một lần là chép mã, không phải mở cửa sổ. Đang khoá thì không hiện tên nào.
+- **Android: tiện ích màn hình chính**, và tài khoản hay dùng khi nhấn giữ biểu tượng. Chạm là chép mã rồi trở lại ứng dụng đang dùng. iPhone, iPad có phần nhấn giữ biểu tượng. Tắt sẵn, bật ở **Cài đặt**, **Lấy mã từ màn hình chính**.
+- **Trình duyệt: Alt Shift F** điền mã ngay mà không mở bảng, khi trang đã gắn với đúng một tài khoản. Bấm chuột phải vào ô nhập mã cũng có.
+- **Mac: ⌥⌘2** mở ứng dụng từ bất cứ đâu, khi đang chạy nền.
+- Máy tính: gõ thẳng vào danh sách là tìm, không cần bấm vào ô trước. Cửa sổ nhớ chỗ và cỡ của lần trước.
+
+### Thêm tài khoản
+
+- **Chọn nhiều ảnh mã QR một lượt**, hợp với bản chuyển mã nhiều phần của Google Authenticator.
+- Android: chia sẻ ảnh mã QR từ thư viện ảnh hoặc ứng dụng khác thẳng sang HiTechCloud 2FA.
+
+### Đã sửa
+
+- **Ghép hai máy từng thêm riêng cùng một khoá:** tài khoản trùng có thể vào thùng rác ở cả hai máy. Nay luôn còn đúng một bản, kể cả khi máy kia còn dùng bản cũ. Bạn từng ghép máy thì hãy xem lại **Thùng rác**.
+- **Sao lưu tự động** có thể đè bản của kho khác trong cùng thư mục, ví dụ khi hai máy tính chung một thư mục OneDrive, hoặc vừa cài lại rồi tạo kho mới. Nay mỗi kho ghi tệp mang dấu riêng và chỉ dọn tệp của mình.
+- **Khoá rồi mở lại rất nhanh** khi kho lớn đang ghi dở có thể làm mất vài thay đổi cuối.
+- iPhone, iPad: bản nhân bản chỉ đặt mật khẩu có thể xoá khoá của bản khác ký cùng chứng chỉ.
+- macOS: thư mục sao lưu hoặc đồng bộ tự chọn vẫn dùng được sau khi khởi động lại ứng dụng. Trang **Kiểm tra bảo mật** báo ngay khi sao lưu bị lỗi.
+- Đang chọn một nhãn thì khoá rồi mở lại vẫn ở nhãn đó.
+
+### Bảo mật
+
+- Bật **Mở bằng khoá của máy** phải nhập mật khẩu ứng dụng trước. Trước đây chỉ cần mã PIN của máy.
+- Trạm đồng bộ trên máy tính không nhận gói ghép nối của người lạ. Máy chủ kết nối tính cả phần đang nhận dở vào giới hạn bộ nhớ.
+- Từ chối biểu tượng giả dạng PNG và tệp SQLite có vòng lặp, là hai cách làm treo ứng dụng.
+
 ## 1.4.0
 
 ### Mỗi hệ điều hành một tệp cài

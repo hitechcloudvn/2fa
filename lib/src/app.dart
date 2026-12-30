@@ -4,16 +4,19 @@ import 'dart:io';
 import 'package:app_links/app_links.dart';
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import 'data/backup.dart';
 import 'data/browser.dart';
 import 'data/elapsed.dart';
+import 'data/quick.dart';
 import 'data/settings.dart';
 import 'data/sync.dart';
 import 'data/vault.dart';
 import 'platform/bridge.dart';
 import 'platform/device.dart';
+import 'ui/account_card.dart';
 import 'ui/add_flow.dart';
 import 'ui/browser_page.dart';
 import 'ui/common.dart';
@@ -60,8 +63,12 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
       final context = _navigator.currentContext;
       return context != null && context.mounted && await askToSend(context, browser, account, site);
     };
+  late final QuickAccess _quick = QuickAccess(widget.vault, widget.settings);
   StreamSubscription<Uri>? _links;
   Uri? _pendingLink;
+
+  /// Có ảnh vừa chia sẻ sang đang chờ mở khoá.
+  bool _shared = false;
   Timer? _idle;
   Elapsed? _away;
   Timer? _awayTimer;
@@ -84,12 +91,15 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _sync;
     _backup;
     _browser;
+    _quick;
     _status = _vault.status;
     _links = widget.links?.listen((u) {
       _pendingLink = u;
       _openPendingLink();
     });
-    if (hasTray) Bridge.listen(_onSystem);
+    if (hasTray || hasHomeShortcuts) Bridge.listen(_onSystem);
+    if (Platform.isAndroid) _onSystem('shared', '');
+    if (Platform.isIOS) unawaited(_takeLink());
     if (isDesktop) _idle = Timer.periodic(const Duration(seconds: 5), (_) => _checkIdle());
   }
 
@@ -101,13 +111,36 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     _links?.cancel();
     _idle?.cancel();
     _awayTimer?.cancel();
+    _quick.dispose();
     _browser.dispose();
     _backup.dispose();
     _sync.dispose();
     super.dispose();
   }
 
-  /// Việc phần gốc của Windows và macOS báo sang, xem [Bridge.listen].
+  /// Lối tắt mở ứng dụng từ đầu thì tới trước khi có ai nghe.
+  Future<void> _takeLink() async {
+    try {
+      if (await Bridge.takeLink() case final link?) _onSystem('link', link);
+    } on MissingPluginException {
+      // Môi trường kiểm thử không có phần mã gốc.
+    }
+  }
+
+  /// Chép mã của một tài khoản chọn ở khay, không mở cửa sổ.
+  Future<void> _copyFromTray(String id) async {
+    final a = _find(id), context = _navigator.currentContext;
+    if (a == null || context == null) return;
+    _used();
+    final notice = context.l10n.quickCopied(a.title);
+    await takeCode(widget.settings, _vault, a);
+    await Bridge.notice(notice);
+  }
+
+  Account? _find(String? id) =>
+      _vault.status == VaultStatus.unlocked ? _vault.accounts.where((a) => a.id == id && !a.hidden).firstOrNull : null;
+
+  /// Việc phần gốc báo sang, xem [Bridge.listen].
   void _onSystem(String event, String text) {
     switch (event) {
       case 'search':
@@ -118,6 +151,11 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
         unawaited(_vault.lock());
       case 'away':
         if (widget.settings.lockWithSystem) unawaited(_vault.lock());
+      case 'copy':
+        unawaited(_copyFromTray(text));
+      case 'shared':
+        _shared = true;
+        _openPendingLink();
       case 'link':
         _pendingLink = Uri.tryParse(text);
         _openPendingLink();
@@ -158,11 +196,18 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
 
   void _openPendingLink() {
     final link = _pendingLink, context = _navigator.currentContext;
-    if (link == null || context == null || _vault.status != VaultStatus.unlocked) return;
+    if (context == null || _vault.status != VaultStatus.unlocked) return;
+    if (_shared) {
+      _shared = false;
+      unawaited(addShared(context));
+    }
+    if (link == null) return;
     _pendingLink = null;
-    // Lối tắt trên biểu tượng ứng dụng của Android, xem res/xml/shortcuts.xml.
+    // Lối tắt trên biểu tượng ứng dụng và tiện ích màn hình chính, xem res/xml/shortcuts.xml và QuickAccess.kt.
     if (link.scheme == 'hitechcloud-2fa') {
       switch (link.host) {
+        case 'copy':
+          if (_find(link.pathSegments.firstOrNull) case final a?) unawaited(copyAccountCode(context, a, leave: true));
         case 'scan':
           unawaited(scanAndAdd(context));
         case 'password':
