@@ -2,7 +2,7 @@
 
 ## 1.2.1
 
-Bản đầu tiên có đủ tệp cài kể từ 1.0.0, gồm toàn bộ tính năng của [1.1.0 và 1.2.0](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/CHANGELOG.md):
+Bản đầu tiên có tệp cài trên trang Releases, gồm toàn bộ tính năng của [1.1.0 và 1.2.0](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/CHANGELOG.md):
 
 - **Kết nối thiết bị** bằng mã QR hoặc mã gõ tay, **luôn đồng bộ các máy**, gửi riêng vài tài khoản.
 - Chia mảnh khôi phục, tài khoản ẩn, tạo mật khẩu, mã dự phòng, kiểm tra bảo mật, nhật ký, 16 ngôn ngữ.
