@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">QR kodu tara</string>
     <string name="password_maker">Parola oluşturucu</string>
+    <string name="widget_empty">Ayarlar’da “Kodları ana ekrandan al” seçeneğini açın</string>
+    <string name="widget_about">Kodunu kopyalamak için bir hesaba dokunun</string>
 </resources>

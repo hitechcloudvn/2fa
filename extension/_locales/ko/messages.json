@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "이 컴퓨터의 앱 버전이 오래되었습니다. HiTechCloud 2FA를 업데이트한 후 다시 시도하세요."
+  },
+  "quickFill": {
+    "message": "이 페이지에 2FA 코드 입력"
   }
 }

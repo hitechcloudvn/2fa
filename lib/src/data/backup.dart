@@ -18,7 +18,7 @@ class BackupService {
   }
 
   static const keep = 10;
-  static const passwordKey = 'backupPassword';
+  static const passwordKey = 'backupPassword', _markKey = 'backupMark';
 
   final Vault vault;
   final Settings settings;
@@ -45,8 +45,11 @@ class BackupService {
     try {
       await folder.create(recursive: true);
       for (final f in await list(old)) {
-        final to = File(p.join(folder.path, p.basename(f.path)));
-        if (!await to.exists()) await f.copy(to.path);
+        var to = File(p.join(folder.path, p.basename(f.path)));
+        if (await to.exists() && !listEquals(await to.readAsBytes(), await f.readAsBytes())) {
+          to = File(p.join(folder.path, fileName(dateOf(f), _newMark())));
+        }
+        await f.copy(to.path);
         await f.delete();
       }
       _visible = folder;
@@ -54,6 +57,7 @@ class BackupService {
       debugPrint('Không dời được thư mục sao lưu: $e');
     }
   }
+
   Directory get folder => settings.backupFolder == null
       ? defaultFolder(vault.dir)
       : Directory(settings.backupFolder!);
@@ -93,16 +97,22 @@ class BackupService {
 
   /// Ghi ngay một bản vào thư mục sao lưu.
   Future<File> run() async {
-    final now = DateTime.now();
-    final bytes = await encrypt(password!);
+    final now = DateTime.now(), secret = password!;
+    // Mỗi kho ghi tệp mang dấu riêng: hai máy dùng chung một thư mục, hay kho mới tạo sau khi cài lại, không được đè
+    // bản sao lưu của nhau. Lấy dấu trước khi chờ, vì kho có thể khoá giữa chừng.
+    var mark = vault.localValue(_markKey) as String?;
+    final marking = mark == null ? vault.setLocal(_markKey, mark = _newMark()) : Future<void>.value();
+    final (bytes, _) = await (encrypt(secret), marking).wait;
     await folder.create(recursive: true);
-    final file = File(p.join(folder.path, fileName(now)));
+    final file = File(p.join(folder.path, fileName(now, mark)));
     final tmp = File('${file.path}.tmp');
     await tmp.writeAsBytes(bytes, flush: true);
     await tmp.rename(file.path);
     error.value = null;
     settings.lastBackup = now.millisecondsSinceEpoch;
-    for (final old in (await list(folder)).skip(keep)) {
+    // Tệp không mang dấu là của bản trước 1.5.0.
+    final own = RegExp('^hitechcloud-2fa-\\d{8}(-$mark)?\\.htc2fa\$');
+    for (final old in [for (final f in await list(folder)) if (own.hasMatch(p.basename(f.path))) f].skip(keep)) {
       await old.delete();
     }
     return file;
@@ -113,17 +123,20 @@ class BackupService {
     return DateTime(int.parse(d[1]!), int.parse(d[2]!), int.parse(d[3]!));
   }
 
-  static String fileName(DateTime t) =>
-      'hitechcloud-2fa-${t.year}${'${t.month}'.padLeft(2, '0')}${'${t.day}'.padLeft(2, '0')}.htc2fa';
+  static String fileName(DateTime t, [String? mark]) =>
+      'hitechcloud-2fa-${t.year}${'${t.month}'.padLeft(2, '0')}${'${t.day}'.padLeft(2, '0')}${mark == null ? '' : '-$mark'}.htc2fa';
+
+  static String _newMark() => newId().substring(0, 6);
 
   /// Các bản sao lưu do ứng dụng tự tạo, mới nhất trước.
   static Future<List<File>> list(Directory folder) async {
     if (!await folder.exists()) return const [];
-    final pattern = RegExp(r'^hitechcloud-2fa-\d{8}\.htc2fa$');
-    return [
+    final pattern = RegExp(r'^hitechcloud-2fa-\d{8}(-[0-9a-f]{6})?\.htc2fa$');
+    final found = [
       await for (final f in folder.list())
-        if (f is File && pattern.hasMatch(p.basename(f.path))) f
-    ]..sort((a, b) => p.basename(b.path).compareTo(p.basename(a.path)));
+        if (f is File && pattern.hasMatch(p.basename(f.path))) (dateOf(f), await f.lastModified(), f)
+    ]..sort((a, b) => a.$1 == b.$1 ? b.$2.compareTo(a.$2) : b.$1.compareTo(a.$1));
+    return [for (final (_, _, f) in found) f];
   }
 
   void dispose() {

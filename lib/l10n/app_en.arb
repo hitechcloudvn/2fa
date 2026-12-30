@@ -548,5 +548,10 @@
   "updateInstall": "Update now",
   "updateInstallBody": "The app downloads the new version from GitHub, checks the file, installs it and reopens. Your codes stay as they are.",
   "updateDownloading": "Downloading version {version}",
-  "browsersFolder": "Open the extension folder"
+  "browsersFolder": "Open the extension folder",
+  "quickNames": "Get codes from the home screen",
+  "quickNamesBody": "Pinned and frequently used accounts appear in the home screen widget and when you hold the app icon. Anyone holding the phone can see the names, but getting a code still needs the app unlocked.",
+  "quickNamesBodyIos": "Pinned and frequently used accounts appear when you hold the app icon. Anyone holding the phone can see the names, but getting a code still needs the app unlocked.",
+  "quickCopied": "Copied the code for {name}",
+  "imagesSkipped": "No 2FA code found in {n} of {total} images"
 }

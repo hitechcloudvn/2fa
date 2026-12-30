@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "Ứng dụng trên máy đã cũ. Hãy cập nhật HiTechCloud 2FA rồi thử lại."
+  },
+  "quickFill": {
+    "message": "Điền mã 2FA vào trang này"
   }
 }

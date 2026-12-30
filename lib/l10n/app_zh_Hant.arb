@@ -547,5 +547,10 @@
   "updateInstall": "立即更新",
   "updateInstallBody": "應用程式將從 GitHub 下載新版本，檢查檔案，安裝並重新開啟。您的驗證碼保持不變。",
   "updateDownloading": "正在下載版本 {version}",
-  "browsersFolder": "開啟擴充功能資料夾"
+  "browsersFolder": "開啟擴充功能資料夾",
+  "quickNames": "從主畫面取得驗證碼",
+  "quickNamesBody": "釘選和常用的帳戶會顯示在主畫面小工具中，以及長按應用程式圖示時。拿到手機的人都能看到名稱，但取得驗證碼仍需解鎖應用程式。",
+  "quickNamesBodyIos": "長按應用程式圖示時會顯示釘選和常用的帳戶。拿到手機的人都能看到名稱，但取得驗證碼仍需解鎖應用程式。",
+  "quickCopied": "已複製 {name} 的驗證碼",
+  "imagesSkipped": "{n}/{total} 張圖片中找不到 2FA QR 碼"
 }

@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">QR-Code scannen</string>
     <string name="password_maker">Passwortgenerator</string>
+    <string name="widget_empty">„Codes vom Startbildschirm abrufen“ in den Einstellungen einschalten</string>
+    <string name="widget_about">Tippen Sie auf ein Konto, um den Code zu kopieren</string>
 </resources>

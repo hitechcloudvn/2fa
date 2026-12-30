@@ -1,4 +1,4 @@
-import { accounts, addFromImage, linked, LinkError, pair, unlink } from './link.js';
+import { accounts, addFromImage, hostOf, linked, LinkError, pair, unlink } from './link.js';
 
 const t = (key) => chrome.i18n.getMessage(key);
 const main = document.getElementById('main');
@@ -22,9 +22,7 @@ function browserName() {
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 const url = tab?.url ? new URL(tab.url) : null;
-const local = url && ['localhost', '127.0.0.1'].includes(url.hostname);
-// Kết nối không mã hoá thì không biết chắc đang ở đúng trang, nên không gợi ý và không nhớ gì.
-const host = url && (url.protocol === 'https:' || (url.protocol === 'http:' && local)) ? url.hostname : '';
+const host = hostOf(url);
 if (host) document.getElementById('site').replaceChildren(el('bdi', { textContent: host }));
 
 function connect(error) {

@@ -11,12 +11,13 @@ constexpr wchar_t kTitle[] = L"HiTechCloud 2FA";
 constexpr wchar_t kWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 constexpr wchar_t kRunKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t kAppKey[] = L"Software\\vn.hitechcloud.authenticator";
 constexpr UINT kTrayMessage = WM_APP + 1;
 constexpr UINT kIconId = 1;
 constexpr int kHotkeyId = 1;
 constexpr ULONG_PTR kLinkData = 0x32464131;
 constexpr DWORD kMaxLink = 64 * 1024;
-enum Command : UINT { kShow = 1, kLock, kQuit };
+enum Command : UINT { kShow = 1, kLock, kQuit, kItems = 100 };
 
 UINT ShowMessage() {
   static const UINT id =
@@ -91,6 +92,52 @@ void Desktop::AddIcon() {
   ::Shell_NotifyIconW(NIM_ADD, &d);
 }
 
+void Desktop::SetItems(
+    std::vector<std::pair<std::string, std::wstring>> items) {
+  items_ = std::move(items);
+}
+
+void Desktop::Notice(const std::wstring& text) {
+  if (!tray_) return;
+  NOTIFYICONDATAW d = {};
+  d.cbSize = sizeof(d);
+  d.hWnd = window_;
+  d.uID = kIconId;
+  d.uFlags = NIF_INFO | NIF_REALTIME;
+  d.dwInfoFlags = NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+  ::lstrcpynW(d.szInfoTitle, kTitle, ARRAYSIZE(d.szInfoTitle));
+  ::lstrcpynW(d.szInfo, text.c_str(), ARRAYSIZE(d.szInfo));
+  ::Shell_NotifyIconW(NIM_MODIFY, &d);
+}
+
+void Desktop::SavePlacement() {
+  if (!placed_) return;  // Chạy ẩn từ đầu tới cuối: chỗ cũ vẫn đúng.
+  WINDOWPLACEMENT p = {};
+  p.length = sizeof(p);
+  if (::GetWindowPlacement(window_, &p)) {
+    ::RegSetKeyValueW(HKEY_CURRENT_USER, kAppKey, L"Window", REG_BINARY, &p,
+                      sizeof(p));
+  }
+}
+
+void Desktop::ShowFirst() {
+  placed_ = true;
+  WINDOWPLACEMENT p = {};
+  DWORD size = sizeof(p);
+  // Windows tự kéo cửa sổ về màn hình đang có, nếu màn hình cũ đã rút ra.
+  if (::RegGetValueW(HKEY_CURRENT_USER, kAppKey, L"Window", RRF_RT_REG_BINARY,
+                     nullptr, &p, &size) == ERROR_SUCCESS &&
+      size == sizeof(p) && p.length == sizeof(p)) {
+    const bool maximized = p.showCmd == SW_SHOWMAXIMIZED ||
+                           (p.showCmd != SW_SHOWNORMAL &&
+                            (p.flags & WPF_RESTORETOMAXIMIZED) != 0);
+    p.showCmd = maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+    p.flags = 0;
+    if (::SetWindowPlacement(window_, &p)) return;
+  }
+  ::ShowWindow(window_, SW_SHOWNORMAL);
+}
+
 void Desktop::RemoveIcon() {
   NOTIFYICONDATAW d = {};
   d.cbSize = sizeof(d);
@@ -100,7 +147,11 @@ void Desktop::RemoveIcon() {
 }
 
 void Desktop::Show() {
-  ::ShowWindow(window_, ::IsIconic(window_) ? SW_RESTORE : SW_SHOW);
+  if (placed_) {
+    ::ShowWindow(window_, ::IsIconic(window_) ? SW_RESTORE : SW_SHOW);
+  } else {
+    ShowFirst();
+  }
   // Windows không cho ứng dụng ở nền giành tiêu điểm: ít nhất cũng đưa cửa sổ
   // lên trên cùng để người dùng thấy.
   ::SetWindowPos(window_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
@@ -113,6 +164,19 @@ void Desktop::Hide() { ::ShowWindow(window_, tray_ ? SW_HIDE : SW_MINIMIZE); }
 void Desktop::ShowMenu() {
   HMENU menu = ::CreatePopupMenu();
   if (!menu) return;
+  // Bảng chọn đang mở vẫn nhận tin nhắn: khoá ứng dụng giữa chừng thì danh sách
+  // đổi, nên giữ lại đúng danh sách người dùng nhìn thấy.
+  const auto items = items_;
+  for (size_t i = 0; i < items.size(); i++) {
+    std::wstring label;
+    for (wchar_t c : items[i].second) {
+      if (c == L'\t' || c == L'\n') c = L' ';
+      label += c;
+      if (c == L'&') label += c;  // Một dấu & là gạch chân chữ đứng sau.
+    }
+    ::AppendMenuW(menu, MF_STRING, kItems + i, label.c_str());
+  }
+  if (!items.empty()) ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   ::AppendMenuW(menu, MF_STRING, kShow, show_.c_str());
   ::AppendMenuW(menu, MF_STRING, kLock, lock_.c_str());
   ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -127,6 +191,9 @@ void Desktop::ShowMenu() {
                        p.x, p.y, 0, window_, nullptr);
   ::PostMessageW(window_, WM_NULL, 0, 0);
   ::DestroyMenu(menu);
+  if (chosen >= kItems && chosen - kItems < items.size()) {
+    event_("copy", items[chosen - kItems].first);
+  }
   if (chosen == kShow) Show();
   if (chosen == kLock) event_("lock", "");
   if (chosen == kQuit) ::PostMessageW(window_, QuitMessage(), 0, 0);
@@ -151,6 +218,12 @@ std::optional<LRESULT> Desktop::Handle(UINT message, WPARAM wparam,
       if (lparam == WM_LBUTTONUP) Show();
       if (lparam == WM_RBUTTONUP) ShowMenu();
       return 0;
+    case WM_ENDSESSION:
+      if (wparam) SavePlacement();
+      return std::nullopt;
+    case WM_DESTROY:
+      SavePlacement();
+      return std::nullopt;
     case WM_CLOSE:
       if (!tray_) return std::nullopt;
       ::ShowWindow(window_, SW_HIDE);

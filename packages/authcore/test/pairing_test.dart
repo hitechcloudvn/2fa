@@ -133,7 +133,38 @@ void main() {
       await on(group).write(Uint8List(3));
       expect((await on(group).read())!.bytes, hasLength(3));
       await expectLater(on(RelayStore.newGroup(url)).write(Uint8List(3)), throwsA(isA<RemoteException>()));
+      // Trạm mở suốt ngày trong mạng nội bộ, nên không cho người lạ gửi nhờ gói ghép nối.
+      final c = HttpClient(), r = await c.put('127.0.0.1', hub.port, '/v1/box/${'a' * 32}/data');
+      r.add(Uint8List(3));
+      expect((await r.close()).statusCode, 404);
+      c.close();
       await hub.close();
+    });
+
+    test('gói gửi dở cũng tính vào trần bộ nhớ', () async {
+      final small = RelayServer(memoryLimit: 1 << 20);
+      await small.start(InternetAddress.loopbackIPv4, 0);
+      Future<Socket> put(int i) async {
+        final s = await Socket.connect('127.0.0.1', small.port);
+        s
+          ..write('PUT /v1/box/${'$i'.padLeft(32, '0')}/data HTTP/1.1\r\nhost: x\r\ncontent-length: ${4 << 20}\r\n\r\n')
+          ..add(Uint8List(900000));
+        await s.flush();
+        return s;
+      }
+
+      final first = await put(1);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      final second = await put(2);
+      // Từ chối giữa chừng: báo 507, hoặc cắt luôn kết nối.
+      expect(latin1.decode((await second.toList()).expand((x) => x).toList()), anyOf(isEmpty, startsWith('HTTP/1.1 507')));
+      first.destroy();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      final c = HttpClient(), r = await c.put('127.0.0.1', small.port, '/v1/box/${'3' * 32}/data');
+      r.add(Uint8List(900000));
+      expect((await r.close()).statusCode, 201, reason: 'bỏ dở thì phải trả lại chỗ');
+      c.close();
+      await small.close();
     });
 
     test('sai mật mã nhóm thì không đọc, không ghi được', () async {

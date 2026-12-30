@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:authcore/authcore.dart';
+import 'package:authcore/src/importers/sqlite_reader.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -124,5 +125,25 @@ void main() {
     expect(h.duplicates.single, hasLength(2));
     expect(h.withoutRecovery, hasLength(2));
     expect(foldText('Cá nhân ĐƯỜNG'), 'ca nhan duong');
+  });
+
+  test('tệp SQLite có trang trỏ vòng về nhau: báo hỏng ngay, không treo', () {
+    const page = 512;
+    final b = Uint8List(page * 21), d = ByteData.sublistView(b);
+    d.setUint16(16, page);
+    for (var i = 0; i < 21; i++) {
+      final at = i * page + (i == 0 ? 100 : 0);
+      b[at] = 5;
+      d.setUint16(at + 3, 100);
+      d.setUint32(at + 8, i + 2);
+      // Mọi ô đều trỏ tới cùng một chỗ, nơi ghi số của trang kế tiếp.
+      for (var k = 0; k < 100; k++) {
+        d.setUint16(at + 12 + k * 2, 400);
+      }
+      d.setUint32(i * page + 400, i + 2);
+    }
+    final watch = Stopwatch()..start();
+    expect(() => SqliteReader(b).table('accounts'), throwsFormatException);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
   });
 }

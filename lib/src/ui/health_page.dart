@@ -30,7 +30,7 @@ class HealthPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.health)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([s.vault, s.settings, s.sync]),
+        listenable: Listenable.merge([s.vault, s.settings, s.sync, s.backup.error]),
         builder: (context, _) {
           final h = AccountHealth.of(s.vault.accounts);
           final monthAgo = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
@@ -39,11 +39,13 @@ class HealthPage extends StatelessWidget {
           final checks = <(bool, IconData, String, String, Widget?)>[
             (s.vault.hasLock, Icons.lock_outline, l.hLock, s.vault.hasLock ? l.hLockOk : l.hLockBad, const SettingsPage()),
             (
-              s.backup.enabled && s.settings.lastBackup > monthAgo,
+              s.backup.enabled && s.backup.error.value == null && s.settings.lastBackup > monthAgo,
               Icons.save_outlined,
               l.hBackup,
               !s.backup.enabled
                   ? l.hBackupBad
+                  : s.backup.error.value != null
+                  ? l.backupFailed(describeError(context, s.backup.error.value!))
                   : s.settings.lastBackup > monthAgo
                       ? l.lastBackup(formatTime(context, DateTime.fromMillisecondsSinceEpoch(s.settings.lastBackup)))
                       : l.hBackupOld,

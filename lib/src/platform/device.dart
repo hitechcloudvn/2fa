@@ -21,10 +21,15 @@ abstract interface class Device {
   /// Null khi chưa lưu. Ném lỗi khi kho khoá của máy không dùng được.
   Future<Uint8List?> readKey();
   Future<void> writeKey(Uint8List key);
-  Future<void> deleteKey();
+
+  /// [known] là khoá kho đang mở bằng, nếu biết.
+  Future<void> deleteKey({Uint8List? known});
   Future<bool> canAuthenticate();
   Future<bool> authenticate(String reason);
   Future<Uint8List?> pickFile({bool image = false});
+
+  /// Một hoặc nhiều ảnh. Rỗng khi người dùng huỷ.
+  Future<List<Uint8List>> pickImages();
 
   /// Trả về false khi người dùng huỷ.
   Future<bool> saveFile(String name, Uint8List bytes);
@@ -82,7 +87,10 @@ class RealDevice implements Device {
   }
 
   @override
-  Future<void> deleteKey() async => Platform.isIOS ? (await _iosKey).remove() : isOhos ? Bridge.keyDelete() : _storage.delete(key: _name);
+  Future<void> deleteKey({Uint8List? known}) async {
+    if (Platform.isIOS) return (await _iosKey).remove(known: known == null ? null : base64.encode(known));
+    await (isOhos ? Bridge.keyDelete() : _storage.delete(key: _name));
+  }
 
   @override
   Future<bool> canAuthenticate() async {
@@ -120,13 +128,23 @@ class RealDevice implements Device {
   }
 
   @override
+  Future<List<Uint8List>> pickImages() async {
+    if (isOhos) return [?await Bridge.pickFile(image: true)];
+    return [for (final f in await FilePicker.pickFiles(type: FileType.image)) await f.readAsBytes()];
+  }
+
+  @override
   Future<bool> saveFile(String name, Uint8List bytes) async {
     if (isOhos) return Bridge.saveFile(name, bytes);
     return await FilePicker.saveFile(fileName: name, bytes: bytes) != null;
   }
 
   @override
-  Future<String?> pickFolder() async => (await FilePicker.pickDirectory())?.toFilePath();
+  Future<String?> pickFolder() async {
+    final path = (await FilePicker.pickDirectory())?.toFilePath();
+    if (path != null) await Bridge.keepFolder(path);
+    return path;
+  }
 
   @override
   Future<void> openUrl(String url) async {

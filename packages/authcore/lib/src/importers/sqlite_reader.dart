@@ -65,16 +65,18 @@ class SqliteReader {
     ];
   }
 
-  Iterable<(int, List<Object?>)> _scan(int number, int depth) sync* {
-    if (depth > 20) throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
+  /// [seen] là các trang đã đọc: trang trỏ vòng về nhau thì đọc mãi không hết.
+  Iterable<(int, List<Object?>)> _scan(int number, int depth, [Set<int>? visited]) sync* {
+    final seen = visited ?? {};
+    if (depth > 20 || !seen.add(number)) throw FormatException(tr('Cơ sở dữ liệu bị hỏng', 'The database is corrupted'));
     final base = (number - 1) * _page;
     final h = number == 1 ? base + 100 : base;
     final kind = _b[h], count = _d.getUint16(h + 3);
     if (kind == 5) {
       for (var i = 0; i < count; i++) {
-        yield* _scan(_d.getUint32(base + _d.getUint16(h + 12 + i * 2)), depth + 1);
+        yield* _scan(_d.getUint32(base + _d.getUint16(h + 12 + i * 2)), depth + 1, seen);
       }
-      yield* _scan(_d.getUint32(h + 8), depth + 1);
+      yield* _scan(_d.getUint32(h + 8), depth + 1, seen);
     } else if (kind == 13) {
       for (var i = 0; i < count; i++) {
         final p = base + _d.getUint16(h + 8 + i * 2);

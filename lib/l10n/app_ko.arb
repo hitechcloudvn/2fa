@@ -547,5 +547,10 @@
   "updateInstall": "지금 업데이트",
   "updateInstallBody": "GitHub에서 새 버전을 내려받아 파일을 확인하고 설치한 뒤 앱을 다시 엽니다. 코드는 그대로 유지됩니다.",
   "updateDownloading": "{version} 버전 내려받는 중",
-  "browsersFolder": "확장 프로그램 폴더 열기"
+  "browsersFolder": "확장 프로그램 폴더 열기",
+  "quickNames": "홈 화면에서 코드 가져오기",
+  "quickNamesBody": "고정했거나 자주 쓰는 계정이 홈 화면 위젯과 앱 아이콘을 길게 누를 때 표시됩니다. 휴대폰을 든 사람은 누구나 이름을 볼 수 있지만, 코드를 가져오려면 앱 잠금을 해제해야 합니다.",
+  "quickNamesBodyIos": "고정했거나 자주 쓰는 계정이 앱 아이콘을 길게 누를 때 표시됩니다. 휴대폰을 든 사람은 누구나 이름을 볼 수 있지만, 코드를 가져오려면 앱 잠금을 해제해야 합니다.",
+  "quickCopied": "{name} 코드를 복사했습니다",
+  "imagesSkipped": "이미지 {n}/{total}장에서 2FA 코드를 찾지 못했습니다"
 }

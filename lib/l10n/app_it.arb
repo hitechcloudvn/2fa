@@ -547,5 +547,10 @@
   "updateInstall": "Aggiorna ora",
   "updateInstallBody": "L’app scarica la nuova versione da GitHub, controlla il file, la installa e si riapre. I tuoi codici restano al loro posto.",
   "updateDownloading": "Download della versione {version}",
-  "browsersFolder": "Apri la cartella dell’estensione"
+  "browsersFolder": "Apri la cartella dell’estensione",
+  "quickNames": "Ottieni i codici dalla schermata Home",
+  "quickNamesBody": "Gli account fissati e più usati compaiono nel widget della schermata Home e tenendo premuta l’icona. Chi ha in mano il telefono vede i nomi, ma per ottenere un codice bisogna comunque sbloccare l’app.",
+  "quickNamesBodyIos": "Gli account fissati e più usati compaiono tenendo premuta l’icona. Chi ha in mano il telefono vede i nomi, ma per ottenere un codice bisogna comunque sbloccare l’app.",
+  "quickCopied": "Codice di {name} copiato",
+  "imagesSkipped": "Nessun codice 2FA trovato in {n} immagini su {total}"
 }

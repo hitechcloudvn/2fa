@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Scan a QR code</string>
     <string name="password_maker">Password generator</string>
+    <string name="widget_empty">Turn on Get codes from the home screen in Settings</string>
+    <string name="widget_about">Tap an account to copy its code</string>
 </resources>

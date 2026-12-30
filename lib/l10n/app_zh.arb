@@ -547,5 +547,10 @@
   "updateInstall": "立即更新",
   "updateInstallBody": "应用将从 GitHub 下载新版本，检查文件，安装并重新打开。您的验证码保持不变。",
   "updateDownloading": "正在下载版本 {version}",
-  "browsersFolder": "打开扩展文件夹"
+  "browsersFolder": "打开扩展文件夹",
+  "quickNames": "从主屏幕获取验证码",
+  "quickNamesBody": "置顶和常用的账户会显示在主屏幕小组件中，以及长按应用图标时。拿到手机的人都能看到名称，但获取验证码仍需解锁应用。",
+  "quickNamesBodyIos": "长按应用图标时会显示置顶和常用的账户。拿到手机的人都能看到名称，但获取验证码仍需解锁应用。",
+  "quickCopied": "已复制 {name} 的验证码",
+  "imagesSkipped": "{n}/{total} 张图片中未找到 2FA 二维码"
 }

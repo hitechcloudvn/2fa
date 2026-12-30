@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vẽ ở QuickAccess.kt. Màn hình chính chỉ nhận vài loại khung nhìn, nên các hàng được viết sẵn. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/quick_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:paddingVertical="8dp">
+
+    <TextView
+        android:id="@+id/row1"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row2"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row3"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row4"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row5"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row6"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row7"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/row8"
+        style="@style/QuickRow" />
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/widget_empty"
+        android:textColor="@color/quick_text"
+        android:textSize="14sp" />
+</LinearLayout>

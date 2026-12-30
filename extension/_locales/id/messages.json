@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "Aplikasi di komputer ini terlalu lama. Perbarui HiTechCloud 2FA lalu coba lagi."
+  },
+  "quickFill": {
+    "message": "Isi kode 2FA di halaman ini"
   }
 }

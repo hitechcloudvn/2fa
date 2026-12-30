@@ -112,16 +112,28 @@ bool acceptableConfig(Map<String, Object?> c) {
 }
 
 /// Gộp dữ liệu máy kia gửi sang. Trả về số tài khoản mới.
-Future<int> receiveAccounts(Vault v, PairingPayload p, String from) async {
+///
+/// Hai máy từng thêm riêng cùng một khoá thì chỉ giữ một bản. Cả hai máy phải chọn cùng một bản, nếu không thì mỗi máy
+/// bỏ bản của mình và tài khoản mất ở cả hai: luôn giữ bản của máy mời. [host] là máy này đang mời.
+Future<int> receiveAccounts(Vault v, PairingPayload p, String from, {bool host = false}) async {
   final before = {for (final a in v.accounts) a.id};
   if (p.oneWay) {
     await v.restore([for (final a in p.accounts) if (before.contains(a.id) || !v.isDuplicate(a)) a]);
   } else {
-    // Hai máy từng thêm riêng cùng một khoá: giữ bản của máy mời, đưa bản ở đây vào thùng rác.
-    final theirs = [for (final a in p.accounts) if (a.isActive && a.isTimeBased) a], ids = {for (final a in p.accounts) a.id};
-    final twins = [for (final a in v.accounts) if (!ids.contains(a.id) && theirs.any(a.sameSecretAs)) a];
-    if (twins.isNotEmpty) await v.moveToTrash(twins);
-    await v.applySync(p.accounts);
+    final now = DateTime.now().millisecondsSinceEpoch, mine = v.accounts;
+    List<Account> twins(List<Account> of, List<Account> other) {
+      final ids = {for (final a in other) a.id};
+      return [for (final a in of) if (a.isActive && a.isTimeBased && !ids.contains(a.id) && other.any((b) => b.isActive && a.sameSecretAs(b))) a];
+    }
+
+    if (host) {
+      final drop = {for (final a in twins(p.accounts, mine)) a.id};
+      await v.applySync([for (final a in p.accounts) drop.contains(a.id) ? a.copyWith(deletedAt: () => now).edited() : a]);
+    } else {
+      final drop = twins(mine, p.accounts);
+      if (drop.isNotEmpty) await v.moveToTrash(drop);
+      await v.applySync(p.accounts);
+    }
   }
   final added = v.accounts.where((a) => !before.contains(a.id)).length;
   await v.record(Event.paired, from);

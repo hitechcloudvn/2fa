@@ -81,6 +81,10 @@ class Settings extends ChangeNotifier {
   bool get tray => _get('tray', false);
   set tray(bool v) => _set('tray', v);
 
+  /// Đưa tên tài khoản hay dùng ra màn hình chính và biểu tượng của điện thoại.
+  bool get quickNames => _get('quickNames', false);
+  set quickNames(bool v) => _set('quickNames', v);
+
   /// Khoá ứng dụng ngay khi máy tính bị khoá hoặc ngủ.
   bool get lockWithSystem => _get('lockWithSystem', true);
   set lockWithSystem(bool v) => _set('lockWithSystem', v);

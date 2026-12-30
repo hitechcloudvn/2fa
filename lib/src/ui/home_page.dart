@@ -44,7 +44,9 @@ class _HomePageState extends State<HomePage> {
   final _focus = FocusNode();
   final _tick = ValueNotifier(0);
   late final Timer _timer;
-  String? _tag;
+
+  /// Giữ lại qua lần khoá rồi mở. Không ghi ra tệp, vì tên nhãn cũng là dữ liệu riêng.
+  static String? _tag;
 
   /// Các tài khoản đang chọn. Rỗng là không ở chế độ chọn nhiều.
   final _picked = <String>{};
@@ -83,6 +85,17 @@ class _HomePageState extends State<HomePage> {
   void _search() {
     _query.clear();
     _focus.requestFocus();
+  }
+
+  /// Trên máy tính, gõ thẳng là tìm, không cần bấm vào ô trước.
+  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    final ch = e.character, k = HardwareKeyboard.instance;
+    if (!isDesktop || e is! KeyDownEvent || _focus.hasFocus || _picked.isNotEmpty) return KeyEventResult.ignored;
+    if (ch == null || ch.trim().isEmpty || ch.codeUnitAt(0) < 32 || ch.codeUnitAt(0) == 127) return KeyEventResult.ignored;
+    if (k.isControlPressed || k.isMetaPressed || k.isAltPressed) return KeyEventResult.ignored;
+    _focus.requestFocus();
+    _query.value = TextEditingValue(text: '${_query.text}$ch', selection: TextSelection.collapsed(offset: _query.text.length + ch.length));
+    return KeyEventResult.handled;
   }
 
   Future<void> _dropped(DropDoneDetails d) async {
@@ -212,6 +225,7 @@ class _HomePageState extends State<HomePage> {
       },
       child: Focus(
         autofocus: true,
+        onKeyEvent: _onKey,
         child: PopScope(
           canPop: _picked.isEmpty,
           onPopInvokedWithResult: (_, _) => setState(_picked.clear),

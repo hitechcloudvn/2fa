@@ -547,5 +547,10 @@
   "updateInstall": "Jetzt aktualisieren",
   "updateInstallBody": "Die App lädt die neue Version von GitHub, prüft die Datei, installiert sie und öffnet sich wieder. Ihre Codes bleiben erhalten.",
   "updateDownloading": "Version {version} wird geladen",
-  "browsersFolder": "Erweiterungsordner öffnen"
+  "browsersFolder": "Erweiterungsordner öffnen",
+  "quickNames": "Codes vom Startbildschirm abrufen",
+  "quickNamesBody": "Angeheftete und häufig genutzte Konten erscheinen im Startbildschirm-Widget und beim langen Drücken auf das App-Symbol. Wer das Gerät in der Hand hält, sieht die Namen, für einen Code muss die App aber weiterhin entsperrt werden.",
+  "quickNamesBodyIos": "Angeheftete und häufig genutzte Konten erscheinen beim langen Drücken auf das App-Symbol. Wer das Gerät in der Hand hält, sieht die Namen, für einen Code muss die App aber weiterhin entsperrt werden.",
+  "quickCopied": "Code für {name} kopiert",
+  "imagesSkipped": "In {n} von {total} Bildern wurde kein 2FA-Code gefunden"
 }

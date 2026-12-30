@@ -13,6 +13,13 @@ Mã nguồn do nhóm phát triển tự rà soát. Chưa có bên thứ ba nào 
 
 - **iPhone cài từ tệp IPA tự ký:** các ứng dụng ký cùng một chứng chỉ có thể dùng chung vùng Keychain. Khoá của kho nằm trong ngăn mang tên gói nên không bị ghi đè nhầm, nhưng ứng dụng xấu ký cùng chứng chỉ vẫn đọc được. Đặt mật khẩu ứng dụng để khoá không nằm ở đó.
 
+## Tên tài khoản hiện ngoài ứng dụng
+
+- **Màn hình chính của điện thoại:** chỉ khi bạn bật **Lấy mã từ màn hình chính**. Tên và mã số nội bộ của tối đa tám tài khoản nằm ngoài kho mã hoá, trong vùng riêng của ứng dụng, và vẫn hiện khi ứng dụng đang khoá. Khoá bí mật và mã không nằm ở đó: chạm vào là mở ứng dụng và phải mở khoá. Tắt đi là xoá ngay.
+- **Khay Windows và thanh menu Mac:** chỉ có tên khi ứng dụng đang mở khoá.
+- Tài khoản ẩn không hiện ở cả hai nơi.
+- **Ảnh chia sẻ sang trên Android** luôn qua bước xem lại rồi mới thêm.
+
 ## Tệp sao lưu và kho đồng bộ
 
 Dùng chung định dạng `.htc2fa`: AES-256-GCM, khoá suy từ mật khẩu sao lưu qua Argon2id với muối ngẫu nhiên. Nơi lưu trữ chỉ thấy dữ liệu đã mã hoá, cỡ tệp và lúc thay đổi.
@@ -55,6 +62,7 @@ Shamir trên GF(256), hệ số ngẫu nhiên cho từng byte. Thiếu một m�
 - Kết nối bằng mã 80 bit, dùng một lần, hết hạn sau 5 phút hoặc sau 20 lần sai. Hai bên suy khoá tạm bằng HKDF-SHA256 rồi ứng dụng trao khoá riêng 256 bit cho trình duyệt đó.
 - Mọi câu hỏi và trả lời mã hoá AES-256-GCM, có số dùng một lần và giờ gửi để chặn phát lại.
 - Trình duyệt nhận tên tài khoản và từng mã, không có lệnh nào trả về khoá bí mật.
+- Alt Shift F và mục chuột phải chỉ điền khi địa chỉ trang khớp đúng một tài khoản. Trang lạ thì mở bảng để bạn đọc địa chỉ.
 - Khoá của trình duyệt nằm trong hồ sơ trình duyệt, không có thêm lớp bảo vệ. Ai đọc được hồ sơ đó và chạy được chương trình trên máy thì xin được mã khi ứng dụng đang mở khoá. Bật **Hỏi trước khi gửi mã** để chặn.
 
 - Thêm tài khoản từ trang web: tiện ích chụp phần đang hiện của trang khi bạn bấm, mã hoá rồi gửi cho ứng dụng. Ứng dụng tìm mã QR, bỏ ảnh đi, và hỏi bạn trước khi thêm.
@@ -77,7 +85,7 @@ Danh sách mã là chữ thường, ai có nó đều đăng nhập được tro
 | Cổng | Khi nào mở | Phục vụ gì |
 | --- | --- | --- |
 | 47262 đến 47271 | Lúc đang hiện mã ghép máy, tối đa 5 phút | Hộp thư tạm, chỉ nằm trong bộ nhớ |
-| 47261 | Khi máy tính làm trạm đồng bộ và ứng dụng đang mở | Đúng một kho của bạn, đã mã hoá hai lớp |
+| 47261 | Khi máy tính làm trạm đồng bộ và ứng dụng đang mở | Đúng một kho của bạn, đã mã hoá hai lớp. Không nhận gói ghép nối |
 | 47280 đến 47284, chỉ trong máy | Khi đã kết nối tiện ích trình duyệt | Tên tài khoản và từng mã, đã mã hoá |
 
 Trong mạng nội bộ, hai máy nói chuyện bằng HTTP nhưng nội dung đã mã hoá đầu cuối. Người cùng mạng nghe lén được mật mã truy cập của trạm: họ có thể phá hoặc ghi đè tệp trên trạm, làm đồng bộ báo lỗi, nhưng không đọc và không giả được dữ liệu. Dùng mạng không tin cậy thì nên chọn máy chủ kết nối qua HTTPS.

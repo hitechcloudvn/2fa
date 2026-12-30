@@ -27,8 +27,9 @@ HiTechCloud 2FA là ứng dụng xác thực hai lớp cho Android, iOS, Harmony
 | | |
 | --- | --- |
 | **Mã xác thực** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Xem trước mã kế tiếp, chạm để chép, phóng to hết màn hình, chỉnh giờ khi đồng hồ máy chạy sai |
-| **Tiện ích trình duyệt** | Chrome, Edge, Brave, Opera, Firefox. Điền mã vào trang web chỉ bằng một lần bấm, thêm tài khoản từ mã QR trên trang. Khoá bí mật không rời ứng dụng. [Cách cài](docs/TIEN-ICH-TRINH-DUYET.md) |
-| **Trên máy tính** | Chạy nền ở khay Windows và thanh menu Mac. Kéo thả ảnh mã QR và tệp sao lưu vào cửa sổ. Windows: Ctrl Shift F2 mở từ bất cứ đâu, quét mã đang hiện trên màn hình, tự cập nhật |
+| **Lấy mã nhanh** | Tài khoản ghim và hay dùng nằm ở khay Windows, thanh menu Mac, tiện ích màn hình chính Android và khi nhấn giữ biểu tượng trên Android, iOS. Chạm một lần là chép mã |
+| **Tiện ích trình duyệt** | Chrome, Edge, Brave, Opera, Firefox. Điền mã vào trang web bằng một lần bấm hoặc Alt Shift F, thêm tài khoản từ mã QR trên trang. Khoá bí mật không rời ứng dụng. [Cách cài](docs/TIEN-ICH-TRINH-DUYET.md) |
+| **Trên máy tính** | Chạy nền ở khay Windows và thanh menu Mac. Mở từ bất cứ đâu bằng Ctrl Shift F2 (Windows) hoặc ⌥⌘2 (Mac). Kéo thả ảnh mã QR và tệp sao lưu vào cửa sổ. Windows: quét mã đang hiện trên màn hình, tự cập nhật |
 | **Kết nối thiết bị** | Máy đã cài hiện mã QR, máy mới quét hoặc gõ mã 14 ký tự. Gộp dữ liệu hai máy, hoặc chỉ gửi vài tài khoản. Chạy qua Wi-Fi, hoặc qua Internet khi có máy chủ kết nối |
 | **Đồng bộ nhiều máy** | Sửa ở một máy, máy khác đổi theo ngay. Ba cách: máy tính làm trạm trong mạng nội bộ, [máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) của riêng bạn, hoặc kho đám mây |
 | **Kho đám mây** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, thư mục trên máy tính |
@@ -78,12 +79,13 @@ flutter run
 | `extension` | Tiện ích trình duyệt |
 | `ohos` | Phần riêng của HarmonyOS |
 
-## Hướng làm tiếp
+## Tình trạng
 
-- Đưa tiện ích trình duyệt lên các chợ.
-- Tiện ích màn hình chính và ứng dụng đồng hồ.
-- Đăng nhập một chạm vào các dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
-- Passkey (FIDO2).
+1.5.0 là bản đủ tính năng. Những việc sau chưa có:
+
+- Đưa lên các chợ ứng dụng và chợ tiện ích, ký số cho Windows và macOS. Cần tài khoản nhà phát triển.
+- Đăng nhập một chạm vào dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
+- Passkey (FIDO2) và ứng dụng đồng hồ.
 
 ## Tài liệu
 

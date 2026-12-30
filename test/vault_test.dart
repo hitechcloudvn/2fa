@@ -1,12 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:authcore/authcore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitechcloud_2fa/src/data/backup.dart';
+import 'package:hitechcloud_2fa/src/data/quick.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/sync.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
+import 'package:hitechcloud_2fa/src/platform/icon_image.dart';
 import 'package:hitechcloud_2fa/src/platform/ios_key.dart';
 import 'package:hitechcloud_2fa/src/platform/qr_image.dart';
 import 'package:hitechcloud_2fa/src/ui/service_icon.dart';
@@ -231,6 +234,99 @@ void main() {
     // Đặt mật khẩu thì không được để sót bản nào của khoá.
     await first.remove();
     expect(shared, isEmpty);
+  });
+
+  test('iOS: bản nhân bản chỉ có mật khẩu không xoá khoá của bản khác ở ngăn mặc định', () async {
+    final shared = <String?, String>{null: 'khoá của bản khác'};
+    final clone = IosKey('hai', read: (s) async => shared[s], write: (s, v) async => shared[s] = v, delete: (s) async => shared.remove(s));
+    await clone.remove();
+    await clone.remove(known: 'khoá của mình');
+    expect(shared, {null: 'khoá của bản khác'});
+    // Kho cũ có mật khẩu mà khoá còn sót ở ngăn mặc định: mở được kho rồi thì biết chắc là của mình.
+    await clone.remove(known: 'khoá của bản khác');
+    expect(shared, isEmpty);
+  });
+
+  test('hai kho chung một thư mục sao lưu không đè nhau; bản cũ không mang dấu vẫn được dọn', () async {
+    final folder = Directory(p.join(dir.path, 'chung'))..createSync();
+    Future<BackupService> machine(String name, List<Account> items) async {
+      final d = Directory(p.join(dir.path, name))..createSync(), v = Vault(FakeDevice(d), d);
+      await v.init();
+      await v.create();
+      if (items.isNotEmpty) await v.add(items);
+      await v.setLocal(BackupService.passwordKey, 'mật khẩu sao lưu');
+      final s = await Settings.load(d)
+        ..backupFolder = folder.path;
+      return BackupService(v, s);
+    }
+
+    final a = await machine('a', [acc('GitHub')]), b = await machine('b', const []);
+    addTearDown(a.dispose);
+    addTearDown(b.dispose);
+    final first = await a.run(), second = await b.run();
+    expect(first.path, isNot(second.path));
+    expect((await a.run()).path, first.path, reason: 'cùng kho cùng ngày thì ghi lại tệp của mình');
+    expect((await BackupEnvelope.decrypt(await first.readAsBytes(), 'mật khẩu sao lưu')).$1, hasLength(1));
+    expect(await BackupService.list(folder), hasLength(2));
+  });
+
+  test('mở khoá khi còn thay đổi đang ghi thì vẫn thấy đủ', () async {
+    final v = await reopen();
+    await v.create(password: 'mậtkhẩu1');
+    final big = 'x' * 15000;
+    await v.add([for (var i = 0; i < 150; i++) acc('A$i', i).copyWith(note: big)]);
+    for (var i = 0; i < 6; i++) {
+      v.add([acc('Mới $i', 200 + i)]).ignore();
+    }
+    final locking = v.lock();
+    await v.unlockWithPassword('mậtkhẩu1');
+    await locking;
+    expect(v.accounts, hasLength(156));
+    await v.add([acc('Cuối', 250)]);
+    expect((await (() async {
+      final w = await reopen();
+      await w.unlockWithPassword('mậtkhẩu1');
+      return w;
+    })()).accounts, hasLength(157));
+  });
+
+  test('biểu tượng trong tài khoản nhận về: chỉ nhận PNG nhỏ', () async {
+    String icon(List<int> b) => 'png:${base64.encode(b)}';
+    final good = await makeIcon(img.encodePng(img.Image(width: 300, height: 200)));
+    expect(iconBytes(good), isNotNull);
+    expect(iconBytes(icon(img.encodePng(img.Image(width: 600, height: 10)))), isNull);
+    // JPEG có đoạn chú thích giả làm cỡ nhỏ ở đúng chỗ PNG ghi cỡ.
+    final jpg = [0xFF, 0xD8, 0xFF, 0xFE, 0, 30, ...List.filled(12, 0), 0, 0, 0, 8, 0, 0, 0, 8, ...List.filled(20, 0)];
+    expect(iconBytes(icon(jpg)), isNull);
+  });
+
+  test('lấy mã nhanh: ghim trước, hay dùng sau, không có tài khoản ẩn, khoá là rút khỏi khay', () async {
+    final v = await reopen();
+    await v.create(password: 'mậtkhẩu1');
+    await v.add([
+      acc('Ít', 1),
+      acc('Hay', 2).copyWith(usageCount: 9),
+      acc('Ghim', 3).copyWith(pinned: true),
+      acc('Ẩn', 4).copyWith(hidden: true, pinned: true),
+      for (var i = 0; i < 9; i++) acc('Khác $i', 10 + i),
+    ]);
+    final s = await Settings.load(dir);
+    List<String>? tray, phone;
+    final a = QuickAccess(v, s, tray: true, home: false, send: (x) async => tray = [for (final i in x) i.title]);
+    final b = QuickAccess(v, s, tray: false, home: true, send: (x) async => phone = [for (final i in x) i.title]);
+    addTearDown(a.dispose);
+    addTearDown(b.dispose);
+    s.tray = true;
+    expect(tray, hasLength(8));
+    expect(tray!.take(3), ['Ghim (an@hitechcloud.vn)', 'Hay (an@hitechcloud.vn)', 'Ít (an@hitechcloud.vn)']);
+    expect(phone ?? const [], isEmpty, reason: 'phải bật mới đưa tên ra màn hình chính');
+    s.quickNames = true;
+    expect(phone, tray);
+    await v.lock();
+    expect(tray, isEmpty);
+    expect(phone, hasLength(8), reason: 'tiện ích vẫn dùng được khi khoá, chạm vào thì phải mở khoá');
+    s.quickNames = false;
+    expect(phone, isEmpty);
   });
 
   test('iOS: dời bản sao lưu sang thư mục thấy được trong ứng dụng Tệp', () async {

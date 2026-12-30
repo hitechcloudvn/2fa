@@ -547,5 +547,10 @@
   "updateInstall": "Mettre à jour",
   "updateInstallBody": "L’application télécharge la nouvelle version depuis GitHub, vérifie le fichier, l’installe puis se rouvre. Vos codes restent intacts.",
   "updateDownloading": "Téléchargement de la version {version}",
-  "browsersFolder": "Ouvrir le dossier de l’extension"
+  "browsersFolder": "Ouvrir le dossier de l’extension",
+  "quickNames": "Obtenir les codes depuis l’écran d’accueil",
+  "quickNamesBody": "Les comptes épinglés et les plus utilisés apparaissent dans le widget de l’écran d’accueil et lors d’un appui long sur l’icône. Toute personne tenant le téléphone voit les noms, mais il faut déverrouiller l’application pour obtenir un code.",
+  "quickNamesBodyIos": "Les comptes épinglés et les plus utilisés apparaissent lors d’un appui long sur l’icône. Toute personne tenant le téléphone voit les noms, mais il faut déverrouiller l’application pour obtenir un code.",
+  "quickCopied": "Code de {name} copié",
+  "imagesSkipped": "Aucun code 2FA trouvé dans {n} images sur {total}"
 }

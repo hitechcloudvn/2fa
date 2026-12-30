@@ -27,8 +27,9 @@ HiTechCloud 2FA is an authenticator app for Android, iOS, HarmonyOS, Windows, ma
 | | |
 | --- | --- |
 | **Codes** | TOTP, HOTP, Steam Guard, mOTP, Yandex Key. Preview of the next code, tap to copy, full-screen view, time correction when the clock is wrong |
-| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox. Fills a code into a website with one click and adds an account from a QR code on the page. Secret keys never leave the app. [How to install](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
-| **On a computer** | Keeps running in the Windows tray and the Mac menu bar. Drop QR code pictures and backup files onto the window. Windows: Ctrl Shift F2 opens it from anywhere, scans a code shown on the screen, updates itself |
+| **Quick codes** | Pinned and most-used accounts in the Windows tray, the Mac menu bar, an Android home screen widget and the app icon menu on Android and iOS. One tap copies the code |
+| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox. Fills a code into a website with one click or Alt Shift F, and adds an account from a QR code on the page. Secret keys never leave the app. [How to install](docs/TIEN-ICH-TRINH-DUYET.md) (Vietnamese) |
+| **On a computer** | Keeps running in the Windows tray and the Mac menu bar. Opens from anywhere with Ctrl Shift F2 (Windows) or ⌥⌘2 (Mac). Drop QR code pictures and backup files onto the window. Windows: scans a code shown on the screen, updates itself |
 | **Pairing** | An installed device shows a QR code; the new one scans it or types a 14-character code. Merge both devices, or send only a few accounts. Works over Wi-Fi, or over the Internet with a relay server |
 | **Sync** | An edit on one device appears on the others. Three ways: a computer as a station on the local network, [your own relay](docs/MAY-CHU-KET-NOI.md), or cloud storage |
 | **Cloud storage** | WebDAV (Nextcloud, ownCloud, Koofr, pCloud, Synology), S3 (AWS, Cloudflare R2, Backblaze B2, Wasabi, MinIO), Google Drive, OneDrive, Dropbox, a folder on a computer |
@@ -90,12 +91,13 @@ These documents are in Vietnamese.
 - [Build and release](docs/PHAT-HANH.md), [HarmonyOS](docs/HARMONYOS.md)
 - Detailed Vietnamese presentation: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf), [showcase page](docs/showcase.html)
 
-## Planned
+## Status
 
-- Publishing the browser extension in the browser stores.
-- Home screen widget and watch app.
+1.5.0 is the feature-complete version. These are not included:
+
+- Listings in the app and browser extension stores, code signing for Windows and macOS. They need developer accounts.
 - One-tap sign-in to HiTechCloud services, which needs support on the server side.
-- Passkeys (FIDO2).
+- Passkeys (FIDO2) and a watch app.
 
 ## Licence
 

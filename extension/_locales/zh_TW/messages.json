@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "此電腦上的應用程式版本過舊。請更新 HiTechCloud 2FA 後再試一次。"
+  },
+  "quickFill": {
+    "message": "在此頁面填入 2FA 驗證碼"
   }
 }

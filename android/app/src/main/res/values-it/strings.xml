@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">Scansiona un codice QR</string>
     <string name="password_maker">Generatore di password</string>
+    <string name="widget_empty">Attiva “Ottieni i codici dalla schermata Home” nelle Impostazioni</string>
+    <string name="widget_about">Tocca un account per copiarne il codice</string>
 </resources>

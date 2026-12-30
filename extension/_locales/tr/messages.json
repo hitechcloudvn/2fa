@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "Bu bilgisayardaki uygulama çok eski. HiTechCloud 2FA’yı güncelleyip yeniden deneyin."
+  },
+  "quickFill": {
+    "message": "Bu sayfaya 2FA kodunu doldur"
   }
 }

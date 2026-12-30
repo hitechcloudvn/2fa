@@ -67,5 +67,8 @@
   },
   "unsupported": {
     "message": "L’application de cet ordinateur est trop ancienne. Mettez à jour HiTechCloud 2FA et réessayez."
+  },
+  "quickFill": {
+    "message": "Remplir le code 2FA sur cette page"
   }
 }

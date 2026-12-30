@@ -7,6 +7,7 @@
 - [Kết nối thiết bị](#kết-nối-thiết-bị)
 - [Đồng bộ và sao lưu](#đồng-bộ-và-sao-lưu)
 - [Gỡ cài đặt, mất máy, đổi máy](#gỡ-cài-đặt-mất-máy-đổi-máy)
+- [Lấy mã từ màn hình chính](#lấy-mã-từ-màn-hình-chính)
 - [Chạy nền trên máy tính](#chạy-nền-trên-máy-tính)
 - [Điền mã trong trình duyệt](#điền-mã-trong-trình-duyệt)
 - [Cho mượn mã](#cho-mượn-mã)
@@ -47,9 +48,10 @@ Bấm **Thêm**, rồi chọn cách:
 
 - **Quét mã QR** bằng camera (điện thoại và macOS).
 - **Nhập khoá thiết lập** khi dịch vụ đưa một chuỗi chữ và số.
-- **Chọn ảnh có mã QR**, hoặc **Dán từ bộ nhớ tạm**: chụp màn hình mã QR trên máy tính rồi dán thẳng vào.
+- **Chọn ảnh có mã QR**, một hoặc nhiều ảnh cùng lúc, hoặc **Dán từ bộ nhớ tạm**: chụp màn hình mã QR trên máy tính rồi dán thẳng vào.
 - **Quét mã trên màn hình** (Windows): tìm mã QR đang hiện trong trình duyệt hoặc cửa sổ khác.
 - Kéo ảnh mã QR hoặc tệp sao lưu vào cửa sổ ứng dụng trên máy tính.
+- Android: trong thư viện ảnh hoặc ứng dụng khác, chia sẻ ảnh mã QR sang HiTechCloud 2FA.
 - Bấm **Thêm tài khoản từ mã QR trên trang này** trong tiện ích trình duyệt.
 - Bấm vào liên kết `otpauth://` trong ứng dụng khác. Ứng dụng luôn hỏi lại trước khi thêm.
 
@@ -107,7 +109,7 @@ Mọi cách dưới đây đều mã hoá trên máy trước khi gửi, bằng 
 
 Hai máy cùng sửa một lúc thì gộp theo từng tài khoản, bản sửa sau thắng. Xoá ở máy này không bị máy khác đưa trở lại.
 
-**Sao lưu tự động** ghi một bản mỗi khi dữ liệu đổi và giữ 10 ngày. Mục **Các bản sao lưu trên máy** cho xem và khôi phục từng ngày.
+**Sao lưu tự động** ghi một bản mỗi khi dữ liệu đổi và giữ 10 ngày gần nhất. Nhiều máy ghi chung một thư mục cũng được, mỗi máy giữ tệp của mình. Mục **Các bản sao lưu trên máy** cho xem và khôi phục từng ngày.
 
 ### Lỡ quên mật khẩu sao lưu
 
@@ -126,11 +128,22 @@ Gỡ ứng dụng thì mã trên máy đó mất theo. Lấy lại bằng một 
 
 **Mất một máy đang đồng bộ:** kẻ cầm máy vẫn phải qua khoá ứng dụng. Để máy đó không nhận thay đổi mới, trên máy còn lại bấm **Ngắt kết nối**, **Đổi mật khẩu sao lưu**, rồi kết nối các máy còn giữ lại từ đầu. Với tài khoản quan trọng, hãy vào từng dịch vụ và thiết lập lại 2FA.
 
+## Lấy mã từ màn hình chính
+
+Bật **Lấy mã từ màn hình chính** trong **Cài đặt** (Android, iPhone, iPad). Tắt sẵn, vì ai cầm máy cũng đọc được tên các tài khoản này.
+
+- **Android:** nhấn giữ màn hình chính, chọn **Tiện ích**, tìm **HiTechCloud 2FA** rồi kéo ra. Kéo cao thêm để thấy nhiều tài khoản hơn, tối đa tám.
+- **Nhấn giữ biểu tượng ứng dụng** cũng thấy vài tài khoản đầu.
+
+Chạm vào một tên là chép mã. Trên Android, ứng dụng tự lui về để bạn dán luôn. Đang khoá thì phải mở khoá trước. Tài khoản ghim đứng đầu, rồi tới tài khoản hay dùng. Tài khoản ẩn không bao giờ hiện ở đây.
+
 ## Chạy nền trên máy tính
 
 Bật **Chạy nền khi đóng cửa sổ** trong **Cài đặt**. Đóng cửa sổ thì ứng dụng nằm ở khay hệ thống của Windows hoặc trên thanh menu của Mac, tiện ích trình duyệt vẫn lấy được mã. Muốn tắt hẳn thì bấm vào biểu tượng đó rồi chọn **Thoát**.
 
-Trên Windows, **Ctrl Shift F2** mở ứng dụng từ bất cứ đâu và đặt sẵn con trỏ vào ô tìm. Bật thêm **Khởi động cùng Windows** để ứng dụng nằm sẵn ở khay khi mở máy.
+Bấm vào biểu tượng ở khay hoặc thanh menu là thấy tài khoản ghim và hay dùng, chọn một tên là chép mã. Đang khoá thì không có tên nào.
+
+**Ctrl Shift F2** trên Windows, **⌥⌘2** trên Mac, mở ứng dụng từ bất cứ đâu và đặt sẵn con trỏ vào ô tìm. Trên Windows, bật thêm **Khởi động cùng Windows** để ứng dụng nằm sẵn ở khay khi mở máy.
 
 Bật **Thu nhỏ sau khi chép** thì cửa sổ tự ẩn ngay khi chép mã xong.
 
@@ -151,7 +164,7 @@ Người nhận chỉ đăng nhập được trong khoảng thời gian ấy. Nh
 | Tuỳ chọn | Tác dụng |
 | --- | --- |
 | Mật khẩu ứng dụng | Khoá giải mã được bọc bằng mật khẩu. Đây là mức bảo vệ cao nhất |
-| Mở bằng khoá của máy | Vân tay, khuôn mặt hoặc mã PIN của máy |
+| Mở bằng khoá của máy | Vân tay, khuôn mặt hoặc mã PIN của máy. Đã đặt mật khẩu ứng dụng thì phải nhập mật khẩu mới bật được |
 | Tự khoá sau khi rời ứng dụng | Ngay lập tức đến 10 phút sau khi rời ứng dụng, trên máy tính tới 60 phút |
 | Khoá cùng máy tính | Windows và macOS. Khoá ứng dụng ngay khi khoá màn hình hoặc máy ngủ. Bật sẵn |
 | Hỏi trước khi gửi mã | Mỗi lần trình duyệt lấy mã phải bấm đồng ý. Nằm trong trang Tiện ích trình duyệt |
@@ -165,7 +178,7 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 
 ## Mẹo dùng nhanh
 
-- Gõ vài chữ rồi nhấn **Enter**: chép luôn mã đầu tiên. Không cần gõ dấu.
+- Gõ vài chữ rồi nhấn **Enter**: chép luôn mã đầu tiên. Không cần gõ dấu, trên máy tính cũng không cần bấm vào ô tìm.
 - Nhấn giữ một thẻ để chọn nhiều, rồi ghim, ẩn, gắn nhãn, gửi hoặc xoá cùng lúc.
 - Nút sắp xếp có cả **Theo nhãn** và **Theo dịch vụ** để chia danh sách thành từng nhóm.
 - **Cài đặt**, **Cỡ mã** để chữ số lớn hơn.
@@ -183,7 +196,7 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 | Ctrl N | ⌘ N | Thêm |
 | Ctrl L | ⌘ L | Khoá ngay |
 | Ctrl , | ⌘ , | Cài đặt |
-| Ctrl Shift F2 | | Mở từ bất cứ đâu, chỉ Windows, khi đang chạy nền |
+| Ctrl Shift F2, chỉ Windows | ⌥ ⌘ 2 | Mở từ bất cứ đâu, khi đang chạy nền |
 
 ## Khi gặp trục trặc
 

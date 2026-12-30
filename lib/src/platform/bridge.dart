@@ -10,6 +10,9 @@ final isDesktop = !isMobile;
 /// Chạy nền được: biểu tượng ở khay của Windows hoặc trên thanh menu của Mac.
 final hasTray = Platform.isWindows || Platform.isMacOS;
 
+/// Đưa được tài khoản hay dùng ra ngoài ứng dụng trên điện thoại.
+final hasHomeShortcuts = Platform.isAndroid || Platform.isIOS;
+
 /// Phím bổ trợ của phím tắt: Cmd trên máy Mac, Ctrl ở nơi khác.
 final useMeta = Platform.isMacOS;
 
@@ -61,18 +64,38 @@ class Bridge {
       await _channel.invokeMethod<bool>('saveFile', {'name': name, 'bytes': bytes}) ?? false;
   static Future<void> openUrl(String url) => _channel.invokeMethod('openUrl', url);
 
-  // Phần dưới đây chỉ có trên máy tính có [hasTray].
+  /// Tài khoản lấy mã nhanh ở khay của máy tính, hoặc trên màn hình chính của điện thoại.
+  static Future<void> setQuick(List<({String id, String title})> items) => _quiet('setQuick', {
+        'ids': [for (final x in items) x.id],
+        'titles': [for (final x in items) x.title],
+      });
+
+  /// Ảnh vừa được chia sẻ sang từ ứng dụng khác, chỉ có trên Android. Lấy ra là mất.
+  static Future<Uint8List?> takeShared() => _channel.invokeMethod<Uint8List>('takeShared');
+
+  /// Lối tắt đã mở ứng dụng, chỉ có trên iOS. Lấy ra là mất.
+  static Future<String?> takeLink() => _channel.invokeMethod<String>('takeLink');
 
   /// Nghe phần gốc: `search` (phím tắt toàn máy), `lock` (bảng chọn ở khay), `away` (máy bị khoá hoặc ngủ),
-  /// `link` kèm địa chỉ `otpauth://` mở từ ứng dụng khác.
+  /// `link` kèm địa chỉ mở từ ứng dụng khác, `copy` kèm mã số của tài khoản chọn ở khay, `shared` là có ảnh mới.
   static void listen(void Function(String event, String text) on) =>
       _channel.setMethodCallHandler((c) async => on(c.method, c.arguments as String? ?? ''));
+
+  // Phần dưới đây chỉ có trên máy tính có [hasTray].
+
+  /// Báo ngắn ở khay, khi không có cửa sổ nào để hiện.
+  static Future<void> notice(String text) => _quiet('notice', text);
 
   /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Ba chuỗi là chữ trong bảng chọn.
   static Future<void> setTray(bool on, {required String show, required String lock, required String quit}) =>
       _quiet('setTray', {'on': on, 'show': show, 'lock': lock, 'quit': quit});
   static Future<void> showWindow() => _quiet('showWindow');
   static Future<void> quit() => _channel.invokeMethod('quit');
+
+  /// macOS chỉ cho ứng dụng vào thư mục người dùng đã chọn tới khi tắt. Gọi ngay sau khi chọn để lần sau vẫn vào được.
+  static Future<void> keepFolder(String path) async {
+    if (Platform.isMacOS) await _quiet('keepFolder', path);
+  }
 
   // Các hàm còn lại chỉ có trên Windows.
 
@@ -86,7 +109,7 @@ class Bridge {
   static Future<bool> setAutostart(bool on) async => await _channel.invokeMethod<bool>('setAutostart', on) ?? false;
 
   static Future<void> _quiet(String method, [Object? args]) async {
-    if (!hasTray) return;
+    if (!hasTray && !hasHomeShortcuts) return;
     try {
       await _channel.invokeMethod<void>(method, args);
     } on MissingPluginException {

@@ -237,6 +237,19 @@ void main() {
     await type(t, 'Mật khẩu', 'mậtkhẩu1');
     await tap(t, find.text('Mở khoá'));
     await until(t, find.byType(AccountCard));
+
+    // Biết mã PIN của máy mà không biết mật khẩu thì không mở thêm lối vào được.
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Cài đặt'));
+    await tap(t, find.byIcon(Icons.fingerprint));
+    await until(t, find.text('Đồng ý'));
+    expect([device.authCalls, vault.deviceAuth], [0, false]);
+    await type(t, 'Mật khẩu', 'mậtkhẩu1');
+    await tap(t, find.text('Đồng ý'));
+    for (var i = 0; i < 50 && !vault.deviceAuth; i++) {
+      await wait(t, 100);
+    }
+    expect([device.authCalls, vault.deviceAuth], [1, true]);
   });
 
   testWidgets('nhập tệp có mật khẩu, xem lại, xuất, khôi phục', (t) async {
@@ -747,6 +760,70 @@ void main() {
     await t.enterText(find.byType(TextField).first, 'kho h');
     await wait(t);
     expect(find.byType(AccountCard), findsOneWidget);
+  });
+
+  testWidgets('nhiều ảnh một lượt, gõ là tìm, giữ nhãn qua lần khoá, chép mã từ lối tắt', (t) async {
+    await start(t);
+    await vault.create(password: 'mậtkhẩu1');
+    await vault.add(sample);
+    settings.hideBackupHint = true;
+    await wait(t);
+
+    Account shop(String name, String secret) => Account(issuer: name, name: 'an', secret: base32Decode(secret));
+    final one = shop('Kho hàng', 'MZXW6YTBOI2DKNRT'), two = shop('Kế toán', 'MZXW6YTBOI2DKNRU');
+    device.nextImages = [
+      await qrPng(toOtpAuth(one)),
+      await qrPng(toOtpAuth(two)),
+      await qrPng(toOtpAuth(one)),
+      img.encodePng(img.Image(width: 50, height: 50)),
+    ];
+    await tap(t, find.byType(FloatingActionButton));
+    await tap(t, find.text('Chọn ảnh có mã QR'));
+    await until(t, find.text('Kho hàng'));
+    expect(find.text('Kế toán'), findsOneWidget);
+    await shot(t, '110-nhieu-anh');
+    await tap(t, find.textContaining(RegExp(r'^Thêm')).hitTestable());
+    for (var i = 0; i < 50 && vault.accounts.length < 8; i++) {
+      await wait(t, 100);
+    }
+    expect(vault.accounts, hasLength(8), reason: 'mã lặp lại chỉ lấy một');
+    await until(t, find.byType(HomePage));
+    await wait(t, 800);
+
+    await t.sendKeyEvent(LogicalKeyboardKey.keyG, character: 'g');
+    await wait(t);
+    expect(t.widget<TextField>(find.byType(TextField).first).controller!.text, 'g');
+    await t.enterText(find.byType(TextField).first, '');
+    await wait(t);
+
+    await tap(t, find.widgetWithText(ChoiceChip, 'Công việc'));
+    final shown = find.byType(AccountCard).evaluate().length, id = vault.accounts.firstWhere((a) => a.issuer == 'GitHub').id;
+    expect(shown, lessThan(8));
+    await vault.lock();
+    await until(t, find.text('Mở khoá'));
+
+    // Bấm ở màn hình chính lúc đang khoá: phải mở khoá xong mới chép.
+    String? copied;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'Clipboard.setData') copied = (c.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    links.add(Uri.parse('hitechcloud-2fa://copy/$id'));
+    await wait(t);
+    expect(copied, isNull);
+    await type(t, 'Mật khẩu', 'mậtkhẩu1');
+    await tap(t, find.text('Mở khoá'));
+    await until(t, find.byType(HomePage));
+    for (var i = 0; i < 50 && copied == null; i++) {
+      await wait(t, 100);
+    }
+    expect(copied, matches(RegExp(r'^\d{6}$')));
+    expect(vault.accounts.firstWhere((a) => a.id == id).usageCount, 1);
+    expect(find.byType(AccountCard).evaluate().length, shown, reason: 'vẫn ở nhãn đang chọn');
+    links.add(Uri.parse('hitechcloud-2fa://copy/khong-co'));
+    await wait(t);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('mọi ngôn ngữ hiện đủ, không tràn trên màn hình hẹp', (t) async {

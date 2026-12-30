@@ -105,6 +105,23 @@ const pages = {
     assert.equal(await web.inputValue('#ma'), '');
     await p.close();
 
+    // Phím điền nhanh: trang đã nhớ thì điền luôn, không mở bảng.
+    const worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'));
+    const press = (address) => worker.evaluate(async (url) => {
+      const tab = (await chrome.tabs.query({})).find((t) => t.url === url);
+      globalThis.opened = 0;
+      chrome.action.openPopup = async () => void globalThis.opened++;
+      chrome.commands.onCommand.dispatch('fill', tab);
+    }, site + address);
+    await web.goto(site + '/mot-o');
+    await press('/mot-o');
+    await web.waitForFunction(() => document.getElementById('ma').value.length === 6);
+    assert(valid(await web.inputValue('#ma')), 'phím điền nhanh sai mã');
+    await web.goto(site + '/khong-co');
+    await press('/khong-co');
+    for (let i = 0; i < 50 && !(await worker.evaluate(() => globalThis.opened)); i++) await web.waitForTimeout(100);
+    assert.equal(await worker.evaluate(() => globalThis.opened), 1, 'trang không có ô thì phải mở bảng');
+
     p = await popup('/khong-co');
     await p.click('.add');
     await p.getByText('Không thấy mã QR 2FA').waitFor();

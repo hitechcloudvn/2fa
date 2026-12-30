@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">QRコードをスキャン</string>
     <string name="password_maker">パスワード生成</string>
+    <string name="widget_empty">設定で「ホーム画面からコードを取得」をオンにしてください</string>
+    <string name="widget_about">アカウントをタップするとコードをコピーします</string>
 </resources>

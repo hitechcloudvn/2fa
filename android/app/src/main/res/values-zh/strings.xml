@@ -2,4 +2,6 @@
 <resources>
     <string name="scan_qr">扫描二维码</string>
     <string name="password_maker">密码生成器</string>
+    <string name="widget_empty">请在设置中开启“从主屏幕获取验证码”</string>
+    <string name="widget_about">点按账户即可复制验证码</string>
 </resources>

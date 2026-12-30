@@ -115,6 +115,21 @@ bool FlutterWindow::OnCreate() {
         desktop_->Show();
       }
       result->Success();
+    } else if (method == "setQuick") {
+      const auto ids = Argument<flutter::EncodableList>(args, "ids");
+      const auto titles = Argument<flutter::EncodableList>(args, "titles");
+      std::vector<std::pair<std::string, std::wstring>> items;
+      for (size_t i = 0; i < ids.size() && i < titles.size(); i++) {
+        const auto* id = std::get_if<std::string>(&ids[i]);
+        const auto* title = std::get_if<std::string>(&titles[i]);
+        if (id && title) items.emplace_back(*id, ToWide(*title));
+      }
+      desktop_->SetItems(std::move(items));
+      result->Success();
+    } else if (method == "notice") {
+      const auto* text = std::get_if<std::string>(call.arguments());
+      if (text) desktop_->Notice(ToWide(*text));
+      result->Success();
     } else if (method == "showWindow") {
       start_hidden_ = false;
       desktop_->Show();
@@ -143,7 +158,7 @@ bool FlutterWindow::OnCreate() {
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    if (!start_hidden_) this->Show();
+    if (!start_hidden_) desktop_->ShowFirst();
   });
 
   // Flutter can complete the first frame before the "show window" callback is

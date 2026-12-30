@@ -6,6 +6,8 @@ import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/settings.dart';
+import '../data/vault.dart';
 import '../platform/bridge.dart';
 import 'common.dart';
 import 'service_icon.dart';
@@ -272,18 +274,24 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
 }
 
 /// Chép mã hiện tại của [a] và ghi nhận lượt dùng.
-Future<void> copyAccountCode(BuildContext context, Account a) async {
-  final s = context.services, l = context.l10n;
-  var now = clockOf(s.settings)();
+Future<void> takeCode(Settings settings, Vault vault, Account a) async {
+  var now = clockOf(settings)();
   // Mã chỉ còn dưới 2 giây thì chép luôn mã kế tiếp, vì dán xong là hết hạn.
   if (a.isTimeBased && remaining(a, now).inMilliseconds < 2000) now = now.add(Duration(seconds: a.period));
-  await copyCode(s.settings, generateCode(a, now));
+  await copyCode(settings, generateCode(a, now));
+  await vault.markUsed(a);
+}
+
+/// Như [takeCode], kèm thông báo. [leave] là bấm từ màn hình chính, chép xong thì trả người dùng về chỗ cũ.
+Future<void> copyAccountCode(BuildContext context, Account a, {bool leave = false}) async {
+  final s = context.services, l = context.l10n;
+  await takeCode(s.settings, s.vault, a);
   unawaited(HapticFeedback.lightImpact());
   if (context.mounted) {
     context.toast(s.settings.clearClipboard == 0 ? l.copied : l.copiedClears(s.settings.clearClipboard));
   }
-  await s.vault.markUsed(a);
-  if (s.settings.minimizeOnCopy && (Platform.isAndroid || (hasTray && s.settings.tray))) {
+  if (leave && Platform.isAndroid) await Future<void>.delayed(const Duration(milliseconds: 900));
+  if ((leave && Platform.isAndroid) || s.settings.minimizeOnCopy && (Platform.isAndroid || (hasTray && s.settings.tray))) {
     await Bridge.minimize().catchError((Object e) => debugPrint('minimize: $e'));
   }
 }
