@@ -9,7 +9,9 @@ import '../data/sync.dart';
 import '../platform/bridge.dart';
 import '../data/activity.dart';
 import 'common.dart';
+import 'devices_page.dart';
 import 'history_page.dart';
+import 'shares_page.dart';
 
 class _Provider {
   const _Provider(this.id, this.name, this.icon, {this.oauth = false});
@@ -26,6 +28,17 @@ const _providers = [
   _Provider('s3', 'S3 / Object Storage', Icons.storage_outlined),
   _Provider('folder', '', Icons.folder_outlined),
 ];
+
+/// Hai kiểu chỉ thiết lập được khi ghép máy.
+const _pairedProviders = [
+  _Provider('relay', '', Icons.hub_outlined),
+  _Provider('hub', '', Icons.computer),
+];
+
+(IconData, String) syncProvider(BuildContext context, String id) {
+  final p = [..._providers, ..._pairedProviders].firstWhere((p) => p.id == id), l = context.l10n;
+  return (p.icon, switch (id) { 'folder' => l.localFolder, 'relay' => l.syncRelay, 'hub' => l.syncHub, _ => p.name });
+}
 
 /// Sao lưu tự động và đồng bộ đám mây.
 class SyncPage extends StatefulWidget {
@@ -105,7 +118,9 @@ class _SyncPageState extends State<SyncPage> {
       });
       if (done == null) return;
     }
-    await s.vault.record(Event.syncOn, _providers.firstWhere((p) => p.id == config['provider']).name);
+    if (!mounted) return;
+    final (_, name) = syncProvider(context, config['provider']! as String);
+    await s.vault.record(Event.syncOn, name);
     if (mounted) context.toast(l.connected);
   }
 
@@ -187,14 +202,22 @@ class _SyncPageState extends State<SyncPage> {
                     leading: const Icon(Icons.history),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(const HistoryPage())),
+                ListTile(
+                    title: Text(l.shares),
+                    subtitle: Text(l.sharesBody),
+                    leading: const Icon(Icons.extension_outlined),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      if (await reauthenticate(context) && context.mounted) await context.push<void>(const SharesPage());
+                    }),
                 ListTile(title: Text(l.changeBackupPassword), leading: const Icon(Icons.key_outlined), onTap: _changePassword),
               ],
             ]),
             if (s.sync.enabled)
               Section(title: l.cloudSync, footer: l.syncPrivacy, children: [
                 ListTile(
-                  leading: Icon(_providers.firstWhere((p) => p.id == current).icon, color: context.colors.primary),
-                  title: Text(current == 'folder' ? l.localFolder : _providers.firstWhere((p) => p.id == current).name),
+                  leading: Icon(syncProvider(context, current!).$1, color: context.colors.primary),
+                  title: Text(syncProvider(context, current).$2),
                   subtitle: Text(switch (s.sync.state) {
                     SyncState.running => l.syncing,
                     SyncState.failed => describeError(context, s.sync.error!),
@@ -221,6 +244,12 @@ class _SyncPageState extends State<SyncPage> {
               ])
             else
               Section(title: l.cloudSync, footer: l.syncPrivacy, children: [
+                ListTile(
+                    leading: const Icon(Icons.devices_outlined),
+                    title: Text(l.pairTitle),
+                    subtitle: Text(l.pairHint),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(const DevicesPage())),
                 for (final p in _providers)
                   if (p.id != 'folder' || isDesktop)
                     ListTile(

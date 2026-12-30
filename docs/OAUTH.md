@@ -1,8 +1,10 @@
-# Bật Google Drive, OneDrive và Dropbox
+# Mã đăng ký của Google Drive, OneDrive và Dropbox
 
 Ba kho này đòi ứng dụng phải đăng ký với nhà cung cấp. Chưa đăng ký thì ứng dụng vẫn chạy đủ, chỉ hiện ba kho đó là "Chưa khả dụng trong bản này". WebDAV, S3 và thư mục trên máy tính không cần bước này.
 
 Chép `config/oauth.example.json` thành `config/oauth.json`, điền các mã bên dưới, rồi dựng với `--dart-define-from-file=config/oauth.json`. Để GitHub Actions dùng, đặt toàn bộ nội dung tệp vào secret `HTC_OAUTH_JSON`.
+
+`RELAY_URL` trong cùng tệp là địa chỉ [máy chủ kết nối](MAY-CHU-KET-NOI.md) đặt sẵn, không bắt buộc.
 
 Các mã này nằm trong ứng dụng nên ai cũng đọc được. Việc đăng nhập được bảo vệ bằng PKCE và địa chỉ trả về đã đăng ký, không dựa vào việc giữ kín mã.
 

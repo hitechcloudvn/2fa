@@ -11,6 +11,8 @@ import '../data/activity.dart';
 import '../data/settings.dart';
 import '../data/vault.dart';
 import 'common.dart';
+import 'devices_page.dart';
+import 'shares_page.dart';
 
 /// Khung chung cho màn hình chào và màn hình khoá.
 class _Gate extends StatelessWidget {
@@ -127,6 +129,19 @@ class _WelcomePageState extends State<WelcomePage> {
     await s.vault.record(Event.restored, accounts!.length);
   }
 
+  /// Máy mới lấy dữ liệu từ máy đã cài: tạo kho trống rồi ghép nối.
+  Future<void> _join() async {
+    // Trang chào biến mất ngay khi có kho, nên giữ lại bộ điều hướng.
+    final navigator = Navigator.of(context);
+    setState(() => _busy = true);
+    try {
+      if (await _create()) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(joinDevice(navigator.context)));
+    } on Object catch (e) {
+      if (mounted) context.toast(describeError(context, e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
   Future<void> _pick() async {
     final s = context.services;
     await _restore(await s.vault.withoutAutoLock(() => s.device.pickFile()));
@@ -178,8 +193,13 @@ class _WelcomePageState extends State<WelcomePage> {
           OutlinedButton(onPressed: _busy ? null : _start, child: Text(l.startNew))
         else
           FilledButton(onPressed: _busy ? null : _start, child: Text(l.start)),
+        if (!lost) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(onPressed: _busy ? null : _join, icon: const Icon(Icons.devices_outlined), label: Text(l.pairFromOther)),
+        ],
         const SizedBox(height: 10),
         TextButton(onPressed: _busy ? null : _pick, child: Text(l.restoreFromFile)),
+        TextButton(onPressed: () => context.push(const JoinSharesPage()), child: Text(l.sharesJoin)),
       ],
     );
   }
@@ -257,8 +277,7 @@ class _LockPageState extends State<LockPage> {
         await v.unlockWithPassword(_password.text);
         await _opened(v, s);
       } on WrongPasswordException {
-        s.passwordFailed();
-        if (!mounted) return;
+        if (await countFailure(v, s) || !mounted) return;
         _error = l.wrongPassword;
         _password.clear();
         _watchWait();

@@ -17,6 +17,9 @@ import 'health_page.dart';
 import 'import_page.dart';
 import 'reorder_page.dart';
 import 'service_icon.dart';
+import 'hidden_page.dart';
+import 'devices_page.dart';
+import 'password_page.dart';
 import 'settings_page.dart';
 import 'sync_page.dart';
 import 'tags_page.dart';
@@ -81,6 +84,10 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(_picked.clear);
   }
 
+  Future<void> _sendChosen() async {
+    if (await inviteDevice(context, only: _chosen) && mounted) setState(_picked.clear);
+  }
+
   Future<void> _trashChosen() async {
     if (await trashWithUndo(context, _chosen) && mounted) setState(_picked.clear);
   }
@@ -89,7 +96,7 @@ class _HomePageState extends State<HomePage> {
     final words = foldText(_query.text).split(' ').where((w) => w.isNotEmpty);
     final list = [
       for (final a in all)
-        if ((_tag == null || a.tags.contains(_tag)) &&
+        if (!a.hidden && (_tag == null || a.tags.contains(_tag)) &&
             words.every(foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}').contains))
           a
     ];
@@ -184,6 +191,7 @@ class _HomePageState extends State<HomePage> {
                     onAll: () => setState(() => _picked.addAll([for (final a in list) a.id])),
                     onTag: () => unawaited(_tagChosen()),
                     onExport: () => unawaited(_exportChosen()),
+                    onSend: () => unawaited(_sendChosen()),
                     onTrash: () => unawaited(_trashChosen()),
                   )
                 : _SearchBar(
@@ -308,9 +316,9 @@ class _SearchBar extends StatelessWidget {
 /// Thanh thao tác khi chọn nhiều tài khoản, thay chỗ ô tìm kiếm.
 class _PickBar extends StatelessWidget {
   const _PickBar(
-      {required this.count, required this.onClose, required this.onAll, required this.onTag, required this.onExport, required this.onTrash});
+      {required this.count, required this.onClose, required this.onAll, required this.onTag, required this.onExport, required this.onSend, required this.onTrash});
   final int count;
-  final VoidCallback onClose, onAll, onTag, onExport, onTrash;
+  final VoidCallback onClose, onAll, onTag, onExport, onSend, onTrash;
 
   @override
   Widget build(BuildContext context) {
@@ -327,8 +335,15 @@ class _PickBar extends StatelessWidget {
               child: Text(l.selectedCount(count),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: context.texts.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
           IconButton(tooltip: l.selectAll, icon: const Icon(Icons.select_all), onPressed: onAll),
-          IconButton(tooltip: l.setTags, icon: const Icon(Icons.label_outline), onPressed: onTag),
-          IconButton(tooltip: l.transferQr, icon: const Icon(Icons.qr_code_2), onPressed: onExport),
+          IconButton(tooltip: l.sendToDevice, icon: const Icon(Icons.send_to_mobile_outlined), onPressed: onSend),
+          PopupMenuButton<VoidCallback>(
+            tooltip: l.more,
+            onSelected: (go) => go(),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: onTag, child: ListTile(leading: const Icon(Icons.label_outline), title: Text(l.setTags))),
+              PopupMenuItem(value: onExport, child: ListTile(leading: const Icon(Icons.qr_code_2), title: Text(l.transferQr))),
+            ],
+          ),
           IconButton(tooltip: l.moveToTrash, icon: Icon(Icons.delete_outline, color: c.error), onPressed: onTrash),
           const SizedBox(width: 6),
         ]),
@@ -436,9 +451,14 @@ class _Menu extends StatelessWidget {
         ),
         item(Icons.file_download_outlined, l.importTitle, () => context.push(const ImportPage())),
         item(Icons.file_upload_outlined, l.exportTitle, () => context.push(const ExportPage())),
+        item(Icons.devices_outlined, l.devices, () => context.push(const DevicesPage())),
         item(Icons.cloud_outlined, l.syncTitle, () => context.push(const SyncPage())),
         item(Icons.label_outline, l.manageTags, () => context.push(const TagsPage())),
         item(Icons.verified_user_outlined, l.health, () => context.push(const HealthPage())),
+        item(Icons.password, l.passwordMaker, () => context.push(const PasswordPage())),
+        item(Icons.visibility_off_outlined, l.hiddenAccounts, () async {
+          if (await reauthenticate(context) && context.mounted) await context.push<void>(const HiddenPage());
+        }),
         item(Icons.delete_outline, l.trash, () => context.push(const TrashPage())),
         const Divider(height: 24, indent: 16, endIndent: 16),
         item(Icons.settings_outlined, l.settings, () => context.push(const SettingsPage())),

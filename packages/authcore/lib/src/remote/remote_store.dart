@@ -70,7 +70,8 @@ bool isPrivateHost(String host) {
   if (m == null) return false;
   final [a, b, c, d] = [for (var i = 1; i <= 4; i++) int.parse(m[i]!)];
   if (a > 255 || b > 255 || c > 255 || d > 255) return false;
-  return a == 127 || a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31);
+  // 100.64.0.0/10: mạng riêng ảo kiểu Tailscale.
+  return a == 127 || a == 10 || (a == 100 && b >= 64 && b <= 127) || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31);
 }
 
 /// Gửi yêu cầu và quy lỗi về một kiểu chung.

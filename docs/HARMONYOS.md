@@ -28,7 +28,9 @@ Phần lớn plugin Flutter chưa có bản cho HarmonyOS, nên ứng dụng g�
 | Chọn và lưu tệp | Core File Kit, Media Library Kit |
 | Chặn chụp màn hình | Chế độ riêng tư của cửa sổ |
 
+Kết nối thiết bị, máy chủ kết nối, WebDAV và S3 chỉ dùng thư viện chuẩn của Dart nên không cần phần riêng.
+
 Chưa có trên bản này:
 
-- Đăng nhập Google Drive, OneDrive, Dropbox. Đồng bộ qua WebDAV và S3 không phụ thuộc phần này.
+- Đăng nhập Google Drive, OneDrive, Dropbox.
 - Mở liên kết `otpauth://` từ ứng dụng khác.

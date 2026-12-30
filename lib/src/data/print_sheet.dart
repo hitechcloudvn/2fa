@@ -30,6 +30,18 @@ code{font:12px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;displa
   return (out..write('</div></body></html>\n')).toString();
 }
 
+/// Trang in cho một mảnh khôi phục, để giao mỗi người một tờ.
+String buildSharePage(RecoveryShare share, {required String title, required String help}) {
+  final e = const HtmlEscape().convert;
+  return '''<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width"><title>${e(title)}</title><style>
+body{font:16px/1.55 system-ui,sans-serif;color:#131a26;max-width:560px;margin:48px auto;padding:0 20px;text-align:center}
+h1{font-size:22px}svg{width:260px;height:260px}code{font:16px/1.7 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+</style></head><body><h1>HiTechCloud 2FA · ${e(title)}</h1><p>${e(help)}</p>${_svg(share.uri)}<p><code>${e(share.text)}</code></p></body></html>
+''';
+}
+
 String _svg(String data) {
   final qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.M)), n = qr.moduleCount;
   final path = StringBuffer();

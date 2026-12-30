@@ -47,6 +47,7 @@ class Account {
     this.tags = const [],
     this.recovery = const [],
     this.pinned = false,
+    this.hidden = false,
     this.icon,
     this.order = 0,
     this.usageCount = 0,
@@ -68,6 +69,9 @@ class Account {
   final List<String> tags;
   final List<RecoveryCode> recovery;
   final bool pinned;
+
+  /// Không hiện ở danh sách chính và kết quả tìm kiếm, phải xác nhận lại người dùng mới xem được.
+  final bool hidden;
 
   /// Tên biểu tượng người dùng chọn. Null nghĩa là tự đoán theo [issuer].
   final String? icon;
@@ -116,6 +120,7 @@ class Account {
     List<String>? tags,
     List<RecoveryCode>? recovery,
     bool? pinned,
+    bool? hidden,
     String? Function()? icon,
     int? order,
     int? usageCount,
@@ -139,6 +144,7 @@ class Account {
         tags: tags ?? this.tags,
         recovery: recovery ?? this.recovery,
         pinned: pinned ?? this.pinned,
+        hidden: hidden ?? this.hidden,
         icon: icon != null ? icon() : this.icon,
         order: order ?? this.order,
         usageCount: usageCount ?? this.usageCount,
@@ -172,6 +178,7 @@ class Account {
         if (recovery.isNotEmpty)
           'recovery': [for (final r in recovery) {'code': r.code, if (r.used) 'used': true}],
         if (pinned) 'pinned': true,
+        if (hidden) 'hidden': true,
         'icon': ?icon,
         'order': order,
         'updatedAt': updatedAt,
@@ -205,6 +212,7 @@ class Account {
           RecoveryCode((r as Map)['code'] as String, used: r['used'] as bool? ?? false),
       ],
       pinned: j['pinned'] as bool? ?? false,
+      hidden: j['hidden'] as bool? ?? false,
       icon: j['icon'] as String?,
       order: j['order'] as int? ?? 0,
       usageCount: j['usageCount'] as int? ?? 0,

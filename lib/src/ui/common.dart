@@ -52,7 +52,7 @@ extension AppContext on BuildContext {
 /// Thông báo lỗi để đọc được, không lộ chi tiết kỹ thuật.
 String describeError(BuildContext context, Object e) => switch (e) {
       final FormatException f => f.message,
-      WrongPasswordException() || RemoteException() || RemoteConflict() => '$e',
+      WrongPasswordException() || RemoteException() || RemoteConflict() || PairingRefused() || PairingExpired() => '$e',
       _ => context.l10n.errorUnknown('$e'),
     };
 
@@ -267,10 +267,20 @@ Future<bool> reauthenticate(BuildContext context) async {
           s.passwordAccepted();
           return null;
         }
-        s.passwordFailed();
+        if (await countFailure(v, s)) return null;
         return l.wrongPassword;
       }) !=
-      null;
+      null &&
+      v.status == VaultStatus.unlocked;
+}
+
+/// Ghi nhận một lần nhập sai. Trả về true nếu đã quá số lần cho phép và kho vừa bị xoá.
+Future<bool> countFailure(Vault v, Settings s) async {
+  s.passwordFailed();
+  if (!s.wipeAfterFailures || s.failures < Settings.wipeLimit) return false;
+  await v.wipe();
+  s.passwordAccepted();
+  return true;
 }
 
 /// 75 giây thành `1:15`.

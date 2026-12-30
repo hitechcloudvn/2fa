@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/flutter
       # Tải gói của lõi trước, vì flutter analyze soát cả thư mục packages/.
-      - run: cd packages/authcore && dart pub get
+      - run: (cd packages/relay && dart pub get) && cd packages/authcore && dart pub get
       - run: flutter analyze
       - run: flutter test test
       - run: cd packages/authcore && dart test
@@ -31,6 +31,11 @@ jobs:
           curl -fsSL --retry 5 -o "$RUNNER_TEMP/r.zip" https://downloads.rclone.org/v1.71.0/rclone-v1.71.0-linux-amd64.zip
           unzip -qj "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP/bin"
           PATH="$RUNNER_TEMP/bin:$PATH" sh packages/authcore/tool/remote_integration.sh
+      - name: Ảnh Docker của máy chủ kết nối chạy được
+        run: |
+          docker build -q -t relay packages/relay
+          docker run -d --rm -p 8080:8080 relay
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/v1/health
   linux:
     name: Linux, đi trọn các luồng trên ứng dụng thật
     runs-on: ubuntu-24.04
@@ -44,6 +49,8 @@ jobs:
         with: { name: anh-man-hinh, path: shots, if-no-files-found: ignore }
       - run: flutter build linux --release --dart-define-from-file=config/oauth.json
       - run: tar -C build/linux/x64/release/bundle -czf hitechcloud-2fa-linux-x64.tar.gz .
+      # Máy chủ kết nối, một tệp chạy duy nhất.
+      - run: dart compile exe packages/relay/bin/server.dart -o hitechcloud-2fa-relay && tar -czf hitechcloud-2fa-relay-linux-x64.tar.gz hitechcloud-2fa-relay
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "*.tar.gz" }
   android:
@@ -56,11 +63,6 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: ./.github/actions/flutter
-      - name: Bản phát hành phải ký bằng khoá phát hành
-        if: startsWith(github.ref, 'refs/tags/') && env.KEYSTORE == ''
-        run: |
-          echo "::error::Chưa khai báo HTC_KEYSTORE_BASE64. APK ký bằng khoá gỡ lỗi không cập nhật đè lên được bản ký thật."
-          exit 1
       - name: Khoá ký phát hành, nếu kho mã đã khai báo
         if: env.KEYSTORE != ''
         run: |
@@ -120,8 +122,17 @@ jobs:
           mkdir phat-hanh
           (cd tai-ve/windows && zip -qr ../../phat-hanh/hitechcloud-2fa-windows-x64.zip .)
           find tai-ve/linux tai-ve/android tai-ve/apple -type f -exec cp {} phat-hanh/ \;
+          rm -f phat-hanh/anh-man-hinh*
+          # Chỉ lấy phần của phiên bản này trong nhật ký.
+          awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0,"## ")==1{on=index($0,v)==1;next} on' CHANGELOG.md > ghi-chu.md
+          if [ -d tai-ve/android-ky-thu ]; then
+            # Khoá gỡ lỗi mỗi lần dựng một khác: bản sau không cài đè được, phải gỡ ra, tức là mất kho trên máy.
+            (cd phat-hanh && for f in *.apk; do mv "$f" "ky-thu-$f"; done; rm -f *.aab)
+            { echo "> **Tệp Android của bản này ký bằng khoá thử.** Chỉ dùng để cài thử: không cập nhật đè được, muốn lên bản sau phải gỡ ra. Hãy xuất tệp sao lưu trước khi gỡ."; echo; cat ghi-chu.md; } > g && mv g ghi-chu.md
+            echo "LOAI=--prerelease" >> "$GITHUB_ENV"
+          fi
           (cd phat-hanh && sha256sum * > SHA256SUMS)
       # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
-      - run: gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft --title "HiTechCloud 2FA $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+      - run: gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
         env:
           GH_TOKEN: ${{ github.token }}

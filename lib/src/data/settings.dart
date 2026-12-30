@@ -125,6 +125,15 @@ class Settings extends ChangeNotifier {
     _set('retryAt', 0);
   }
 
+  /// Xoá kho khi nhập sai mật khẩu quá [wipeLimit] lần liên tiếp.
+  bool get wipeAfterFailures => _get('wipeAfterFailures', false);
+  set wipeAfterFailures(bool v) => _set('wipeAfterFailures', v);
+  static const wipeLimit = 10;
+
+  /// Máy chủ chuyển tiếp người dùng tự điền. Null là dùng máy chủ của bản dựng, nếu có.
+  String? get relayUrl => _get<String?>('relayUrl', null);
+  set relayUrl(String? v) => _set('relayUrl', v);
+
   bool get hideBackupHint => _get('hideBackupHint', false);
   set hideBackupHint(bool v) => _set('hideBackupHint', v);
 }

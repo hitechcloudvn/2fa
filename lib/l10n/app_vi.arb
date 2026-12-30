@@ -740,5 +740,238 @@
   "yandexPinHelp": "Mã PIN bạn đặt khi bật Yandex Key",
   "commonServers": "Địa chỉ có sẵn",
   "shortcuts": "Phím tắt",
-  "copyFirst": "Chép mã của kết quả đầu tiên"
+  "copyFirst": "Chép mã của kết quả đầu tiên",
+  "devices": "Thiết bị của bạn",
+  "pairTitle": "Kết nối thiết bị",
+  "pairHint": "Quét mã QR hoặc nhập mã, qua Wi-Fi hoặc Internet",
+  "pairFooter": "Dữ liệu được mã hoá đầu cuối. Hai máy cùng hiện một mã sáu số để bạn so trước khi đồng ý.",
+  "pairFromOther": "Lấy từ máy đã cài",
+  "inviteTitle": "Hiện mã trên máy này",
+  "inviteBody": "Máy kia quét mã QR hoặc nhập mã",
+  "joinTitle": "Quét hoặc nhập mã của máy kia",
+  "joinBody": "Khi mã đang hiện trên máy kia",
+  "joinHelp": "Trên máy đã cài, mở Thiết bị của bạn rồi chọn Hiện mã trên máy này.",
+  "enterCode": "Mã kết nối",
+  "inviteHelp": "Trên máy kia, chọn Kết nối thiết bị rồi quét mã này. Tài khoản của hai máy sẽ được gộp lại.",
+  "sendToDevice": "Gửi sang máy khác",
+  "sendHelp": "Quét mã này trên máy kia để nhận {count} tài khoản. Máy kia không gửi lại gì.",
+  "@sendHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orType": "hoặc nhập mã",
+  "viaWifi": "Cùng mạng Wi-Fi",
+  "viaInternet": "Qua Internet",
+  "expiresIn": "Còn {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteExpired": "Mã đã hết hạn mà chưa có máy nào kết nối.",
+  "preparing": "Đang chuẩn bị",
+  "searching": "Đang tìm máy kia",
+  "wantsToConnect": "{device} muốn kết nối",
+  "@wantsToConnect": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "connectTo": "Kết nối với {device}",
+  "@connectTo": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "compareCode": "Chỉ đồng ý khi máy kia đang hiện đúng mã này. Sau khi đồng ý, máy kia sẽ có mọi khoá được gửi.",
+  "compareCodeJoin": "Chỉ đồng ý khi máy kia là của bạn và đang hiện đúng mã này. Tài khoản trên máy này cũng sẽ được gửi sang đó.",
+  "codesMatch": "Mã trùng nhau, đồng ý",
+  "codesDiffer": "Không trùng, từ chối",
+  "transferring": "Đang chuyển dữ liệu",
+  "waitingOther": "Hãy bấm đồng ý trên máy kia.",
+  "waitingApproval": "Hãy bấm đồng ý trên máy kia nếu máy đó đang hỏi.",
+  "notConnected": "Chưa kết nối được",
+  "sentCount": "Đã gửi {count} tài khoản",
+  "@sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receivedCount": "Nhận thêm {count} tài khoản",
+  "@receivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowInSync": "Hai máy sẽ tự đồng bộ từ bây giờ.",
+  "keepsOwnSync": "Máy này đã có nơi đồng bộ riêng nên giữ nguyên.",
+  "keepInSync": "Luôn đồng bộ các máy",
+  "keepInSyncFooter": "Mọi thay đổi được mã hoá trước khi rời máy. Để đồng bộ qua Internet, dùng máy chủ kết nối hoặc một kho đám mây.",
+  "keepExisting": "Máy kia dùng chung nơi đồng bộ hiện có: {name}",
+  "@keepExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepRelay": "Thêm, sửa hay xoá ở một máy thì máy kia đổi theo ngay, ở bất cứ đâu có mạng",
+  "keepHub": "Máy tính này giữ kho chung. Các máy đồng bộ khi cùng mạng Wi-Fi và ứng dụng này đang mở.",
+  "keepOwnCloud": "Trên máy kia, hãy tự đăng nhập {name} và dùng cùng mật khẩu sao lưu.",
+  "@keepOwnCloud": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepUnavailable": "Cần máy chủ kết nối, kho đám mây, hoặc mời từ một máy tính.",
+  "syncOffBody": "Bật khi kết nối thiết bị, hoặc chọn một kho đám mây ở mục Sao lưu và đồng bộ",
+  "syncRelay": "Máy chủ kết nối",
+  "syncHub": "Trạm đồng bộ trên máy này",
+  "relayServer": "Máy chủ kết nối qua Internet",
+  "relayNone": "Chưa có, hai máy cần chung mạng Wi-Fi",
+  "relayHelp": "Máy chủ chỉ chuyển dữ liệu đã mã hoá. Để trống là không dùng.",
+  "relayBad": "Không thấy máy chủ kết nối ở địa chỉ này",
+  "address": "Địa chỉ",
+  "wrongQr": "Đây không phải loại mã cần quét",
+  "hide": "Ẩn khỏi danh sách",
+  "unhide": "Hiện lại trong danh sách",
+  "hiddenDone": "Đã ẩn {title}",
+  "@hiddenDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "unhidden": "{title} đã hiện lại",
+  "@unhidden": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hiddenAccounts": "Tài khoản ẩn",
+  "hiddenEmpty": "Chưa ẩn tài khoản nào",
+  "hiddenHelp": "Mở bảng thao tác của một tài khoản rồi chọn Ẩn khỏi danh sách. Muốn xem lại phải mở khoá thêm lần nữa.",
+  "shares": "Chia mảnh khôi phục",
+  "sharesBody": "Chia mật khẩu sao lưu cho nhiều người hoặc nhiều nơi cất giữ",
+  "sharesPlan": "Cách chia",
+  "sharesOption": "{total} mảnh, cần {need} mảnh để ghép lại",
+  "@sharesOption": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesHelp": "Từng mảnh riêng lẻ không cho biết gì về mật khẩu. Đủ số mảnh thì lấy lại được mật khẩu, kể cả khi bạn quên.",
+  "sharesMake": "Tạo các mảnh",
+  "sharesOnce": "Cất mỗi mảnh ở một nơi khác nhau. Cần {need} mảnh để ghép lại. Đổi mật khẩu sao lưu thì phải chia lại.",
+  "@sharesOnce": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTitle": "Mảnh {index} trên {total}",
+  "@shareTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePrintHelp": "Đây là một phần mật khẩu sao lưu của HiTechCloud 2FA. Cần {need} mảnh để ghép lại. Hãy cất ở nơi an toàn.",
+  "@sharePrintHelp": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "printOne": "Lưu trang in",
+  "shareText": "Nội dung mảnh",
+  "sharesJoin": "Ghép các mảnh khôi phục",
+  "sharesJoinHelp": "Nhập hoặc quét từng mảnh. Đủ mảnh thì mật khẩu sao lưu sẽ hiện ra.",
+  "sharesProgress": "Đã có {count} trên {need} mảnh",
+  "@sharesProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesFound": "Mật khẩu sao lưu",
+  "sharesFoundHelp": "Dùng mật khẩu này để mở tệp sao lưu hoặc kho đồng bộ.",
+  "passwordMaker": "Tạo mật khẩu",
+  "passwordMakerHelp": "Tạo ngay trên máy, không lưu lại. Đã bỏ các ký tự dễ nhìn nhầm.",
+  "newOne": "Tạo lại",
+  "length": "Độ dài: {count}",
+  "@length": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setLower": "Chữ thường",
+  "setUpper": "Chữ hoa",
+  "setDigits": "Chữ số",
+  "setSymbols": "Ký hiệu",
+  "weak": "Yếu",
+  "good": "Khá",
+  "strong": "Mạnh",
+  "wipeAfter": "Xoá dữ liệu sau {count} lần nhập sai",
+  "@wipeAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wipeAfterBody": "Xoá mọi mã trên máy này. Bản sao lưu đã mã hoá vẫn còn và khôi phục được.",
+  "evPaired": "Kết nối với {device}",
+  "@evPaired": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "evSharesMade": "Chia mảnh khôi phục ({plan})",
+  "@evSharesMade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Chép",
+  "pairDone": "Hoàn tất"
 }

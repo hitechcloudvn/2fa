@@ -7,12 +7,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../data/activity.dart';
 import 'common.dart';
 import 'code_page.dart';
+import 'devices_page.dart';
 import 'edit_page.dart';
 import 'recovery_page.dart';
 import 'service_icon.dart';
 
 /// Các thao tác trên một tài khoản.
-Future<void> showAccountMenu(BuildContext context, Account a, {required VoidCallback onSelect}) {
+Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onSelect}) {
   final l = context.l10n, v = context.services.vault;
   return showModalBottomSheet<void>(
     context: context,
@@ -56,7 +57,12 @@ Future<void> showAccountMenu(BuildContext context, Account a, {required VoidCall
               await v.record(Event.qrShown, a.title);
               if (context.mounted) await showAccountQr(context, a);
             }),
-            item(Icons.checklist, l.select, onSelect),
+            item(a.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, a.hidden ? l.unhide : l.hide, () async {
+              await v.update(a.copyWith(hidden: !a.hidden));
+              if (context.mounted) context.toast(a.hidden ? l.unhidden(a.title) : l.hiddenDone(a.title));
+            }),
+            item(Icons.send_to_mobile_outlined, l.sendToDevice, () => unawaited(inviteDevice(context, only: [a]))),
+            if (onSelect != null) item(Icons.checklist, l.select, onSelect),
             item(Icons.delete_outline, l.moveToTrash, () => unawaited(trashWithUndo(context, [a])), color: context.colors.error),
             const SizedBox(height: 8),
           ]),

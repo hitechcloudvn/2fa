@@ -9,7 +9,10 @@ import 'common.dart';
 
 /// Quét bằng camera. Trả về danh sách tài khoản; loạt mã của Google được gom đủ rồi mới trả.
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key});
+  const ScanPage({super.key, this.accept});
+
+  /// Chỉ nhận mã có nội dung này rồi trả về nguyên văn. Null là quét tài khoản như thường.
+  final bool Function(String text)? accept;
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -31,7 +34,16 @@ class _ScanPageState extends State<ScanPage> {
   void _found(String text) {
     if (_done || text == _last) return;
     _last = text;
-    final l = context.l10n;
+    final l = context.l10n, accept = widget.accept;
+    if (accept != null || PairingOffer.looksLike(text)) {
+      if (accept == null || accept(text)) {
+        _done = true;
+        Navigator.pop(context, text);
+      } else {
+        setState(() => _message = l.wrongQr);
+      }
+      return;
+    }
     try {
       if (!isMigrationUri(text)) return _finish([parseOtpAuth(text)]);
       final b = parseMigration(text);

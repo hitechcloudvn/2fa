@@ -9,20 +9,25 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitechcloud_2fa/src/app.dart';
+import 'package:hitechcloud_2fa/src/data/pairing.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
 import 'package:hitechcloud_2fa/src/ui/account_card.dart';
 import 'package:hitechcloud_2fa/src/ui/activity_page.dart';
+import 'package:hitechcloud_2fa/src/ui/devices_page.dart';
 import 'package:hitechcloud_2fa/src/ui/edit_page.dart';
 import 'package:hitechcloud_2fa/src/ui/export_page.dart';
 import 'package:hitechcloud_2fa/src/ui/health_page.dart';
 import 'package:hitechcloud_2fa/src/ui/home_page.dart';
 import 'package:hitechcloud_2fa/src/ui/import_page.dart';
 import 'package:hitechcloud_2fa/src/ui/languages.dart';
+import 'package:hitechcloud_2fa/src/ui/password_page.dart';
 import 'package:hitechcloud_2fa/src/ui/settings_page.dart';
+import 'package:hitechcloud_2fa/src/ui/shares_page.dart';
 import 'package:hitechcloud_2fa/src/ui/sync_page.dart';
 import 'package:hitechcloud_2fa/src/ui/tags_page.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:relay/relay.dart';
 
 import '../test/fake_device.dart';
 
@@ -43,9 +48,13 @@ void main() {
 
   Future<void> wait(WidgetTester t, [int ms = 500]) => t.pump(Duration(milliseconds: ms));
 
-  Future<void> shot(WidgetTester t, String name) async {
+  /// [fresh]: chờ sang mã mới để ảnh không rơi vào vài giây cuối, khi chữ số đổi sang đỏ.
+  Future<void> shot(WidgetTester t, String name, {bool fresh = false}) async {
     if (shots == null) return;
     await wait(t);
+    while (fresh && (DateTime.now().second % 30 > 20 || DateTime.now().second % 30 == 0)) {
+      await wait(t);
+    }
     final b = root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await b.toImage(pixelRatio: 2);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -164,7 +173,7 @@ void main() {
     await vault.add(sample);
     settings.hideBackupHint = true;
     await wait(t);
-    await shot(t, '10-danh-sach');
+    await shot(t, '10-danh-sach', fresh: true);
     await t.enterText(find.byType(TextField).first, 'hitech');
     await wait(t);
     // Khớp cả tên dịch vụ lẫn tên tài khoản.
@@ -183,7 +192,7 @@ void main() {
     await binding.setSurfaceSize(const Size(1180, 760));
     await shot(t, '12-may-tinh-toi');
     settings.theme = ThemeMode.light;
-    await shot(t, '13-may-tinh');
+    await shot(t, '13-may-tinh', fresh: true);
     // Màn hình nhỏ kèm cỡ chữ lớn không được tràn.
     await binding.setSurfaceSize(const Size(320, 640));
     binding.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -321,8 +330,9 @@ void main() {
     await wait(t);
     await tap(t, find.text('GitHub'));
     expect(find.text('Đã chọn 2'), findsOneWidget);
-    await shot(t, '60-chon-nhieu');
-    await tap(t, find.byTooltip('Gắn nhãn'));
+    await shot(t, '60-chon-nhieu', fresh: true);
+    await tap(t, find.byType(PopupMenuButton<VoidCallback>));
+    await tap(t, find.text('Gắn nhãn'));
     await type(t, 'Nhãn', 'Quan trọng');
     await tap(t, find.text('Lưu'));
     expect(vault.accounts.where((a) => a.tags.contains('Quan trọng')).map((a) => a.issuer), ['Google', 'GitHub']);
@@ -344,7 +354,7 @@ void main() {
     await tap(t, find.byType(BackButton));
     await tap(t, find.byTooltip('Thao tác khác').first);
     await tap(t, find.text('Phóng to mã'));
-    await shot(t, '62-phong-to');
+    await shot(t, '62-phong-to', fresh: true);
     await tap(t, find.byType(CloseButton));
 
     await tap(t, find.byTooltip('Trình đơn'));
@@ -375,7 +385,7 @@ void main() {
       ..accent = Accent.jade
       ..theme = ThemeMode.dark
       ..pureBlack = true;
-    await shot(t, '64-gon-den');
+    await shot(t, '64-gon-den', fresh: true);
     await binding.setSurfaceSize(const Size(320, 640));
     binding.platformDispatcher.textScaleFactorTestValue = 1.6;
     await shot(t, '65-gon-chu-lon');
@@ -420,6 +430,120 @@ void main() {
     await shot(t, '71-nhat-ky');
   });
 
+  testWidgets('mời máy khác: máy kia gõ mã, so mã, rồi luôn đồng bộ', (t) async {
+    await start(t);
+    await vault.create();
+    await vault.add(sample);
+    await wait(t);
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Thiết bị của bạn'));
+    await shot(t, '80-thiet-bi');
+    await tap(t, find.text('Hiện mã trên máy này'));
+    final shown = find.textContaining(RegExp(r'^[0-9A-Z]{5}-[0-9A-Z]{5}-[0-9A-Z]{4}$'));
+    await until(t, shown);
+    await tap(t, find.byType(Switch));
+    await type(t, 'Mật khẩu', 'mật khẩu sao lưu');
+    await type(t, 'Nhập lại mật khẩu', 'mật khẩu sao lưu');
+    await tap(t, find.text('Đồng ý'));
+    await until(t, shown);
+    await shot(t, '81-moi');
+    final code = t.widget<EditableText>(shown).controller.text;
+
+    // Kiểm thử đóng vai chiếc điện thoại: chỉ biết mã gõ tay.
+    final offer = await PairingClient.lookup(PairingCode.parse(code), mine: await lanAddresses());
+    final phone = await PairingClient.connect(offer, name: 'Điện thoại của An');
+    await until(t, find.text('Điện thoại của An muốn kết nối'));
+    expect(find.text('${phone.code.substring(0, 3)} ${phone.code.substring(3)}'), findsOneWidget);
+    await shot(t, '82-so-ma');
+    final received = phone.receive();
+    await tap(t, find.text('Mã trùng nhau, đồng ý'));
+    final p = await received;
+    expect([p.accounts.length, p.password], [sample.length, 'mật khẩu sao lưu']);
+    await phone.send(PairingPayload([Account(issuer: 'Zalo', name: 'an', secret: base32Decode('MFZWIZTHNBVGW3DN'))]));
+    await until(t, find.text('Hoàn tất'));
+    await shot(t, '83-xong');
+    await tap(t, find.text('Xong'));
+    expect(vault.accounts.map((a) => a.issuer), contains('Zalo'));
+
+    // Điện thoại thêm một tài khoản vào kho chung: ứng dụng phải tự hiện ra, không cần bấm gì.
+    final c = p.sync!;
+    final store = RelayStore(url: c['url']! as String, id: c['id']! as String, secret: c['secret']! as String, key: c['key']! as String);
+    await syncOnce(store: store, local: [Account(issuer: 'Tiki', name: 'an', secret: base32Decode('ONSWG4TFOQQGC3DB'))], password: p.password!);
+    for (var i = 0; i < 100 && !vault.accounts.any((a) => a.issuer == 'Tiki'); i++) {
+      await wait(t, 100);
+    }
+    expect(vault.accounts.map((a) => a.issuer), contains('Tiki'));
+    phone.close();
+  });
+
+  testWidgets('máy mới lấy dữ liệu từ máy đã cài bằng mã gõ tay', (t) async {
+    await start(t);
+    final server = RelayServer();
+    await server.start(InternetAddress.anyIPv4, PairingCode.firstPort + 5);
+    final ip = (await lanAddresses()).first;
+    final host = await PairingHost.create(urls: ['http://$ip:${server.port}'], name: 'Máy tính của An');
+    final arriving = host.waitForGuest(const Duration(minutes: 1));
+    await tap(t, find.text('Lấy từ máy đã cài'));
+    await type(t, 'Mã kết nối', 'ABC');
+    await tap(t, find.text('Kết nối'));
+    expect(find.textContaining('14 chữ và số'), findsOneWidget);
+    await type(t, 'Mã kết nối', '${host.code}'.toLowerCase());
+    await shot(t, '84-nhap-ma');
+    await tap(t, find.text('Kết nối'));
+    await until(t, find.text('Kết nối với Máy tính của An'));
+    final guest = (await arriving)!;
+    expect(find.text('${guest.code.substring(0, 3)} ${guest.code.substring(3)}'), findsOneWidget);
+    await shot(t, '85-dong-y');
+    final theirs = guest.exchange(PairingPayload(sample));
+    await tap(t, find.text('Mã trùng nhau, đồng ý'));
+    expect((await theirs).accounts, isEmpty);
+    await until(t, find.text('Nhận thêm ${sample.length} tài khoản'));
+    await tap(t, find.text('Xong'));
+    await until(t, find.byType(AccountCard));
+    expect(vault.accounts, hasLength(sample.length));
+    host.close();
+    await server.close();
+  });
+
+  testWidgets('ẩn tài khoản, tạo mật khẩu, chia rồi ghép mảnh khôi phục', (t) async {
+    await start(t);
+    await vault.create();
+    await vault.add(sample.take(3).toList());
+    await vault.setLocal('backupPassword', 'mật khẩu sao lưu');
+    settings.hideBackupHint = true;
+    await wait(t);
+    await tap(t, find.byTooltip('Thao tác khác').first);
+    await tap(t, find.text('Ẩn khỏi danh sách'));
+    expect(find.byType(AccountCard), findsNWidgets(2));
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Tài khoản ẩn'));
+    expect(find.byType(AccountCard), findsOneWidget);
+    await shot(t, '86-an');
+    await tap(t, find.byType(BackButton));
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Tạo mật khẩu'));
+    await shot(t, '87-mat-khau');
+    await tap(t, find.text('Chép'));
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, hasLength(20));
+    await tap(t, find.byType(BackButton));
+
+    await tap(t, find.byTooltip('Trình đơn'));
+    await tap(t, find.text('Sao lưu và đồng bộ'));
+    await tap(t, find.text('Chia mảnh khôi phục'));
+    await shot(t, '88-chia-manh');
+    await tap(t, find.text('Tạo các mảnh'));
+    await shot(t, '89-cac-manh');
+    final pieces = [for (final w in t.widgetList<SelectableText>(find.byType(SelectableText))) w.data!].where((s) => s.startsWith('HTCS')).toList();
+    unawaited(Navigator.of(t.element(find.byType(SharesPage))).push(MaterialPageRoute<void>(builder: (_) => const JoinSharesPage())));
+    await wait(t);
+    for (final p in pieces.take(2)) {
+      await type(t, 'Nội dung mảnh', p);
+      await tap(t, find.text('Thêm'));
+    }
+    expect(find.text('mật khẩu sao lưu'), findsOneWidget);
+  });
+
   testWidgets('mọi ngôn ngữ hiện đủ, không tràn trên màn hình hẹp', (t) async {
     await start(t, size: const Size(340, 720));
     await vault.create();
@@ -429,7 +553,7 @@ void main() {
       await wait(t);
       await shot(t, 'lang-$key');
       final context = t.element(find.byType(HomePage));
-      for (final page in const [SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage()]) {
+      for (final page in const [SettingsPage(), HealthPage(), SyncPage(), ExportPage(), ImportPage(), ActivityPage(), TagsPage(), EditPage(), DevicesPage(), PasswordPage(), JoinSharesPage()]) {
         // Bỏ hiệu ứng chuyển trang và nhảy từng khung nhìn, cho kịp đi hết mọi ngôn ngữ.
         unawaited(Navigator.of(context).push(PageRouteBuilder<void>(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, _, _) => page)));
         await wait(t, 120);

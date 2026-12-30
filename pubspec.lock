@@ -762,6 +762,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.0"
+  relay:
+    dependency: "direct main"
+    description:
+      path: "packages/relay"
+      relative: true
+    source: path
+    version: "1.1.0"
   simple_icons:
     dependency: "direct main"
     description:

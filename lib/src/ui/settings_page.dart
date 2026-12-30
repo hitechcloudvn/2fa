@@ -168,6 +168,17 @@ class _SettingsPageState extends State<SettingsPage> {
             if (v.hasLock)
               choice(Icons.timer_outlined, l.autoLock, s.lockAfter,
                   {0: l.immediately, 10: l.seconds(10), 60: l.minutes(1), 300: l.minutes(5), 600: l.minutes(10)}, (x) => s.lockAfter = x),
+            if (v.hasPassword)
+              SwitchListTile(
+                  secondary: const Icon(Icons.gpp_bad_outlined),
+                  title: Text(l.wipeAfter(Settings.wipeLimit)),
+                  subtitle: Text(l.wipeAfterBody),
+                  value: s.wipeAfterFailures,
+                  onChanged: (x) async {
+                    if (!await reauthenticate(context) || !context.mounted) return;
+                    if (x && !await confirm(context, title: l.wipeAfter(Settings.wipeLimit), body: l.wipeAfterBody, action: l.on, danger: true)) return;
+                    s.wipeAfterFailures = x;
+                  }),
             if (Platform.isAndroid || isOhos)
               SwitchListTile(
                   secondary: const Icon(Icons.screenshot_outlined),

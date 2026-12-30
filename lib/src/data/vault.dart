@@ -326,6 +326,8 @@ class Vault extends ChangeNotifier {
     await _writing;
     await _forgetDeviceKey();
     if (await _path.exists()) await _path.delete();
+    final hub = Directory(p.join(dir.path, 'hub'));
+    if (await hub.exists()) await hub.delete(recursive: true);
     _key = null;
     _file = null;
     _password = null;

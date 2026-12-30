@@ -21,6 +21,8 @@
 		<string>ru</string>
 		<string>tr</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Kết nối trực tiếp với máy khác của bạn để chuyển và đồng bộ mã.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Dùng camera để quét mã QR thiết lập xác thực hai lớp.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

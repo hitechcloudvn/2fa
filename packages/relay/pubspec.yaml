@@ -1,0 +1,11 @@
+name: relay
+description: Máy chủ chuyển tiếp của HiTechCloud 2FA. Chỉ giữ dữ liệu đã mã hoá ở đầu cuối.
+publish_to: none
+version: 1.1.0
+environment:
+  sdk: ^3.13.0
+dependencies:
+  crypto: ^3.0.6
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0
