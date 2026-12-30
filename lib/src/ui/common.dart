@@ -41,7 +41,7 @@ extension AppContext on BuildContext {
   void toast(String text, {SnackBarAction? action}) => ScaffoldMessenger.of(this)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-        content: Text(text), action: action, persist: false, duration: const Duration(seconds: 4), width: MediaQuery.sizeOf(this).width > 640 ? 480 : null));
+        content: Text(text), action: action, persist: false, duration: Duration(seconds: action == null ? 4 : 8), width: MediaQuery.sizeOf(this).width > 640 ? 480 : null));
 
   Future<T?> push<T>(Widget page) =>
       Navigator.of(this).push<T>(MaterialPageRoute(builder: (_) => page));

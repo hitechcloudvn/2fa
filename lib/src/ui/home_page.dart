@@ -173,7 +173,8 @@ class _HomePageState extends State<HomePage> {
                               account: list[i],
                               tick: _tick,
                               now: now,
-                              onMenu: () => showAccountMenu(context, list[i]),
+                              // Dùng context của trang: context của thẻ mất ngay khi tài khoản bị xoá, kéo theo nút Hoàn tác.
+                              onMenu: () => showAccountMenu(this.context, list[i]),
                             ),
                     ),
                 ]),
