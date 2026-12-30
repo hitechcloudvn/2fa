@@ -1,112 +1,101 @@
+import 'package:authcore/authcore.dart' show foldText;
 import 'package:flutter/material.dart';
-import 'package:simple_icons/simple_icons.dart';
 
 import '../platform/icon_image.dart';
+import 'service_icons.dart';
 
-/// Biểu tượng dịch vụ. Khoá là tên viết liền, chữ thường; so khớp với đầu hoặc cả từ trong tên.
-const serviceIcons = <String, (IconData, Color)>{
-  'google': (SimpleIcons.google, Color(0xFF4285F4)),
-  'github': (SimpleIcons.github, Color(0xFF181717)),
-  'gitlab': (SimpleIcons.gitlab, Color(0xFFFC6D26)),
-  'facebook': (SimpleIcons.facebook, Color(0xFF0866FF)),
-  'instagram': (SimpleIcons.instagram, Color(0xFFE4405F)),
-  'twitter': (SimpleIcons.x, Color(0xFF000000)),
-  'discord': (SimpleIcons.discord, Color(0xFF5865F2)),
-  'steam': (SimpleIcons.steam, Color(0xFF171A21)),
-  'dropbox': (SimpleIcons.dropbox, Color(0xFF0061FF)),
-  'bitwarden': (SimpleIcons.bitwarden, Color(0xFF175DDC)),
-  'proton': (SimpleIcons.proton, Color(0xFF6D4AFF)),
-  'cloudflare': (SimpleIcons.cloudflare, Color(0xFFF38020)),
-  'digitalocean': (SimpleIcons.digitalocean, Color(0xFF0080FF)),
-  'docker': (SimpleIcons.docker, Color(0xFF2496ED)),
-  'npm': (SimpleIcons.npm, Color(0xFFCB3837)),
-  'pypi': (SimpleIcons.pypi, Color(0xFF3775A9)),
-  'paypal': (SimpleIcons.paypal, Color(0xFF003087)),
-  'stripe': (SimpleIcons.stripe, Color(0xFF635BFF)),
-  'binance': (SimpleIcons.binance, Color(0xFFD9A300)),
-  'coinbase': (SimpleIcons.coinbase, Color(0xFF0052FF)),
-  'okx': (SimpleIcons.okx, Color(0xFF000000)),
-  'kucoin': (SimpleIcons.kucoin, Color(0xFF01BC8D)),
-  'reddit': (SimpleIcons.reddit, Color(0xFFFF4500)),
-  'twitch': (SimpleIcons.twitch, Color(0xFF9146FF)),
-  'telegram': (SimpleIcons.telegram, Color(0xFF26A5E4)),
-  'whatsapp': (SimpleIcons.whatsapp, Color(0xFF25D366)),
-  'zalo': (SimpleIcons.zalo, Color(0xFF0068FF)),
-  'tiktok': (SimpleIcons.tiktok, Color(0xFF000000)),
-  'snapchat': (SimpleIcons.snapchat, Color(0xFFC9C600)),
-  'pinterest': (SimpleIcons.pinterest, Color(0xFFBD081C)),
-  'apple': (SimpleIcons.apple, Color(0xFF000000)),
-  'atlassian': (SimpleIcons.atlassian, Color(0xFF0052CC)),
-  'bitbucket': (SimpleIcons.bitbucket, Color(0xFF0052CC)),
-  'trello': (SimpleIcons.trello, Color(0xFF0052CC)),
-  'wordpress': (SimpleIcons.wordpress, Color(0xFF21759B)),
-  'shopify': (SimpleIcons.shopify, Color(0xFF7AB55C)),
-  'notion': (SimpleIcons.notion, Color(0xFF000000)),
-  'figma': (SimpleIcons.figma, Color(0xFFF24E1E)),
-  'zoom': (SimpleIcons.zoom, Color(0xFF0B5CFF)),
-  'okta': (SimpleIcons.okta, Color(0xFF007DC1)),
-  'auth0': (SimpleIcons.auth0, Color(0xFFEB5424)),
-  'epicgames': (SimpleIcons.epicgames, Color(0xFF313131)),
-  'playstation': (SimpleIcons.playstation, Color(0xFF0070D1)),
-  'ubisoft': (SimpleIcons.ubisoft, Color(0xFF000000)),
-  'roblox': (SimpleIcons.roblox, Color(0xFF000000)),
-  'riotgames': (SimpleIcons.riotgames, Color(0xFFEB0029)),
-  'namecheap': (SimpleIcons.namecheap, Color(0xFFDE3723)),
-  'godaddy': (SimpleIcons.godaddy, Color(0xFF1BDBDB)),
-  'ovh': (SimpleIcons.ovh, Color(0xFF123F6D)),
-  'hetzner': (SimpleIcons.hetzner, Color(0xFFD50C2D)),
-  'vultr': (SimpleIcons.vultr, Color(0xFF007BFC)),
-  'netflix': (SimpleIcons.netflix, Color(0xFFE50914)),
-  'tailscale': (SimpleIcons.tailscale, Color(0xFF242424)),
-  'nextcloud': (SimpleIcons.nextcloud, Color(0xFF0082C9)),
-  'synology': (SimpleIcons.synology, Color(0xFF000000)),
-  'mega': (SimpleIcons.mega, Color(0xFFD9272E)),
-  'evernote': (SimpleIcons.evernote, Color(0xFF00A82D)),
-  'zoho': (SimpleIcons.zoho, Color(0xFFE42527)),
-  'hubspot': (SimpleIcons.hubspot, Color(0xFFFF7A59)),
-  'mailchimp': (SimpleIcons.mailchimp, Color(0xFFC9A200)),
-  'wise': (SimpleIcons.wise, Color(0xFF163300)),
-  'revolut': (SimpleIcons.revolut, Color(0xFF191C1F)),
-  'vercel': (SimpleIcons.vercel, Color(0xFF000000)),
-  'netlify': (SimpleIcons.netlify, Color(0xFF00AD9F)),
-  'mongodb': (SimpleIcons.mongodb, Color(0xFF47A248)),
-  'cisco': (SimpleIcons.cisco, Color(0xFF1BA0D7)),
-  'lastpass': (SimpleIcons.lastpass, Color(0xFFD32D27)),
-  'nordvpn': (SimpleIcons.nordvpn, Color(0xFF4687FF)),
-  'anthropic': (SimpleIcons.anthropic, Color(0xFF191919)),
-  'claude': (SimpleIcons.claude, Color(0xFFD97757)),
-  'huawei': (SimpleIcons.huawei, Color(0xFFFF0000)),
-  'xiaomi': (SimpleIcons.xiaomi, Color(0xFFFF6900)),
-  'samsung': (SimpleIcons.samsung, Color(0xFF1428A0)),
-  'wechat': (SimpleIcons.wechat, Color(0xFF07C160)),
-  'alipay': (SimpleIcons.alipay, Color(0xFF1677FF)),
-  'sentry': (SimpleIcons.sentry, Color(0xFF362D59)),
-  'grafana': (SimpleIcons.grafana, Color(0xFFF46800)),
-  'proxmox': (SimpleIcons.proxmox, Color(0xFFE57000)),
-  'cpanel': (SimpleIcons.cpanel, Color(0xFFFF6C2C)),
-  'plesk': (SimpleIcons.plesk, Color(0xFF52BBE6)),
-};
-
-const _aliases = {'x': 'twitter', 'youtube': 'google', 'gmail': 'google', 'icloud': 'apple', 'meta': 'facebook', 'jira': 'atlassian'};
+export 'service_icons.dart';
 
 /// Dịch vụ trong hệ sinh thái HiTechCloud dùng biểu tượng của hãng.
 bool isHiTechCloud(String text) => RegExp(r'hi-?tech ?cloud|vmonitor', caseSensitive: false).hasMatch(text);
 
+/// Tên hãng cũng là từ thường gặp, hoặc quá ngắn. Chỉ nhận khi đó là cả tên, không nhận khi lẫn trong tên khác:
+/// "Apple ID" là Apple, còn "Apple Tree Cafe" thì không.
+const _common = {
+  'addy', 'apple', 'audible', 'azure', 'booking', 'box', 'buffer', 'bunny', 'cake', 'canvas', 'chase', 'chess', 'cmc', 'confluence', 'cursor', //
+  'dell', 'ea', 'elastic', 'element', 'expo', 'fb', 'flutter', 'framer', 'gate', 'ghost', 'grab', 'gusto', 'hp', 'inet', 'intel', 'intercom',
+  'keeper', 'kick', 'ledger', 'lg', 'line', 'linear', 'make', 'matrix', 'medium', 'mega', 'messenger', 'meta', 'monday', 'nike', 'notion', 'oracle',
+  'origin', 'paddle', 'pia', 'plex', 'qq', 'railway', 'render', 'replicate', 'resend', 'ring', 'rumble', 'sanity', 'sapo', 'sentry', 'signal',
+  'sketch', 'square', 'target', 'tenten', 'tether', 'threads', 'tidal', 'tiki', 'timo', 'tinder', 'ton', 'tor', 'ui', 'unity', 'ups', 'visa', 'vivo',
+  'vk', 'wasabi', 'wise', 'x', 'zing', 'zoom',
+};
+
+/// Từ đi kèm không nói lên đó là dịch vụ nào.
+const _filler = {
+  'account', 'accounts', 'id', 'login', 'signin', 'sso', 'auth', 'app', 'com', 'net', 'org', 'io', 'vn', 'co', 'inc', 'ltd', 'llc', 'www', 'my', 'the', 'admin', 'portal', //
+  'console', 'dashboard', 'cloud', 'mail', 'email', 'security', '2fa', 'mfa', 'otp', 'totp', 'web', 'online', 'business', 'pro', 'team', 'personal', 'work', 'support', 'user', 'bank',
+  'tai', 'khoan', 'ngan', 'hang', 'dang', 'nhap', 'ca', 'nhan', 'cong', 'viec', 'cua', 'toi', 'vi',
+};
+
 /// Đoán biểu tượng theo tên dịch vụ. Trả về khoá trong [serviceIcons], hoặc null.
 String? guessIcon(String issuer) {
-  final words = issuer.toLowerCase().split(RegExp(r'[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
-  for (final w in [words.join(), ...words]) {
-    final k = _aliases[w] ?? w;
-    if (serviceIcons.containsKey(k)) return k;
+  String? find(String w) => serviceIcons.containsKey(w) ? w : serviceAliases[w];
+  final text = foldText(issuer.trim());
+  // Tên miền: phần ngay trước đuôi là tên hãng, `sso.godaddy.com` hay `vietcombank.com.vn`.
+  if (RegExp(r'^([a-z0-9\-]+\.)+[a-z]{2,}$').hasMatch(text)) {
+    final parts = text.split('.')..removeLast();
+    if (parts.length > 1 && const {'com', 'co', 'net', 'org', 'gov', 'edu'}.contains(parts.last)) parts.removeLast();
+    return find(parts.last.replaceAll('-', '')) ?? find(text.replaceAll(RegExp(r'[^a-z0-9]'), ''));
+  }
+  final words = text.split(RegExp(r'[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
+  if (find(words.join()) case final k?) return k;
+  final telling = [for (final w in words) if (!_filler.contains(w)) w];
+  if (find(telling.join()) case final k?) return k;
+  // "Notion (nhóm An)", "Wise: tiết kiệm": phần trước dấu ngăn cách là tên hãng.
+  final head = text.split(RegExp(r'\s+[-–|·]\s+|\s*[(:\[/]')).first;
+  if (head.length < text.length) {
+    if (find(head.replaceAll(RegExp(r'[^a-z0-9]'), '')) case final k?) return k;
+  }
+  // Tên nhiều từ nằm trong tên dài hơn: "Riot Games của An".
+  for (final n in [3, 2]) {
+    for (var i = 0; i + n <= words.length; i++) {
+      if (find(words.sublist(i, i + n).join()) case final k?) return k;
+    }
+  }
+  for (final w in telling) {
+    if (_common.contains(w)) continue;
+    if (find(w) case final k? when w.length > 2) return k;
   }
   return null;
 }
 
 /// Bảng màu cho dịch vụ không có biểu tượng, đủ đậm để chữ trắng đọc rõ.
-const _palette = [
-  Color(0xFF0B5CD6), Color(0xFF0F766E), Color(0xFF7C3AED), Color(0xFFB4325A),
+const letterPalette = [
+  Color(0xFF0B5CD6), Color(0xFF0F766E), Color(0xFF7C3AED), Color(0xFFB4325A), //
   Color(0xFFB45309), Color(0xFF15803D), Color(0xFF4F46E5), Color(0xFF0E7490),
 ];
+
+/// Hai chữ đại diện cho tên không có biểu tượng: chữ đầu của hai từ đầu, hoặc hai chữ đầu của tên một từ.
+/// Nhờ vậy "Mạng nội bộ" và "Máy chủ" không cùng hiện một chữ M.
+String iconLetters(String name) {
+  final words = name.split(RegExp(r'[\s\-_.:/@()]+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '?';
+  final first = words.first.characters;
+  return words.length > 1
+      ? '${first.first}${words[1].characters.first}'.toUpperCase()
+      : first.length > 1
+          ? '${first.first.toUpperCase()}${first.elementAt(1).toLowerCase()}'
+          : first.first.toUpperCase();
+}
+
+/// Tỉ số tương phản theo WCAG.
+double contrast(Color a, Color b) {
+  final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
+  return x > y ? x / y : y / x;
+}
+
+/// Màu hãng, chỉnh sáng tối vừa đủ để hình nổi trên [surface]. Màu đã rõ thì giữ nguyên.
+Color readableInk(Color brand, Color surface) {
+  final dark = surface.computeLuminance() < .18, hsl = HSLColor.fromColor(brand);
+  // Đen, xám đậm trên nền tối: đổi hẳn sang trắng, vì tăng sáng chỉ ra màu xám đục.
+  if (dark && brand.computeLuminance() < .05 && hsl.saturation < .45) return Colors.white;
+  var ink = brand, light = hsl.lightness;
+  while (contrast(ink, surface) < 3.2 && (dark ? light < 1 : light > 0)) {
+    light += dark ? .02 : -.02;
+    ink = hsl.withLightness(light.clamp(0, 1)).toColor();
+  }
+  return ink;
+}
 
 class ServiceIcon extends StatelessWidget {
   const ServiceIcon({super.key, required this.issuer, this.icon, this.size = 42});
@@ -130,23 +119,31 @@ class ServiceIcon extends StatelessWidget {
   Widget _drawn(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final own = icon == 'hitechcloud' || (icon == null && isHiTechCloud(issuer));
-    final entry = own || icon == 'letter' ? null : serviceIcons[icon ?? guessIcon(issuer)];
+    final mark = own || icon == 'letter' ? null : serviceIcons[icon ?? guessIcon(issuer)];
     final Widget child;
     final Color background;
+    Widget letters(String text) => Padding(
+          padding: EdgeInsets.symmetric(horizontal: size * .1),
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(text,
+                  // Cỡ chữ đi theo cỡ biểu tượng, không theo cỡ chữ hệ thống, để không tràn ô.
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(color: Colors.white, fontSize: size * .38, height: 1.1, fontWeight: FontWeight.w700))),
+        );
     if (own) {
       background = dark ? const Color(0xFFF1F6FF) : const Color(0xFFEAF2FF);
       child = Image.asset('assets/mark.png', width: size * .7, height: size * .7, filterQuality: FilterQuality.medium);
-    } else if (entry != null) {
-      final (data, color) = entry;
-      // Biểu tượng màu tối chìm trên nền tối nên đổi sang trắng.
-      final ink = dark && color.computeLuminance() < .12 ? Colors.white : color;
-      background = ink.withValues(alpha: dark ? .18 : .10);
-      child = Icon(data, size: size * .52, color: ink);
+    } else if (mark?.icon case final data?) {
+      final surface = Theme.of(context).colorScheme.surfaceContainerLow, ink = readableInk(mark!.color, surface);
+      background = Color.alphaBlend(ink.withValues(alpha: dark ? .16 : .10), surface);
+      child = Icon(data, size: size * .52, color: readableInk(ink, background));
+    } else if (mark != null) {
+      background = mark.color;
+      child = letters(mark.text!);
     } else {
-      background = _palette[issuer.toLowerCase().codeUnits.fold(0, (h, c) => (h * 31 + c) & 0xFFFF) % _palette.length];
-      final t = issuer.trim();
-      child = Text(t.isEmpty ? '?' : t.characters.first.toUpperCase(),
-          style: TextStyle(color: Colors.white, fontSize: size * .42, fontWeight: FontWeight.w600));
+      background = letterPalette[issuer.toLowerCase().codeUnits.fold(0, (h, c) => (h * 31 + c) & 0xFFFF) % letterPalette.length];
+      child = letters(iconLetters(issuer));
     }
     return ExcludeSemantics(
       child: Container(
