@@ -22,7 +22,7 @@ Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa 
 - Mỗi nhãn có **màu và biểu tượng** riêng. Lọc nhiều nhãn cùng lúc, thêm mục **Vừa dùng**. Nhóm gập lại được.
 - Thêm sáu màu nhấn, **màu tự chọn** và **tương phản cao**. Đếm giờ kiểu vòng, thanh hoặc chỉ số.
 - Mã sắp hết hạn thì **tự chép mã kế tiếp**, nếu bạn bật. Rung nhẹ khi chép, trên điện thoại.
-- Cài đặt chia nhóm, có ô tìm và thẻ mẫu đổi ngay theo lựa chọn.
+- **Cài đặt** và **Khoá ngay** luôn nằm cuối trình đơn, không phải cuộn. Cài đặt chia nhóm, có ô tìm và thẻ mẫu đổi ngay theo lựa chọn.
 - **Hình minh hoạ mới** theo màu nhấn và nền sáng tối.
 
 ### Thêm và quản lý tài khoản
@@ -60,13 +60,15 @@ Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa 
 - Ghim, ẩn hoặc xoá có thể ghi đè thay đổi vừa đồng bộ từ máy khác.
 - **Khoá ngay sau khi sửa thì bản sao lưu bị bỏ qua.** Nay được ghi bù khi mở khoá. Tài khoản nhận từ máy khác cũng được sao lưu ngay.
 - Đổi mật khẩu sao lưu hai lần lúc mạng chập chờn có thể làm bản trên đám mây không mở được.
-- Mất điện đúng lúc lưu tuỳ chọn thì mất hết tuỳ chọn.
+- Mất điện đúng lúc lưu tuỳ chọn thì mất hết tuỳ chọn. Trên máy có ổ đĩa chậm, số lần nhập sai mật khẩu được ghi lại sớm hơn.
 - Đồng hồ máy từng chạy sai thì bản sao lưu mới có thể bị dọn mất.
 - Một mục hỏng không còn làm hỏng cả lần nhập. Đọc được CSV của Excel. Aegis không mất nhãn và mã mOTP nữa.
 - Không có mạng thì trước đây không mời được máy khác. Mạng chập một lần không còn làm hỏng việc ghép.
 - WebDAV trên máy chủ Apache có nén báo xung đột mỗi lần ghi.
 - Máy tính tự khoá trong lúc bạn đang gõ hoặc cuộn.
 - Tìm kiếm bỏ sót chữ có dấu nhập từ máy Apple.
+- Gõ sai khoá rồi sửa lại cho đúng mà ô khoá vẫn báo sai.
+- Đọc nhầm thẻ NFC khi trên thẻ có bản ghi của ứng dụng khác.
 - Màn hình hẹp với chữ phóng to không còn bị tràn. Danh sách hàng nghìn tài khoản mượt hơn nhiều.
 
 ### Bảo mật

@@ -357,6 +357,8 @@ class _HomePageState extends State<HomePage> {
     final all = _folded;
     if (!all.remove(key)) all.add(key);
     unawaited(context.services.vault.setLocal('foldedGroups', all.isEmpty ? null : all.toList()));
+    // Kho chỉ báo thay đổi sau khi ghi xong. Đĩa chậm thì bấm mà chưa thấy gập.
+    setState(() {});
   }
 
   @override
@@ -942,8 +944,7 @@ class _Menu extends StatelessWidget {
             go();
           },
         );
-    return SafeArea(
-      child: ListView(padding: const EdgeInsets.fromLTRB(12, 16, 12, 16), children: [
+    final pages = ListView(padding: const EdgeInsets.fromLTRB(12, 16, 12, 8), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 18),
           child: Row(children: [
@@ -958,11 +959,21 @@ class _Menu extends StatelessWidget {
           ]),
         ),
         ...entries(context, item),
-        const Divider(height: 24, indent: 16, endIndent: 16),
-        item(Icons.settings_outlined, l.settings, () => context.push(const SettingsPage())),
-        ListenableBuilder(
-          listenable: s.vault,
-          builder: (context, _) => s.vault.hasLock ? item(Icons.lock_outline, l.lockNow, () => unawaited(s.vault.lock())) : const SizedBox(),
+      ]);
+    // Danh sách dài hơn màn hình điện thoại: cài đặt và nút khoá luôn nằm trong tầm mắt.
+    return SafeArea(
+      child: Column(children: [
+        Expanded(child: pages),
+        const Divider(height: 1, indent: 28, endIndent: 28),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          child: Column(children: [
+            item(Icons.settings_outlined, l.settings, () => context.push(const SettingsPage())),
+            ListenableBuilder(
+              listenable: s.vault,
+              builder: (context, _) => s.vault.hasLock ? item(Icons.lock_outline, l.lockNow, () => unawaited(s.vault.lock())) : const SizedBox(),
+            ),
+          ]),
         ),
       ]),
     );

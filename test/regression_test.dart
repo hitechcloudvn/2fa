@@ -173,9 +173,13 @@ void main() {
 
     /// Tệp và phép tính khoá chạy thật, nên phải xen giờ thật vào giữa các nhịp vẽ.
     Future<void> settle(WidgetTester t, [int rounds = 12]) async {
-      for (var i = 0; i < rounds; i++) {
+      var saved = false;
+      unawaited(vault.saved.then((_) => saved = true));
+      // Đĩa chậm thì chờ thêm, nhưng vẫn phải vẽ: kho ghi trong cùng luồng với đồng hồ giả.
+      for (var i = 0, after = 0; after < rounds && i < 400; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
         await t.pump(const Duration(milliseconds: 100));
+        if (saved) after++;
       }
     }
 
@@ -231,6 +235,21 @@ void main() {
       await settle(t);
       expect(state, findsNothing);
       expect(vault.accounts.single.type, OtpType.hotp);
+      await finish(t);
+    });
+
+    testWidgets('sửa khoá gõ sai cho đúng thì hết báo sai ngay', (t) async {
+      await start(t, []);
+      unawaited(t.element(find.byType(HomePage)).push<void>(const EditPage()));
+      await settle(t);
+      final secret = find.byType(TextFormField).at(2);
+      await t.enterText(secret, 'sai!');
+      await t.tap(find.widgetWithText(TextButton, 'Lưu'));
+      await settle(t);
+      expect(find.textContaining('Khoá không đúng'), findsOneWidget);
+      await t.enterText(secret, 'JBSWY3DPEHPK3PXP');
+      await settle(t);
+      expect(find.textContaining('Khoá không đúng'), findsNothing);
       await finish(t);
     });
 

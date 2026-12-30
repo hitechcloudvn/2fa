@@ -43,6 +43,9 @@ class Vault extends ChangeNotifier {
   (Kdf, Uint8List)? _password;
   bool _deviceAuth = false;
   Future<void> _writing = Future.value();
+
+  /// Xong khi mọi thay đổi tới lúc này đã nằm trên đĩa.
+  Future<void> get saved => _writing;
   int _pauses = 0;
   Duration _pauseLimit = Duration.zero;
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:authcore/authcore.dart';
@@ -72,9 +73,13 @@ void main() {
 
   /// Ghi kho là đọc ghi tệp thật, nên phải chờ ngoài đồng hồ giả của kiểm thử giao diện.
   Future<void> settle(WidgetTester t) async {
-    for (var i = 0; i < 12; i++) {
+    var saved = false;
+    unawaited(vault.saved.then((_) => saved = true));
+    // Đĩa chậm thì chờ thêm, nhưng vẫn phải vẽ: kho ghi trong cùng luồng với đồng hồ giả.
+    for (var i = 0, after = 0; after < 12 && i < 400; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await t.pump(const Duration(milliseconds: 100));
+      if (saved) after++;
     }
   }
 
