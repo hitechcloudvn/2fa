@@ -94,9 +94,10 @@ class Bridge {
   /// Báo ngắn ở khay, khi không có cửa sổ nào để hiện.
   static Future<void> notice(String text) => _quiet('notice', text);
 
-  /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Các chuỗi là chữ trong bảng chọn.
-  static Future<void> setTray(bool on, {required String show, required String scan, required String lock, required String quit}) =>
-      _quiet('setTray', {'on': on, 'show': show, 'scan': scan, 'lock': lock, 'quit': quit});
+  /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Các chuỗi là chữ trong bảng chọn ở khay, và khi bấm chuột phải vào biểu
+  /// tượng ở thanh tác vụ của Windows hoặc Dock của Mac.
+  static Future<void> setTray(bool on, {required String show, required String scan, required String password, required String lock, required String quit}) =>
+      _quiet('setTray', {'on': on, 'show': show, 'scan': scan, 'password': password, 'lock': lock, 'quit': quit});
   static Future<void> showWindow() => _quiet('showWindow');
   static Future<void> quit() => _channel.invokeMethod('quit');
 

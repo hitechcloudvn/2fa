@@ -13,6 +13,11 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
+  /// Nhấn giữ hoặc bấm chuột phải vào biểu tượng trên Dock.
+  override func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    return (mainFlutterWindow as? MainFlutterWindow)?.dockMenu()
+  }
+
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
     return true
   }

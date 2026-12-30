@@ -184,7 +184,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
     final wanted = (widget.settings.tray, l.localeName);
     if (_tray == wanted) return;
     _tray = wanted;
-    if (hasTray) unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, scan: l.fromScreen, lock: l.lockNow, quit: l.trayQuit));
+    if (hasTray) unawaited(Bridge.setTray(wanted.$1, show: l.trayOpen, scan: l.fromScreen, password: l.passwordMaker, lock: l.lockNow, quit: l.trayQuit));
     unawaited(Bridge.setActions([
       (link: 'hitechcloud-2fa://scan', title: l.scanQr, icon: 'qrcode.viewfinder'),
       (link: 'hitechcloud-2fa://password', title: l.passwordMaker, icon: 'textformat.abc.dottedunderline'),
