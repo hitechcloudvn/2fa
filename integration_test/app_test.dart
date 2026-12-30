@@ -592,7 +592,10 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await wait(t);
     final fourth = vault.accounts.firstWhere((a) => a.issuer == 'GitHub');
-    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, generateCode(fourth, DateTime.now()));
+    // Lúc so có thể đã sang mã mới, và mã sắp hết hạn thì ứng dụng chép luôn mã kế tiếp.
+    final now = DateTime.now();
+    expect([for (final d in [-30, 0, 30]) generateCode(fourth, now.add(Duration(seconds: d)))],
+        contains((await Clipboard.getData(Clipboard.kTextPlain))?.text));
     // Lên đầu danh sách, chờ thông báo đã chép tắt đi.
     await t.drag(find.byType(CustomScrollView), const Offset(0, 600));
     await wait(t, 5000);

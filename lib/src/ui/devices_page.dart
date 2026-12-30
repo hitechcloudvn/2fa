@@ -461,8 +461,9 @@ class _JoinPageState extends State<_JoinPage> {
     try {
       final p = await client.receive();
       final added = await receiveAccounts(s.vault, p, _host);
-      // Gửi sau khi gộp, để máy kia biết bản trùng nào đã bỏ.
-      if (!p.oneWay) await client.send(PairingPayload(s.vault.everything));
+      // Gửi sau khi gộp, để máy kia biết bản trùng nào đã bỏ. Mục nào vừa nhận y nguyên thì khỏi gửi lại.
+      final known = {for (final a in p.accounts) a.id: a.updatedAt};
+      if (!p.oneWay) await client.send(PairingPayload([for (final a in s.vault.everything) if (known[a.id] != a.updatedAt) a]));
       final lines = [l.receivedCount(added)];
       if (p.sync != null && p.password != null && acceptableConfig(p.sync!)) {
         if (s.sync.enabled) {

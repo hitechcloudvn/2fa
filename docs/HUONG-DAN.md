@@ -130,6 +130,8 @@ Gỡ ứng dụng thì mã trên máy đó mất theo. Lấy lại bằng một 
 
 ## Lấy mã từ màn hình chính
 
+<img src="images/man-hinh-chinh.png" width="62%" alt="Tiện ích màn hình chính trên Android, nền sáng và nền tối">
+
 Bật **Lấy mã từ màn hình chính** trong **Cài đặt** (Android, iPhone, iPad). Tắt sẵn, vì ai cầm máy cũng đọc được tên các tài khoản này.
 
 - **Android:** nhấn giữ màn hình chính, chọn **Tiện ích**, tìm **HiTechCloud 2FA** rồi kéo ra. Kéo cao thêm để thấy nhiều tài khoản hơn, tối đa tám.
