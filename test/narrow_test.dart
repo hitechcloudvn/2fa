@@ -14,6 +14,12 @@ import 'package:hitechcloud_2fa/src/ui/account_card.dart';
 import 'package:hitechcloud_2fa/src/ui/account_menu.dart';
 import 'package:hitechcloud_2fa/src/ui/activity_page.dart';
 import 'package:hitechcloud_2fa/src/ui/add_flow.dart';
+import 'package:hitechcloud_2fa/src/ui/backup_page.dart';
+import 'package:hitechcloud_2fa/src/ui/key_tools_page.dart';
+import 'package:hitechcloud_2fa/src/ui/kit_page.dart';
+import 'package:hitechcloud_2fa/src/ui/password_check_page.dart';
+import 'package:hitechcloud_2fa/src/ui/stats_page.dart';
+import 'package:hitechcloud_2fa/src/ui/sync_details_page.dart';
 import 'package:hitechcloud_2fa/src/ui/browser_page.dart';
 import 'package:hitechcloud_2fa/src/ui/check_page.dart';
 import 'package:hitechcloud_2fa/src/ui/code_page.dart';
@@ -163,8 +169,10 @@ void main() {
         await inspect('danh sách');
         settings.compact = true;
         await inspect('danh sách gọn');
+        settings.layout = CardLayout.grid;
+        await inspect('danh sách lưới');
         settings
-          ..compact = false
+          ..layout = CardLayout.normal
           ..codeSize = 140
           ..listGroup = ListGroup.tag;
         await inspect('danh sách theo nhãn, mã to');
@@ -187,7 +195,9 @@ void main() {
           ('mã dự phòng', RecoveryPage(id: first.id)), ('sắp xếp', const ReorderPage()),
           ('xem lại', ReviewPage(accounts: [first, acc(long, 9)], source: long, errors: const [long, long])),
           ('cài đặt', const SettingsPage()), ('chia mật khẩu', const SharesPage()), ('ghép mảnh', const JoinSharesPage()), ('đồng bộ', const SyncPage()),
-          ('nhãn', const TagsPage()), ('thùng rác', const TrashPage()),
+          ('nhãn', const TagsPage()), ('thùng rác', const TrashPage()), //
+          ('tuỳ chọn sao lưu', const BackupOptionsPage()), ('công cụ khoá', const KeyToolsPage()), ('phiếu khẩn cấp', const KitPage()),
+          ('kiểm tra mật khẩu', const PasswordCheckPage()), ('thống kê', const StatsPage()), ('chi tiết đồng bộ', const SyncDetailsPage()),
         ]) {
           await visit(name, (c) => unawaited(c.push<void>(page)));
         }

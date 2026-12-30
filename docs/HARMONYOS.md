@@ -34,3 +34,4 @@ Chưa có trên bản này:
 
 - Đăng nhập Google Drive, OneDrive, Dropbox.
 - Mở liên kết `otpauth://` từ ứng dụng khác.
+- Ghép máy qua Bluetooth, NFC, và đổi biểu tượng ứng dụng.

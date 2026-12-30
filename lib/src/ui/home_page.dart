@@ -581,7 +581,13 @@ class _HomePageState extends State<HomePage> {
         const SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 10), sliver: SliverToBoxAdapter(child: _BackupHint())),
       if (all.isEmpty)
-        const SliverFillRemaining(hasScrollBody: false, child: _Empty())
+        // Thu hẹp bằng lề của sliver chứ không bằng ConstrainedBox: chiều cao cần có được tính theo bề rộng ở đây, đo theo
+        // cả cửa sổ rộng thì chữ ít dòng hơn thật và phần dưới bị tràn khi cửa sổ thấp.
+        SliverLayoutBuilder(
+          builder: (context, box) => SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: box.crossAxisExtent > 360 ? (box.crossAxisExtent - 312) / 2 : 24),
+              sliver: const SliverFillRemaining(hasScrollBody: false, child: _Empty())),
+        )
       else if (list.isEmpty)
         SliverFillRemaining(
             hasScrollBody: false,
@@ -997,32 +1003,27 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Art(ArtKind.empty),
-            const SizedBox(height: 16),
-            Text(l.emptyTitle, textAlign: TextAlign.center, style: context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Text(l.emptyBody, textAlign: TextAlign.center, style: TextStyle(color: context.colors.onSurfaceVariant)),
-            const SizedBox(height: 24),
-            if (canScanCamera)
-              FilledButton.icon(
-                  onPressed: () => scanAndAdd(context), icon: const Icon(Icons.qr_code_scanner), label: Text(l.scanQr))
-            else
-              FilledButton.icon(
-                  onPressed: () => context.push(const EditPage()), icon: const Icon(Icons.keyboard_outlined), label: Text(l.enterKey)),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-                onPressed: () => context.push(const ImportPage()),
-                icon: const Icon(Icons.file_download_outlined),
-                label: Text(l.importFromOther)),
-          ]),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 96),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Art(ArtKind.empty),
+        const SizedBox(height: 16),
+        Text(l.emptyTitle, textAlign: TextAlign.center, style: context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Text(l.emptyBody, textAlign: TextAlign.center, style: TextStyle(color: context.colors.onSurfaceVariant)),
+        const SizedBox(height: 24),
+        if (canScanCamera)
+          FilledButton.icon(
+              onPressed: () => scanAndAdd(context), icon: const Icon(Icons.qr_code_scanner), label: Text(l.scanQr))
+        else
+          FilledButton.icon(
+              onPressed: () => context.push(const EditPage()), icon: const Icon(Icons.keyboard_outlined), label: Text(l.enterKey)),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+            onPressed: () => context.push(const ImportPage()),
+            icon: const Icon(Icons.file_download_outlined),
+            label: Text(l.importFromOther)),
+      ]),
     );
   }
 }

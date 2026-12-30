@@ -312,10 +312,11 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
                 ]))
         : null;
     final iconSize = compact || grid ? 36.0 : 44.0;
+    // Trình đọc màn hình mở bảng thao tác bằng việc riêng của cả thẻ, nên bỏ qua biểu tượng.
     final icon = ExcludeFocus(
-      child: Tooltip(
+      child: ExcludeSemantics(
+        child: Tooltip(
         message: l.more,
-        excludeFromSemantics: true,
         child: InkResponse(
             onTap: widget.selected == null ? widget.onMenu : widget.onPick,
             radius: iconSize * .68,
@@ -326,6 +327,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
                     decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(iconSize * .3)),
                     child: Icon(Icons.shield_outlined, size: iconSize * .52, color: c.onSurfaceVariant))
                 : ServiceIcon(issuer: a.title, icon: a.icon, size: iconSize)),
+      ),
       ),
     );
     final Widget content;

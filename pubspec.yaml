@@ -1,7 +1,7 @@
 name: hitechcloud_2fa
 description: HiTechCloud 2FA - ứng dụng xác thực hai lớp, lưu trên máy, đồng bộ mã hoá đầu cuối.
 publish_to: 'none'
-version: 1.5.0+7
+version: 1.6.0+8
 
 environment:
   sdk: ^3.13.0
