@@ -160,7 +160,7 @@ class _AccountCardState extends State<AccountCard> with SingleTickerProviderStat
     _copiedTimer = Timer(const Duration(milliseconds: 1400), () => setState(() => _copied = false));
   }
 
-  void _pin() => unawaited(context.services.vault.update(widget.account.copyWith(pinned: !widget.account.pinned)));
+  void _pin() => unawaited(context.services.vault.edit([widget.account], (x) => x.copyWith(pinned: !widget.account.pinned)));
 
   SwipeSpec? _swipe(SwipeAction action) {
     final l = context.l10n, c = context.colors, a = widget.account;

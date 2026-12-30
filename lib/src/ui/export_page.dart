@@ -283,7 +283,7 @@ class _TransferPageState extends State<TransferPage> {
             for (final a in _all)
               CheckboxListTile(
                 secondary: ServiceIcon(issuer: a.title, icon: a.icon, size: 38),
-                title: Text(a.title),
+                title: Text(a.title.isEmpty ? l.unnamed : a.title),
                 subtitle: Text(canMigrateToGoogle(a) ? a.name : l.notSupportedByGoogle),
                 value: _selected.contains(a.id),
                 onChanged: canMigrateToGoogle(a)

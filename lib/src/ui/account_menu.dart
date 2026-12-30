@@ -35,7 +35,7 @@ Future<void> showAccountMenu(BuildContext context, Account a, {VoidCallback? onS
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: ServiceIcon(issuer: a.title, icon: a.icon),
-              title: Text(a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              title: Text(a.title.isEmpty ? l.unnamed : a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: a.name.isEmpty ? null : Text(a.name),
             ),
             if (a.note.isNotEmpty)
@@ -93,6 +93,7 @@ Future<bool> trashWithUndo(BuildContext context, List<Account> items) async {
 Future<void> showAccountQr(BuildContext context, Account a) => showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(a.title),
         content: SizedBox(
           width: 280,

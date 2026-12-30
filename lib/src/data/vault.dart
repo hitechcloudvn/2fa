@@ -339,7 +339,7 @@ class Vault extends ChangeNotifier {
     if (!sameAccounts(next, _all)) await _change(next, content: content);
   }
 
-  bool isDuplicate(Account a) => accounts.any((x) => x.sameSecretAs(a));
+  bool isDuplicate(Account a) => _all.any((x) => x.isActive && x.sameSecretAs(a));
 
   /// Xoá toàn bộ dữ liệu trên máy này.
   Future<void> wipe() async {

@@ -131,7 +131,7 @@ class _AccountDetailState extends State<AccountDetail> {
             IconButton.outlined(
                 tooltip: a.pinned ? l.unpin : l.pin,
                 icon: Icon(a.pinned ? Icons.push_pin : Icons.push_pin_outlined),
-                onPressed: () => unawaited(s.vault.update(a.copyWith(pinned: !a.pinned)))),
+                onPressed: () => unawaited(s.vault.edit([a], (x) => x.copyWith(pinned: !a.pinned)))),
             IconButton.outlined(tooltip: l.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push(EditPage(account: a))),
             IconButton.outlined(tooltip: l.more, icon: const Icon(Icons.more_horiz), onPressed: () => showAccountMenu(context, a)),
           ]),

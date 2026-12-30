@@ -103,6 +103,7 @@ Future<String?> askText(BuildContext context, {required String title, required S
   final text = await showDialog<String>(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: SizedBox(
         width: 380,

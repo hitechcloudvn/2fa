@@ -295,18 +295,24 @@ class _HomePageState extends State<HomePage> {
     if (await trashWithUndo(context, _chosen) && mounted) setState(_picked.clear);
   }
 
+  /// Tên và phần để tìm, đã bỏ dấu. Nhớ theo từng bản tài khoản: danh sách dựng lại sau mỗi lần chép mã, bỏ dấu lại cả
+  /// nghìn tài khoản thì khựng thấy rõ.
+  static final _plainCache = Expando<(String, String)>();
+  static (String, String) _plain(Account a) =>
+      _plainCache[a] ??= (foldText(a.title), foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}'));
+
   List<Account> _visible(List<Account> all, Settings s) {
     final words = foldText(_query.text).split(' ').where((w) => w.isNotEmpty).toList();
     bool tagged(Account a) => _tags.isEmpty || (_everyTag ? _tags.every(a.tags.contains) : _tags.any(a.tags.contains));
     final list = [
       for (final a in all)
         if (!a.hidden && tagged(a) && (!_recent || a.lastUsed > 0) &&
-            (words.isEmpty || words.every(foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}').contains)))
+            words.every(_plain(a).$2.contains))
           a
     ];
     if (_recent) return (list..sort((a, b) => b.lastUsed.compareTo(a.lastUsed))).take(_recentCount).toList();
     // Bỏ dấu một lần cho mỗi tên, không phải ở mỗi phép so.
-    final names = s.sort == SortMode.name ? {for (final a in list) a.id: foldText(a.title)} : const <String, String>{};
+    final names = s.sort == SortMode.name ? {for (final a in list) a.id: _plain(a).$1} : const <String, String>{};
     int by(Account a, Account b) => switch (s.sort) {
           SortMode.manual => a.order.compareTo(b.order),
           SortMode.name => names[a.id]!.compareTo(names[b.id]!),
@@ -487,7 +493,7 @@ class _HomePageState extends State<HomePage> {
     final list = _visible(all, s.settings), groups = _groups(list, s.settings.listGroup);
     _shown = [for (final g in groups) if (!folded.contains(g.key)) ...g.accounts];
     final now = clockOf(s.settings), layout = s.settings.layout, gap = layout == CardLayout.normal ? 12.0 : layout == CardLayout.grid ? 10.0 : 8.0;
-    _picked.removeWhere((id) => !all.any((a) => a.id == id));
+    if (_picked.isNotEmpty) _picked.retainAll({for (final a in all) a.id});
     return CustomScrollView(slivers: [
       // Luôn ở trên cùng, để thao tác chọn nhiều và ô tìm kiếm không trôi mất khi cuộn.
       PinnedHeaderSliver(
@@ -712,8 +718,8 @@ class _SearchBar extends StatelessWidget {
     return Material(
       color: c.surfaceContainerLow,
       shape: StadiumBorder(side: BorderSide(color: c.outlineVariant)),
-      child: SizedBox(
-        height: 54,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
         child: Row(children: [
           const SizedBox(width: 6),
           if (showMenu)
@@ -771,8 +777,8 @@ class _PickBar extends StatelessWidget {
     return Material(
       color: Color.alphaBlend(c.primary.withValues(alpha: .12), c.surfaceContainerLow),
       shape: StadiumBorder(side: BorderSide(color: c.primary.withValues(alpha: .35))),
-      child: SizedBox(
-        height: 54,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
         child: Row(children: [
           const SizedBox(width: 6),
           IconButton(tooltip: l.close, icon: const Icon(Icons.close), onPressed: onClose),
