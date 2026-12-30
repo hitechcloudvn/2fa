@@ -10,6 +10,7 @@ import '../data/activity.dart';
 import '../data/settings.dart';
 import '../platform/bridge.dart';
 import 'activity_page.dart';
+import 'app_icon_tile.dart';
 import 'background_tiles.dart';
 import 'browser_page.dart';
 import 'common.dart';
@@ -242,6 +243,7 @@ class _SettingsPageState extends State<SettingsPage> {
             choice(Icons.brightness_6_outlined, l.theme, s.theme,
                 {ThemeMode.system: l.themeSystem, ThemeMode.light: l.themeLight, ThemeMode.dark: l.themeDark}, (x) => s.theme = x),
             _AccentPicker(s),
+            if (hasAppIcons) const AppIconTile(),
             SwitchListTile(
                 secondary: const Icon(Icons.dark_mode_outlined),
                 title: Text(l.pureBlack),

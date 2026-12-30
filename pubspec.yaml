@@ -55,6 +55,7 @@ flutter:
   assets:
     - assets/logo.png
     - assets/mark.png
+    - assets/app-icons/
   fonts:
     - family: BeVietnamPro
       fonts:
