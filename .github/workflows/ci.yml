@@ -101,11 +101,17 @@ jobs:
       - uses: ./.github/actions/flutter
       - run: flutter build macos --release --dart-define-from-file=config/oauth.json
       - run: ditto -c -k --keepParent build/macos/Build/Products/Release/*.app hitechcloud-2fa-macos.zip
-      # Chưa ký: cần tài khoản Apple Developer mới cài được lên iPhone.
+      # Chưa ký: phải ký lại bằng tài khoản Apple mới cài được lên iPhone.
       - run: flutter build ios --release --no-codesign --dart-define-from-file=config/oauth.json
-      - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app hitechcloud-2fa-ios-unsigned.zip
+      - run: |
+          mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry hitechcloud-2fa-ios-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: apple, path: "*.zip" }
+        with:
+          name: apple
+          path: |
+            *.zip
+            *.ipa
   # Chạy ở mọi lần dựng, để lỗi khâu gom tệp lộ ra trước ngày phát hành.
   package:
     name: Gom tệp phát hành

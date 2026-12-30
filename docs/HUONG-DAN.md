@@ -9,6 +9,7 @@
 - [Khoá và riêng tư](#khoá-và-riêng-tư)
 - [Mẹo dùng nhanh](#mẹo-dùng-nhanh)
 - [Khi gặp trục trặc](#khi-gặp-trục-trặc)
+- [Cài tệp IPA lên iPhone](#cài-tệp-ipa-lên-iphone)
 
 ## Bắt đầu
 
@@ -141,3 +142,12 @@ Trang **Kiểm tra bảo mật** chỉ ra khoá yếu, tài khoản trùng, ch�
 | "Không có máy nào đang chờ với mã này" | Mã đã hết hạn hoặc gõ sai. Bấm **Tạo mã mới** trên máy mời |
 | Trạm đồng bộ ngưng sau khi máy tính đổi địa chỉ IP | Đặt IP cố định trong bộ phát Wi-Fi, rồi ngắt kết nối trên điện thoại và ghép lại |
 | Báo khoá trong máy không còn | Mở bằng mật khẩu ứng dụng, hoặc khôi phục từ bản sao lưu |
+
+## Cài tệp IPA lên iPhone
+
+Ứng dụng chưa có trên App Store. Tệp `hitechcloud-2fa-ios-unsigned.ipa` chưa ký, nên mở thẳng trên iPhone sẽ không cài được. Cần một công cụ ký lại bằng tài khoản Apple của bạn, ví dụ Sideloadly hoặc AltStore trên máy tính.
+
+- Tài khoản Apple miễn phí: ứng dụng chạy được 7 ngày, sau đó phải ký lại.
+- Tài khoản Apple Developer: chạy được một năm.
+
+Hãy bật **Sao lưu tự động** hoặc xuất tệp sao lưu ngay sau khi cài. Ứng dụng hết hạn thì không mở được cho tới khi ký lại, và gỡ ra là mất mã trên máy.

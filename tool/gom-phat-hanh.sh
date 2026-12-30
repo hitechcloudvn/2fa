@@ -17,5 +17,5 @@ else
   { echo "> **Tệp Android của bản này ký bằng khoá thử.** Chỉ dùng để cài thử: không cập nhật đè được, muốn lên bản sau phải gỡ ra. Hãy xuất tệp sao lưu trước khi gỡ."; echo; cat phat-hanh/ghi-chu.md; } > phat-hanh/g
   mv phat-hanh/g phat-hanh/ghi-chu.md
 fi
-ls "$T"/*.apk "$T"/hitechcloud-2fa-macos.zip "$T"/hitechcloud-2fa-linux-x64.tar.gz "$T"/hitechcloud-2fa-relay-linux-x64.tar.gz >/dev/null
+ls "$T"/*.apk "$T"/hitechcloud-2fa-macos.zip "$T"/hitechcloud-2fa-ios-unsigned.ipa "$T"/hitechcloud-2fa-windows-x64.zip "$T"/hitechcloud-2fa-linux-x64.tar.gz "$T"/hitechcloud-2fa-relay-linux-x64.tar.gz >/dev/null
 (cd "$T" && sha256sum -- * > SHA256SUMS)

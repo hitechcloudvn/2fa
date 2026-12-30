@@ -41,7 +41,7 @@ Google Drive, OneDrive và Dropbox chỉ dùng được khi bản dựng có [m�
 | Windows 10, 11 | `hitechcloud-2fa-windows-x64.zip` | Giải nén rồi chạy `hitechcloud_2fa.exe`. Chưa ký số nên Windows sẽ hỏi lại |
 | macOS 12 trở lên | `hitechcloud-2fa-macos.zip` | Chưa công chứng: mở lần đầu trong Cài đặt hệ thống, Quyền riêng tư và bảo mật |
 | Linux x64 | `hitechcloud-2fa-linux-x64.tar.gz` | Cần GTK 3 và libsecret |
-| iOS 15 trở lên | Tự dựng | Cần tài khoản Apple Developer để cài lên máy |
+| iOS 15 trở lên | `hitechcloud-2fa-ios-unsigned.ipa` | Chưa ký: phải ký lại bằng tài khoản Apple của bạn rồi mới cài được, xem [Hướng dẫn sử dụng](docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone) |
 | HarmonyOS | [Tự dựng](docs/HARMONYOS.md) | Mã đã viết, chưa từng biên dịch thử |
 
 ## Chạy từ mã nguồn
