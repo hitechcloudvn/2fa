@@ -1,8 +1,17 @@
 # Các phiên bản
 
-## Chưa phát hành
+## 1.2.1
 
-- Thêm giấy phép [MIT + NO CLAUDE (MITNC-1.0)](LICENSE).
+Bản đầu tiên có đủ tệp cài kể từ 1.0.0, gồm toàn bộ tính năng của [1.1.0 và 1.2.0](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/CHANGELOG.md):
+
+- **Kết nối thiết bị** bằng mã QR hoặc mã gõ tay, **luôn đồng bộ các máy**, gửi riêng vài tài khoản.
+- Chia mảnh khôi phục, tài khoản ẩn, tạo mật khẩu, mã dự phòng, kiểm tra bảo mật, nhật ký, 16 ngôn ngữ.
+- Các bản vá bảo mật của 1.1.0 và 1.2.0.
+
+### Thay đổi so với 1.2.0
+
+- Thêm giấy phép [MIT + NO CLAUDE (MITNC-1.0)](https://github.com/hitechcloudvn/2fa/blob/v1.2.1/LICENSE), hiện cả trong Cài đặt của ứng dụng.
+- Sửa khâu phát hành: tệp cài được gắn vào trang Releases.
 
 ## 1.2.0
 
