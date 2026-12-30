@@ -715,7 +715,7 @@ void main() {
     device.nextFile = img.encodePng(photo);
     await tap(t, find.byTooltip('Thao tác khác').first);
     await tap(t, find.text('Sửa'));
-    await tap(t, find.text('Đổi biểu tượng'));
+    await tap(t, find.byTooltip('Đổi biểu tượng'));
     await shot(t, '101-bieu-tuong');
     await tap(t, find.text('Chọn ảnh'));
     await until(t, find.byWidgetPredicate((w) => w is Image && w.image is MemoryImage));
@@ -732,7 +732,7 @@ void main() {
     t.widget<DropTarget>(find.byType(DropTarget)).onDragEntered!(DropEventDetails(localPosition: Offset.zero, globalPosition: Offset.zero));
     await until(t, find.textContaining('Thả ảnh mã QR'));
     await shot(t, '103-tha-tep');
-    await drop('ma.png', await qrPng(toOtpAuth(Account(issuer: 'Kho hàng', name: 'an', secret: base32Decode('KRSXG5CTMVRXEZLU')))));
+    await drop('ma.png', await qrPng(toOtpAuth(Account(issuer: 'Kho hàng', name: 'an', secret: base32Decode('MZXW6YTBOI2DKNRT')))));
     await until(t, find.text('Kho hàng'));
     await shot(t, '104-xem-lai');
     await tap(t, find.textContaining(RegExp(r'^Thêm')).hitTestable());

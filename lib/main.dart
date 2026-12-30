@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'src/app.dart';
+import 'src/data/backup.dart';
 import 'src/data/settings.dart';
 import 'src/data/vault.dart';
 import 'src/platform/bridge.dart';
@@ -23,6 +25,9 @@ Future<void> main(List<String> args) async {
   if (isDesktop && !await _claim(dir)) {
     runApp(AlreadyRunningApp(settings: settings));
     return;
+  }
+  if (Platform.isIOS) {
+    await BackupService.showIn(Directory(p.join((await getApplicationDocumentsDirectory()).path, 'Backups')), dir);
   }
   final vault = Vault(device, dir);
   runApp(AuthenticatorApp(device: device, vault: vault, settings: settings, links: AuthenticatorApp.systemLinks(args)));

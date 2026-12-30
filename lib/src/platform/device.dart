@@ -7,10 +7,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show PlatformException, MissingPluginException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as fss;
 import 'package:local_auth/local_auth.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'bridge.dart';
+import 'ios_key.dart';
 
 /// Mọi thứ ứng dụng cần từ thiết bị. Kiểm thử thay bằng bản giả.
 abstract interface class Device {
@@ -38,10 +40,18 @@ class RealDevice implements Device {
   static const _storage = fss.FlutterSecureStorage(
     // Mặc định thư viện sẽ xoá khoá khi đọc lỗi, tức là mất kho. Thà báo lỗi để thử lại.
     aOptions: fss.AndroidOptions(resetOnError: false),
-    iOptions: fss.IOSOptions(accessibility: fss.KeychainAccessibility.unlocked_this_device),
     // Kho khoá kiểu mới đòi hồ sơ cấp phép của Apple, bản phát hành ngoài App Store không có.
     mOptions: fss.MacOsOptions(usesDataProtectionKeychain: false),
   );
+
+  late final Future<IosKey> _iosKey = () async {
+    fss.IOSOptions at(String? service) => fss.IOSOptions(
+        accountName: service ?? fss.AppleOptions.defaultAccountName, accessibility: fss.KeychainAccessibility.unlocked_this_device);
+    return IosKey((await PackageInfo.fromPlatform()).packageName,
+        read: (s) => _storage.read(key: _name, iOptions: at(s)),
+        write: (s, v) => _storage.write(key: _name, value: v, iOptions: at(s)),
+        delete: (s) => _storage.delete(key: _name, iOptions: at(s)));
+  }();
 
   @override
   Future<Directory> filesDir() async =>
@@ -49,7 +59,11 @@ class RealDevice implements Device {
 
   @override
   Future<Uint8List?> readKey() async {
-    final text = isOhos ? await Bridge.keyRead() : await _storage.read(key: _name);
+    final text = isOhos
+        ? await Bridge.keyRead()
+        : Platform.isIOS
+            ? await (await _iosKey).get()
+            : await _storage.read(key: _name);
     if (text == null) return null;
     if (!text.startsWith('{')) return base64.decode(text);
     // Bản 1.0 cất yêu cầu xác thực cạnh khoá, chưa ghi trong tệp kho.
@@ -63,11 +77,12 @@ class RealDevice implements Device {
   @override
   Future<void> writeKey(Uint8List key) async {
     final text = base64.encode(key);
+    if (Platform.isIOS) return (await _iosKey).set(text);
     await (isOhos ? Bridge.keyWrite(text) : _storage.write(key: _name, value: text));
   }
 
   @override
-  Future<void> deleteKey() => isOhos ? Bridge.keyDelete() : _storage.delete(key: _name);
+  Future<void> deleteKey() async => Platform.isIOS ? (await _iosKey).remove() : isOhos ? Bridge.keyDelete() : _storage.delete(key: _name);
 
   @override
   Future<bool> canAuthenticate() async {

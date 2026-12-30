@@ -7,9 +7,11 @@ import 'package:hitechcloud_2fa/src/data/backup.dart';
 import 'package:hitechcloud_2fa/src/data/settings.dart';
 import 'package:hitechcloud_2fa/src/data/sync.dart';
 import 'package:hitechcloud_2fa/src/data/vault.dart';
+import 'package:hitechcloud_2fa/src/platform/ios_key.dart';
 import 'package:hitechcloud_2fa/src/platform/qr_image.dart';
 import 'package:hitechcloud_2fa/src/ui/service_icon.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
 import 'package:zxing2/qrcode.dart';
 
 import 'fake_device.dart';
@@ -209,5 +211,35 @@ void main() {
     expect(guessIcon('Ngân hàng ABC'), isNull);
     expect(isHiTechCloud('HiTechCloud VPN'), isTrue);
     expect(isHiTechCloud('vMonitor'), isTrue);
+  });
+
+  test('iOS: khoá nằm trong ngăn riêng của từng bản cài, không đụng ngăn chung', () async {
+    // Vùng Keychain dùng chung của mọi ứng dụng ký cùng một chứng chỉ.
+    final shared = <String?, String>{null: 'khoá cũ'};
+    IosKey app(String bundle) => IosKey(bundle,
+        read: (s) async => shared[s], write: (s, v) async => shared[s] = v, delete: (s) async => shared.remove(s));
+    final first = app('vn.hitechcloud.authenticator'), clone = app('vn.hitechcloud.authenticator.hai');
+    expect(await first.get(), 'khoá cũ', reason: 'bản 1.3.0 cất ở ngăn mặc định');
+    await clone.set('khoá của bản nhân bản');
+    // Ứng dụng khác dùng cùng thư viện dọn sạch ngăn mặc định.
+    shared.remove(null);
+    expect([await first.get(), await clone.get()], ['khoá cũ', 'khoá của bản nhân bản']);
+
+    shared[null] = 'khoá cũ';
+    await clone.remove();
+    expect(shared, {null: 'khoá cũ', 'vn.hitechcloud.authenticator': 'khoá cũ'});
+    // Đặt mật khẩu thì không được để sót bản nào của khoá.
+    await first.remove();
+    expect(shared, isEmpty);
+  });
+
+  test('iOS: dời bản sao lưu sang thư mục thấy được trong ứng dụng Tệp', () async {
+    final files = Directory(p.join(dir.path, 'Backups-thay-duoc')), old = Directory(p.join(dir.path, 'backups'))..createSync();
+    addTearDown(() => BackupService.showIn(null, dir));
+    File(p.join(old.path, BackupService.fileName(DateTime(2026, 12, 1)))).writeAsStringSync('a');
+    await BackupService.showIn(files, dir);
+    expect(BackupService.defaultFolder(dir).path, files.path);
+    expect((await BackupService.list(files)).single.readAsStringSync(), 'a');
+    expect(old.listSync(), isEmpty);
   });
 }

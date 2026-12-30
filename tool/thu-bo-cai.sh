@@ -9,7 +9,7 @@ co="-std=c++17 -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -static -Iwindows/runn
 lib="-lwtsapi32 -lgdi32 -ladvapi32 -lshell32"
 mkdir -p "$T/src/data"
 # shellcheck disable=SC2086
-x86_64-w64-mingw32-g++-posix $co -o "$T/thu-khay.exe" $lib & 
+x86_64-w64-mingw32-g++-posix $co -o "$T/thu-khay.exe" $lib &
 # shellcheck disable=SC2086
 x86_64-w64-mingw32-g++-posix -DCHAY $co -o "$T/src/hitechcloud_2fa.exe" $lib &
 wineboot -i >/dev/null 2>&1 &
@@ -24,7 +24,7 @@ rm "$T/src/cu.dll"; touch "$T/src/moi.dll"
 makensis -V1 -DVERSION=2.0.0 -DSOURCE="$T/src" -DOUT="$T/cai-2.exe" windows/installer.nsi
 
 dir=$(find "$T/w/drive_c/users" -maxdepth 3 -type d -path '*/AppData/Local')/Programs/"HiTechCloud 2FA"
-reg() { wine reg query "$@" 2>/dev/null | tr -d '\r'; }
+reg() { v=$(wine reg query "$@" 2>/dev/null) && printf '%s\n' "$v" | tr -d '\r'; }
 dat() { echo "dat  $1"; }
 U='HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\vn.hitechcloud.authenticator'
 R='HKCU\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -37,7 +37,7 @@ reg 'HKCU\Software\Classes\otpauth\shell\open\command' | grep -q hitechcloud_2fa
 [ -f "$nen/HiTechCloud 2FA.lnk" ]
 dat "cài mới"
 
-wine "$dir/hitechcloud_2fa.exe" & 
+wine "$dir/hitechcloud_2fa.exe" &
 sleep 3
 rm "$nen/HiTechCloud 2FA.lnk"
 wine "$T/cai-2.exe" /S /RELAUNCH

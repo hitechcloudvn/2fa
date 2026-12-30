@@ -8,6 +8,7 @@
 - **macOS:** `hitechcloud-2fa-macos.dmg`, kéo vào Applications.
 - **Linux:** `hitechcloud-2fa-linux-x64.deb`.
 - **Android:** `hitechcloud-2fa-android.apk`, một tệp cho mọi máy, cài đè lên bản cũ được.
+- **iOS:** `hitechcloud-2fa-ios-unsigned.ipa`, đã chỉnh lại cho kiểu cài bằng chứng chỉ mua ngoài. Xem [cách ký và cài](https://github.com/hitechcloudvn/2fa/blob/v1.4.0/docs/HUONG-DAN.md#cài-tệp-ipa-lên-iphone).
 - Bản Windows và Linux kèm sẵn tiện ích trình duyệt, không phải tải riêng.
 
 ### Mới
@@ -20,6 +21,7 @@
 - **Đối chiếu mã:** gõ một mã để biết nó thuộc tài khoản nào và đồng hồ hai máy lệch nhau bao nhiêu.
 - **Cụm từ dễ gõ** trong trang Tạo mật khẩu.
 - **Biểu tượng từ ảnh của bạn**, đồng bộ và sao lưu cùng tài khoản.
+- **iPhone, iPad:** bản sao lưu tự động nằm trong ứng dụng **Tệp**, lấy ra được cả khi chứng chỉ ký hết hạn và ứng dụng không mở được nữa.
 - Windows mở được liên kết `otpauth://`. Mở ứng dụng lần hai thì cửa sổ đang có hiện lên.
 
 ### Bảo mật
@@ -28,6 +30,7 @@
 
 ### Đã sửa
 
+- iPhone, iPad: bản nhân bản, hoặc ứng dụng khác ký cùng chứng chỉ, có thể ghi đè hay xoá khoá của kho trong Keychain. Mỗi bản cài nay có ngăn riêng.
 - Bản Windows không mở được trên máy chưa có thư viện Visual C++. Bộ cài mới đã kèm đủ.
 
 ## 1.3.0

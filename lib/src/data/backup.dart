@@ -32,7 +32,28 @@ class BackupService {
   String? get password => vault.localValue(passwordKey) as String?;
   bool get enabled => password != null;
 
-  static Directory defaultFolder(Directory dir) => Directory(p.join(dir.path, 'backups'));
+  /// Trên iOS là thư mục thấy được trong ứng dụng Tệp: chứng chỉ ký hết hạn hoặc bị thu hồi thì ứng dụng không mở
+  /// được nữa, nhưng người dùng vẫn lấy được bản sao lưu ra.
+  static Directory? _visible;
+  static Directory defaultFolder(Directory dir) => _visible ?? Directory(p.join(dir.path, 'backups'));
+
+  /// Từ đây ghi vào [folder], và dời các bản đang nằm trong [dir] sang.
+  static Future<void> showIn(Directory? folder, Directory dir) async {
+    _visible = null;
+    if (folder == null) return;
+    final old = defaultFolder(dir);
+    try {
+      await folder.create(recursive: true);
+      for (final f in await list(old)) {
+        final to = File(p.join(folder.path, p.basename(f.path)));
+        if (!await to.exists()) await f.copy(to.path);
+        await f.delete();
+      }
+      _visible = folder;
+    } on FileSystemException catch (e) {
+      debugPrint('Không dời được thư mục sao lưu: $e');
+    }
+  }
   Directory get folder => settings.backupFolder == null
       ? defaultFolder(vault.dir)
       : Directory(settings.backupFolder!);
