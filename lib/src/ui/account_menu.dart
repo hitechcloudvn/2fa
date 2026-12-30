@@ -1,0 +1,97 @@
+import 'dart:async';
+
+import 'package:authcore/authcore.dart';
+import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import 'common.dart';
+import 'edit_page.dart';
+import 'service_icon.dart';
+
+/// Các thao tác trên một tài khoản.
+Future<void> showAccountMenu(BuildContext context, Account a) {
+  final l = context.l10n, v = context.services.vault;
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 520),
+    builder: (sheet) {
+      Widget item(IconData icon, String text, VoidCallback go, {Color? color}) => ListTile(
+            leading: Icon(icon, color: color),
+            title: Text(text, style: TextStyle(color: color)),
+            onTap: () {
+              Navigator.pop(sheet);
+              go();
+            },
+          );
+      return SafeArea(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: ServiceIcon(issuer: a.title, icon: a.icon),
+              title: Text(a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: a.name.isEmpty ? null : Text(a.name),
+            ),
+            if (a.note.isNotEmpty)
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+                  child: Align(alignment: Alignment.centerLeft, child: SelectableText(a.note))),
+            const Divider(height: 1),
+            item(a.pinned ? Icons.push_pin : Icons.push_pin_outlined, a.pinned ? l.unpin : l.pin,
+                () => unawaited(v.update(a.copyWith(pinned: !a.pinned)))),
+            item(Icons.edit_outlined, l.edit, () => context.push(EditPage(account: a))),
+            item(Icons.qr_code_2, l.showQr, () async {
+              if (await reauthenticate(context) && context.mounted) await showAccountQr(context, a);
+            }),
+            item(Icons.delete_outline, l.moveToTrash, () => unawaited(trashWithUndo(context, a)), color: context.colors.error),
+            const SizedBox(height: 8),
+          ]),
+        ),
+      );
+    },
+  );
+}
+
+Future<void> trashWithUndo(BuildContext context, Account a) async {
+  final l = context.l10n, v = context.services.vault;
+  final ok = await confirm(context, title: l.trashTitle(a.title), body: l.trashBody, action: l.moveToTrash, danger: true);
+  if (!ok) return;
+  await v.moveToTrash(a);
+  if (!context.mounted) return;
+  context.toast(l.movedToTrash(a.title),
+      action: SnackBarAction(
+          label: l.undo,
+          onPressed: () => unawaited(v.restoreFromTrash(v.everything.firstWhere((x) => x.id == a.id)))));
+}
+
+Future<void> showAccountQr(BuildContext context, Account a) => showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(a.title),
+        content: SizedBox(
+          width: 280,
+          child: Column(mainAxisSize: MainAxisSize.min, spacing: 14, children: [
+            QrBox(toOtpAuth(a), size: 260),
+            Text(c.l10n.qrWarning, textAlign: TextAlign.center, style: c.texts.bodySmall),
+          ]),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.close))],
+      ),
+    );
+
+/// Mã QR trên nền trắng, để quét được cả khi giao diện tối.
+class QrBox extends StatelessWidget {
+  const QrBox(this.data, {super.key, required this.size});
+  final String data;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        child: QrImageView(data: data, padding: EdgeInsets.zero, errorCorrectionLevel: QrErrorCorrectLevel.L),
+      );
+}

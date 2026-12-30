@@ -1,0 +1,17 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+lib/l10n/app_localizations*.dart
+config/oauth.json
+android/key.properties
+*.jks
+*.keystore
+coverage/
+oh_modules/
+.hvigor/
+local.properties

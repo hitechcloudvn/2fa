@@ -1,0 +1,80 @@
+name: hitechcloud_2fa
+description: HiTechCloud 2FA - ứng dụng xác thực hai lớp, lưu trên máy, đồng bộ mã hoá đầu cuối.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  authcore:
+    path: packages/authcore
+  cryptography: ^2.9.0
+  mobile_scanner: ^7.5.1
+  file_picker: ^13.6.3
+  local_auth: ^3.0.4
+  flutter_secure_storage: ^11.2.0
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  zxing2: ^0.2.4
+  image: ^4.15.1
+  qr_flutter: ^4.1.0
+  url_launcher: ^6.3.3
+  flutter_web_auth_2: ^6.1.0
+  app_links: ^7.2.2
+  simple_icons: ^16.23.0
+  http: ^1.7.0
+  package_info_plus: ^10.2.2
+  pasteboard: ^0.6.2
+  intl: ^0.20.3
+
+dependency_overrides:
+  flutter_web_auth_2_desktop_webview:
+    path: packages/webview_stub
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/logo.png
+    - assets/mark.png
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  android: true
+  min_sdk_android: 24
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/icon/foreground.png
+  adaptive_icon_monochrome: assets/icon/monochrome.png
+  ios: true
+  remove_alpha_ios: true
+  windows:
+    generate: true
+    image_path: assets/icon/icon_rounded.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/icon_rounded.png

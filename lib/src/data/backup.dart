@@ -1,0 +1,96 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:authcore/authcore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import 'settings.dart';
+import 'vault.dart';
+
+/// Tự ghi bản sao lưu đã mã hoá mỗi khi dữ liệu đổi, giữ [keep] ngày gần nhất.
+///
+/// Trên Android, thư mục `backups/` nằm trong bản sao lưu của hệ điều hành, nên khi cài lại ứng
+/// dụng các tệp này tự trở về và màn hình chào sẽ mời khôi phục.
+class BackupService {
+  BackupService(this.vault, this.settings) {
+    vault.addListener(_onChange);
+  }
+
+  static const keep = 10;
+  static const passwordKey = 'backupPassword';
+
+  final Vault vault;
+  final Settings settings;
+
+  /// Lỗi của lần sao lưu gần nhất, null nếu lần đó thành công.
+  final error = ValueNotifier<Object?>(null);
+  int _seen = 0;
+  Timer? _timer;
+  DerivedKey? _derived;
+
+  String? get password => vault.localValue(passwordKey) as String?;
+  bool get enabled => password != null;
+
+  static Directory defaultFolder(Directory dir) => Directory(p.join(dir.path, 'backups'));
+  Directory get folder => settings.backupFolder == null
+      ? defaultFolder(vault.dir)
+      : Directory(settings.backupFolder!);
+
+  void _onChange() {
+    if (vault.status != VaultStatus.unlocked || !enabled || vault.revision == _seen) return;
+    _seen = vault.revision;
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 3), () => unawaited(_quietly()));
+  }
+
+  Future<void> _quietly() async {
+    try {
+      await run();
+    } on Object catch (e) {
+      error.value = e;
+    }
+  }
+
+  Future<Uint8List> encrypt(String password) async {
+    var key = _derived;
+    if (key == null || key.password != password) _derived = key = await DerivedKey.create(password);
+    return BackupEnvelope.encrypt(vault.accounts, key);
+  }
+
+  /// Ghi ngay một bản vào thư mục sao lưu.
+  Future<File> run() async {
+    final now = DateTime.now();
+    final bytes = await encrypt(password!);
+    await folder.create(recursive: true);
+    final file = File(p.join(folder.path, fileName(now)));
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsBytes(bytes, flush: true);
+    await tmp.rename(file.path);
+    error.value = null;
+    settings.lastBackup = now.millisecondsSinceEpoch;
+    for (final old in (await list(folder)).skip(keep)) {
+      await old.delete();
+    }
+    return file;
+  }
+
+  static String fileName(DateTime t) =>
+      'hitechcloud-2fa-${t.year}${'${t.month}'.padLeft(2, '0')}${'${t.day}'.padLeft(2, '0')}.htc2fa';
+
+  /// Các bản sao lưu do ứng dụng tự tạo, mới nhất trước.
+  static Future<List<File>> list(Directory folder) async {
+    if (!await folder.exists()) return const [];
+    final pattern = RegExp(r'^hitechcloud-2fa-\d{8}\.htc2fa$');
+    return [
+      await for (final f in folder.list())
+        if (f is File && pattern.hasMatch(p.basename(f.path))) f
+    ]..sort((a, b) => p.basename(b.path).compareTo(p.basename(a.path)));
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    vault.removeListener(_onChange);
+    error.dispose();
+  }
+}

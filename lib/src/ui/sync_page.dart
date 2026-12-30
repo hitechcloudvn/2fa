@@ -1,0 +1,317 @@
+import 'dart:async';
+
+import 'package:authcore/authcore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:simple_icons/simple_icons.dart';
+
+import '../data/oauth_apps.dart';
+import '../data/sync.dart';
+import '../platform/bridge.dart';
+import 'common.dart';
+
+String formatTime(BuildContext context, DateTime t) =>
+    DateFormat.yMd(Localizations.localeOf(context).toString()).add_Hm().format(t);
+
+class _Provider {
+  const _Provider(this.id, this.name, this.icon, {this.oauth = false});
+  final String id, name;
+  final IconData icon;
+  final bool oauth;
+}
+
+const _providers = [
+  _Provider('google', 'Google Drive', SimpleIcons.googledrive, oauth: true),
+  _Provider('onedrive', 'Microsoft OneDrive', Icons.cloud_outlined, oauth: true),
+  _Provider('dropbox', 'Dropbox', SimpleIcons.dropbox, oauth: true),
+  _Provider('webdav', 'WebDAV / Nextcloud', SimpleIcons.nextcloud),
+  _Provider('s3', 'S3 / Object Storage', Icons.storage_outlined),
+  _Provider('folder', '', Icons.folder_outlined),
+];
+
+/// Sao lưu tự động và đồng bộ đám mây.
+class SyncPage extends StatefulWidget {
+  const SyncPage({super.key});
+
+  @override
+  State<SyncPage> createState() => _SyncPageState();
+}
+
+class _SyncPageState extends State<SyncPage> {
+  bool _busy = false;
+
+  Future<void> _guard(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on Object catch (e) {
+      if (mounted) context.toast(describeError(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Bảo đảm đã có mật khẩu sao lưu.
+  Future<String?> _password() async {
+    final current = context.services.backup.password;
+    if (current != null) return current;
+    final l = context.l10n;
+    return askPassword(context, title: l.createBackupPassword, body: l.backupPasswordBody, create: true);
+  }
+
+  Future<void> _connect(_Provider p) => _guard(() async {
+        final s = context.services, l = context.l10n;
+        Map<String, Object?>? config;
+        if (p.oauth) {
+          final password = await _password();
+          if (password == null) return;
+          final token = await s.vault.withoutAutoLock(() => signIn(p.id, s.device, donePage: l.signedIn));
+          config = {'provider': p.id, 'token': token.toJson()};
+          await _finish(config, password);
+          return;
+        }
+        if (p.id == 'folder') {
+          final path = await s.vault.withoutAutoLock(s.device.pickFolder);
+          if (path == null) return;
+          config = {'provider': 'folder', 'path': path};
+        } else {
+          config = await showDialog<Map<String, Object?>>(context: context, builder: (_) => _ServerDialog(p));
+        }
+        if (config == null || !mounted) return;
+        final password = await _password();
+        if (password != null) await _finish(config, password);
+      });
+
+  Future<void> _finish(Map<String, Object?> config, String password) async {
+    final s = context.services, l = context.l10n;
+    try {
+      await s.sync.connect(config, password);
+    } on WrongPasswordException {
+      // Nơi lưu đã có dữ liệu từ thiết bị khác, khoá bằng mật khẩu khác.
+      if (!mounted) return;
+      final done = await askPassword(context, title: l.existingCloudTitle, body: l.existingCloudBody, check: (p) async {
+        try {
+          await s.sync.connect(config, p);
+          return null;
+        } on WrongPasswordException {
+          return l.wrongPassword;
+        } on Exception catch (e) {
+          return '$e';
+        }
+      });
+      if (done == null) return;
+    }
+    if (mounted) context.toast(l.connected);
+  }
+
+  Future<void> _changePassword() async {
+    final s = context.services, l = context.l10n;
+    if (!await reauthenticate(context) || !mounted) return;
+    final p = await askPassword(context, title: l.changeBackupPassword, body: l.changeBackupPasswordBody, create: true);
+    if (p != null) {
+      await _guard(() async {
+        await s.sync.changePassword(p);
+        await s.backup.run();
+        if (mounted) context.toast(l.saved);
+      });
+    }
+  }
+
+  Future<void> _toggleBackup(bool on) => _guard(() async {
+        final s = context.services, l = context.l10n;
+        if (on) {
+          final p = await _password();
+          if (p == null) return;
+          await s.sync.changePassword(p);
+          await s.backup.run();
+        } else if (s.sync.enabled) {
+          context.toast(l.backupNeededForSync);
+        } else {
+          await s.sync.clearPassword();
+        }
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.services, l = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.syncTitle),
+        bottom: _busy ? const PreferredSize(preferredSize: Size.fromHeight(3), child: LinearProgressIndicator()) : null,
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([s.vault, s.sync, s.settings, s.backup.error]),
+        builder: (context, _) {
+          final current = s.sync.provider;
+          return PageBody(children: [
+            Section(title: l.autoBackup, footer: l.autoBackupFooter, children: [
+              SwitchListTile(
+                  title: Text(l.autoBackup), subtitle: Text(l.autoBackupBody), value: s.backup.enabled, onChanged: _busy ? null : _toggleBackup),
+              if (s.backup.enabled) ...[
+                ListTile(
+                  title: Text(l.backupNow),
+                  subtitle: Text(s.backup.error.value != null
+                      ? l.backupFailed(describeError(context, s.backup.error.value!))
+                      : s.settings.lastBackup == 0
+                      ? l.neverBackedUp
+                      : l.lastBackup(formatTime(context, DateTime.fromMillisecondsSinceEpoch(s.settings.lastBackup)))),
+                  leading: const Icon(Icons.save_outlined),
+                  onTap: () => _guard(() async {
+                    await s.backup.run();
+                    if (context.mounted) context.toast(l.backedUp);
+                  }),
+                ),
+                if (isDesktop)
+                  ListTile(
+                    title: Text(l.backupFolder),
+                    subtitle: Text(s.backup.folder.path),
+                    leading: const Icon(Icons.folder_outlined),
+                    onTap: () => _guard(() async {
+                      final path = await s.vault.withoutAutoLock(s.device.pickFolder);
+                      if (path == null) return;
+                      s.settings.backupFolder = path;
+                      await s.backup.run();
+                    }),
+                  ),
+                ListTile(title: Text(l.changeBackupPassword), leading: const Icon(Icons.key_outlined), onTap: _changePassword),
+              ],
+            ]),
+            if (s.sync.enabled)
+              Section(title: l.cloudSync, footer: l.syncPrivacy, children: [
+                ListTile(
+                  leading: Icon(_providers.firstWhere((p) => p.id == current).icon, color: context.colors.primary),
+                  title: Text(current == 'folder' ? l.localFolder : _providers.firstWhere((p) => p.id == current).name),
+                  subtitle: Text(switch (s.sync.state) {
+                    SyncState.running => l.syncing,
+                    SyncState.failed => describeError(context, s.sync.error!),
+                    SyncState.idle => s.sync.lastSync == null ? l.waiting : l.lastSync(formatTime(context, s.sync.lastSync!)),
+                  }),
+                ),
+                ListTile(
+                    leading: const Icon(Icons.sync),
+                    title: Text(l.syncNow),
+                    enabled: s.sync.state != SyncState.running,
+                    onTap: () => unawaited(s.sync.run())),
+                ListTile(
+                  leading: Icon(Icons.link_off, color: context.colors.error),
+                  title: Text(l.disconnect, style: TextStyle(color: context.colors.error)),
+                  onTap: () async {
+                    if (await confirm(context, title: l.disconnect, body: l.disconnectBody, action: l.disconnect, danger: true)) {
+                      await s.sync.disconnect();
+                    }
+                  },
+                ),
+              ])
+            else
+              Section(title: l.cloudSync, footer: l.syncPrivacy, children: [
+                for (final p in _providers)
+                  if (p.id != 'folder' || isDesktop)
+                    ListTile(
+                      leading: Icon(p.icon),
+                      title: Text(p.id == 'folder' ? l.localFolder : p.name),
+                      subtitle: p.id == 'folder'
+                          ? Text(l.localFolderBody)
+                          : p.oauth && oauthConfig(p.id) == null
+                              ? Text(l.notConfigured)
+                              : null,
+                      enabled: !_busy && (!p.oauth || oauthConfig(p.id) != null),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _connect(p),
+                    ),
+              ]),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+/// Nhập thông tin máy chủ WebDAV hoặc S3.
+class _ServerDialog extends StatefulWidget {
+  const _ServerDialog(this.provider);
+  final _Provider provider;
+
+  @override
+  State<_ServerDialog> createState() => _ServerDialogState();
+}
+
+class _ServerDialogState extends State<_ServerDialog> {
+  final _form = GlobalKey<FormState>();
+  final _values = <String, TextEditingController>{};
+
+  @override
+  void dispose() {
+    for (final c in _values.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Chỉ cho HTTP thường với máy trong mạng nội bộ, vì mật khẩu máy chủ được gửi kèm.
+  String? _checkUrl(String? s) {
+    final l = context.l10n, u = Uri.tryParse(s!.trim());
+    if (u == null || u.host.isEmpty) return l.urlInvalid;
+    if (u.scheme == 'https') return null;
+    final private = RegExp(r'^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|.*\.(local|lan)$)');
+    return u.scheme == 'http' && private.hasMatch(u.host) ? null : l.httpsRequired;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n, dav = widget.provider.id == 'webdav';
+    Widget field(String key, String label, {String? hint, String? help, bool secret = false, bool optional = false, bool url = false}) {
+      final c = _values.putIfAbsent(key, TextEditingController.new);
+      return TextFormField(
+        controller: c,
+        obscureText: secret,
+        autocorrect: false,
+        enableSuggestions: false,
+        keyboardType: url ? TextInputType.url : null,
+        decoration: InputDecoration(labelText: label, hintText: hint, helperText: help, helperMaxLines: 3),
+        validator: (s) => url ? _checkUrl(s) : (!optional && s!.trim().isEmpty ? l.required : null),
+      );
+    }
+
+    return AlertDialog(
+      title: Text(widget.provider.name),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
+              const SizedBox(),
+              if (dav) ...[
+                field('url', l.webdavUrl, hint: 'https://cloud.congty.vn/remote.php/dav/files/ten/2FA', url: true),
+                field('user', l.username),
+                field('password', l.password, secret: true, help: l.appPasswordHelp),
+              ] else ...[
+                field('endpoint', 'Endpoint', hint: 'https://s3.example.com', url: true),
+                field('bucket', 'Bucket'),
+                field('accessKey', 'Access key'),
+                field('secretKey', 'Secret key', secret: true),
+                field('region', l.regionOptional, hint: 'us-east-1', optional: true),
+                field('prefix', l.prefixOptional, optional: true),
+              ],
+            ]),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (!_form.currentState!.validate()) return;
+            Navigator.pop(context, <String, Object?>{
+              'provider': widget.provider.id,
+              for (final e in _values.entries)
+                e.key: e.key.toLowerCase().contains('pass') || e.key == 'secretKey' ? e.value.text : e.value.text.trim(),
+            });
+          },
+          child: Text(l.connect),
+        ),
+      ],
+    );
+  }
+}

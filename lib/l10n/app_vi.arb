@@ -1,0 +1,471 @@
+{
+  "@@locale": "vi",
+  "tagline": "Mã xác thực nằm trên máy bạn",
+  "add": "Thêm",
+  "save": "Lưu",
+  "cancel": "Huỷ",
+  "ok": "Đồng ý",
+  "close": "Đóng",
+  "done": "Xong",
+  "clear": "Xoá nội dung",
+  "menu": "Trình đơn",
+  "more": "Thao tác khác",
+  "all": "Tất cả",
+  "undo": "Hoàn tác",
+  "on": "Đang bật",
+  "off": "Đang tắt",
+  "turnOff": "Tắt",
+  "later": "Để sau",
+  "setUp": "Thiết lập",
+  "next": "Mã sau",
+  "previous": "Mã trước",
+  "never": "Không bao giờ",
+  "required": "Cần điền ô này",
+  "unnamed": "(không tên)",
+  "search": "Tìm kiếm",
+  "sort": "Sắp xếp",
+  "sortManual": "Thứ tự tự chọn",
+  "sortName": "Theo tên",
+  "sortRecent": "Vừa dùng gần đây",
+  "sortMostUsed": "Dùng nhiều nhất",
+  "reorder": "Đổi thứ tự",
+  "noMatch": "Không có tài khoản nào khớp",
+  "emptyTitle": "Chưa có tài khoản nào",
+  "emptyBody": "Quét mã QR ở trang bảo mật của dịch vụ, hoặc chuyển từ ứng dụng xác thực bạn đang dùng.",
+  "settings": "Cài đặt",
+  "lockNow": "Khoá ngay",
+  "backupHintTitle": "Hãy sao lưu mã của bạn",
+  "backupHintBody": "Mất máy hoặc gỡ ứng dụng khi chưa sao lưu là mất hết mã.",
+  "copied": "Đã chép mã",
+  "copiedClears": "Đã chép mã. Bộ nhớ tạm tự xoá sau {seconds} giây.",
+  "@copiedClears": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeHidden": "Mã đang ẩn, chạm để xem",
+  "nextCode": "Kế tiếp {code}",
+  "@nextCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "newCode": "Tạo mã mới",
+  "pin": "Ghim lên đầu",
+  "unpin": "Bỏ ghim",
+  "pinned": "Đã ghim",
+  "edit": "Sửa",
+  "showQr": "Hiện mã QR",
+  "qrWarning": "Ai chụp được mã này đều tạo được mã đăng nhập của bạn.",
+  "moveToTrash": "Chuyển vào thùng rác",
+  "trashTitle": "Chuyển {name} vào thùng rác?",
+  "@trashTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashBody": "Thao tác này không tắt xác thực hai lớp của dịch vụ. Hãy tắt ở trang của dịch vụ trước, nếu không bạn có thể không đăng nhập được.",
+  "movedToTrash": "Đã chuyển {name} vào thùng rác",
+  "@movedToTrash": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trash": "Thùng rác",
+  "trashEmpty": "Thùng rác trống",
+  "emptyTrash": "Dọn sạch",
+  "trashFooter": "Tài khoản trong thùng rác bị xoá hẳn sau 30 ngày.",
+  "daysLeft": "còn {days} ngày",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "restore": "Khôi phục",
+  "deleteForever": "Xoá hẳn",
+  "deleteForeverBody": "Xoá hẳn {count} tài khoản trên mọi thiết bị đang đồng bộ. Không thể lấy lại.",
+  "@deleteForeverBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanQr": "Quét mã QR",
+  "scanQrShort": "Quét mã",
+  "scanQrHint": "Dùng camera, đọc được cả mã chuyển của Google Authenticator",
+  "enterKey": "Nhập khoá thiết lập",
+  "enterKeyHint": "Gõ khoá mà dịch vụ cung cấp",
+  "fromImage": "Chọn ảnh có mã QR",
+  "qrImageShort": "Ảnh mã QR",
+  "fromImageHint": "Ảnh chụp màn hình hoặc ảnh trong máy",
+  "fromClipboard": "Dán từ bộ nhớ tạm",
+  "fromClipboardHint": "Liên kết otpauth hoặc ảnh chụp màn hình vừa sao chép",
+  "importFromOther": "Nhập từ ứng dụng khác",
+  "importHint": "Google, Microsoft, Aegis, 2FAS, Ente, Bitwarden…",
+  "scanHelp": "Đưa mã QR vào trong khung",
+  "scanNextPart": "Đã đọc {done}/{total} mã. Quét mã tiếp theo.",
+  "@scanNextPart": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "finishWith": "Dừng và thêm {count} tài khoản",
+  "@finishWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "torch": "Đèn",
+  "cameraDenied": "Ứng dụng chưa được phép dùng camera. Hãy cấp quyền trong phần cài đặt của máy.",
+  "cameraFailed": "Không mở được camera. Bạn có thể chọn ảnh có mã QR hoặc nhập khoá.",
+  "notOtpQr": "Đây không phải mã xác thực hai lớp",
+  "noQrInImage": "Không tìm thấy mã QR trong ảnh",
+  "clipboardEmpty": "Bộ nhớ tạm không có liên kết hay ảnh nào dùng được",
+  "migrationPart": "Đây là mã {index}/{total}. Hãy thêm cả các mã còn lại.",
+  "@migrationPart": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingToAdd": "Không có tài khoản nào để thêm",
+  "added": "Đã thêm {name}",
+  "@added": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addedCount": "Đã thêm {count} tài khoản",
+  "@addedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCount": "Thêm {count} tài khoản",
+  "@addCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "Xem lại trước khi thêm",
+  "reviewFrom": "Nhập từ {source}",
+  "@reviewFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "skippedTitle": "{count} mục không nhập được",
+  "@skippedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Chọn tất cả",
+  "duplicate": "đã có trong ứng dụng",
+  "editTitle": "Sửa tài khoản",
+  "issuer": "Dịch vụ",
+  "accountName": "Tên tài khoản",
+  "secret": "Khoá bí mật",
+  "secretHelp": "Chuỗi chữ và số mà dịch vụ hiện cạnh mã QR",
+  "secretRequired": "Hãy nhập khoá",
+  "secretInvalid": "Khoá không đúng. Khoá chỉ gồm chữ cái và các số từ 2 đến 7.",
+  "nameRequired": "Hãy nhập tên dịch vụ hoặc tài khoản",
+  "numberInvalid": "Số không hợp lệ",
+  "tags": "Nhãn",
+  "tagsHelp": "Cách nhau bằng dấu phẩy, ví dụ: Công việc, Cá nhân",
+  "note": "Ghi chú",
+  "advanced": "Tuỳ chọn nâng cao",
+  "advancedHelp": "Chỉ đổi khi dịch vụ yêu cầu",
+  "codeType": "Loại mã",
+  "typeTotp": "Theo thời gian (TOTP)",
+  "typeHotp": "Theo bộ đếm (HOTP)",
+  "algorithm": "Thuật toán",
+  "digits": "Số chữ số",
+  "period": "Chu kỳ (giây)",
+  "counter": "Bộ đếm",
+  "changeIcon": "Đổi biểu tượng",
+  "iconAuto": "Tự chọn",
+  "saved": "Đã lưu",
+  "duplicateTitle": "Khoá này đã có",
+  "duplicateBody": "Một tài khoản khác trong ứng dụng đang dùng cùng khoá.",
+  "addAnyway": "Vẫn thêm",
+  "importTitle": "Nhập tài khoản",
+  "chooseFile": "Chọn tệp để nhập",
+  "importAutoDetect": "Ứng dụng tự nhận ra định dạng. Tệp chỉ được đọc trên máy này.",
+  "howToTitle": "Cách lấy mã từ ứng dụng khác",
+  "howGoogle": "Mở Google Authenticator, chọn Chuyển mã (Transfer codes), rồi Xuất mã. Quét lần lượt các mã QR hiện ra. Nếu cả hai ứng dụng ở cùng một máy, hãy chụp mã QR bằng máy khác.",
+  "howMicrosoft": "Microsoft Authenticator không có chức năng xuất mã, nên cần thiết lập lại từng tài khoản:\n\n• Tài khoản Microsoft cá nhân: vào account.microsoft.com, mục Bảo mật, thêm cách đăng nhập bằng ứng dụng, rồi chọn dùng ứng dụng xác thực khác. Quét mã QR hiện ra.\n• Tài khoản công ty hoặc trường học: vào mysignins.microsoft.com, thêm Authenticator app, chọn “I want to use a different authenticator app”.\n• Dịch vụ khác: bật lại xác thực hai lớp ở trang của dịch vụ để nhận mã QR mới.\n\nMáy Android đã root: chọn tệp PhoneFactor trong /data/data/com.azure.authenticator/databases. Các phiên bản mới mã hoá khoá trong tệp này nên có thể không đọc được.\n\nThông báo phê duyệt đăng nhập (bấm số để xác nhận) là riêng của Microsoft, ứng dụng khác không nhận được.",
+  "howAegis": "Cài đặt, Nhập và xuất, Xuất. Nhận cả tệp có mật khẩu lẫn không mật khẩu.",
+  "how2fas": "Cài đặt, Sao lưu 2FAS, Xuất ra tệp. Nhận cả tệp có mật khẩu lẫn không mật khẩu.",
+  "howEnte": "Cài đặt, Dữ liệu, Xuất mã. Nhận cả tệp mã hoá lẫn văn bản thường.",
+  "howBitwarden": "Trong Bitwarden Authenticator: Cài đặt, Xuất, chọn JSON hoặc CSV.\nTrong Bitwarden: Công cụ, Xuất kho, chọn .json, .csv hoặc .json (Encrypted) với kiểu Password protected. Ứng dụng chỉ lấy mã 2FA, không giữ mật khẩu.",
+  "howProton": "Cài đặt, Xuất. Không đặt mật khẩu cho tệp.",
+  "howLastPass": "Cài đặt, Chuyển tài khoản, Xuất ra tệp.",
+  "howAuthy": "Authy không cho xuất mã. Hãy vào từng dịch vụ, tắt rồi bật lại xác thực hai lớp và quét mã QR mới. Chỉ gỡ Authy sau khi đã đăng nhập thử thành công.",
+  "howCsv": "Xuất mật khẩu ra tệp CSV rồi chọn tệp đó ở đây. Ứng dụng chỉ đọc cột mã 2FA. Nhớ xoá tệp CSV sau khi nhập xong.",
+  "howOthers": "Xuất ra tệp JSON hoặc danh sách otpauth. Riêng andOTP nhận cả tệp có mật khẩu.",
+  "howSteam": "Nhập khoá shared_secret đã đổi sang Base32 với loại mã Steam Guard, hoặc nhập từ Aegis hay Ente nếu bạn đã lưu Steam ở đó.",
+  "unlockFile": "Mở tệp {source}",
+  "@unlockFile": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockFileBody": "Nhập mật khẩu bạn đã đặt khi xuất tệp.",
+  "restoreTitle": "Khôi phục bản sao lưu",
+  "restoreBody": "Bản sao lưu có {count} tài khoản. Chúng được gộp với tài khoản đang có, không ghi đè bản mới hơn.",
+  "@restoreBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restored": "Đã khôi phục {count} tài khoản",
+  "@restored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTitle": "Xuất và chuyển mã",
+  "nothingToExport": "Chưa có tài khoản nào để xuất",
+  "recommended": "Nên dùng",
+  "exportEncrypted": "Tệp sao lưu có mật khẩu",
+  "exportEncryptedBody": "Dùng để khôi phục khi đổi máy hoặc cài lại ứng dụng",
+  "useBackupPassword": "Dùng mật khẩu sao lưu bạn đã đặt? Chọn Huỷ để đặt mật khẩu riêng cho tệp này.",
+  "useIt": "Dùng",
+  "exportPasswordBody": "Cần mật khẩu này để mở tệp. Không ai lấy lại được nếu bạn quên.",
+  "exported": "Đã lưu tệp",
+  "toOtherApps": "Sang ứng dụng khác",
+  "toOtherAppsFooter": "Các cách này để lộ khoá ở dạng đọc được. Hãy xoá tệp ngay sau khi nhập xong.",
+  "transferQr": "Chuyển bằng mã QR",
+  "transferQrBody": "Google Authenticator và ứng dụng tương thích",
+  "exportAegis": "Tệp Aegis (JSON)",
+  "exportAegisBody": "Nhập được vào Aegis, Bitwarden, Ente, 2FAS",
+  "exportUris": "Danh sách otpauth (văn bản)",
+  "exportUrisBody": "Định dạng chung, nhiều ứng dụng đọc được",
+  "exportPlainTitle": "Xuất tệp không mã hoá?",
+  "exportPlainBody": "Ai mở được tệp này đều tạo được mã đăng nhập của bạn. Chỉ dùng để chuyển sang ứng dụng khác rồi xoá ngay.",
+  "exportAnyway": "Vẫn xuất",
+  "createQr": "Tạo mã QR cho {count} tài khoản",
+  "@createQr": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFooter": "Google Authenticator chỉ nhận mã 6 hoặc 8 số với chu kỳ 30 giây.",
+  "notSupportedByGoogle": "Google Authenticator không hỗ trợ loại mã này",
+  "transferHelp": "Trên máy nhận, mở Google Authenticator, chọn Chuyển mã, Nhập mã rồi quét. Nếu ứng dụng kia ở HiTechCloud 2FA thì chọn Quét mã QR.",
+  "pageOf": "{page}/{total}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTitle": "Sao lưu và đồng bộ",
+  "syncOff": "Chưa đồng bộ",
+  "syncing": "Đang đồng bộ",
+  "synced": "Đã đồng bộ",
+  "syncFailed": "Đồng bộ gặp lỗi",
+  "autoBackup": "Sao lưu tự động",
+  "autoBackupBody": "Ghi một tệp có mật khẩu mỗi khi có thay đổi, giữ 10 ngày gần nhất",
+  "autoBackupFooter": "Trên Android, các bản này nằm trong bản sao lưu của hệ điều hành nên có thể khôi phục sau khi cài lại. Trên thiết bị khác, hãy xuất thêm một tệp ra nơi an toàn.",
+  "backupNow": "Sao lưu ngay",
+  "backedUp": "Đã sao lưu",
+  "neverBackedUp": "Chưa sao lưu lần nào",
+  "lastBackup": "Lần cuối: {time}",
+  "@lastBackup": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFolder": "Thư mục sao lưu",
+  "changeBackupPassword": "Đổi mật khẩu sao lưu",
+  "changeBackupPasswordBody": "Thiết bị khác đang đồng bộ sẽ phải nhập mật khẩu mới. Tệp đã xuất trước đây vẫn dùng mật khẩu cũ.",
+  "createBackupPassword": "Đặt mật khẩu sao lưu",
+  "backupPasswordBody": "Mật khẩu này mã hoá dữ liệu trước khi rời khỏi máy. Hãy ghi lại cẩn thận: HiTechCloud không lưu và không lấy lại được cho bạn.",
+  "backupPasswordAsk": "Nhập mật khẩu sao lưu bạn đã đặt.",
+  "backupNeededForSync": "Đồng bộ đám mây cần mật khẩu sao lưu. Hãy ngắt kết nối đám mây trước.",
+  "cloudSync": "Đồng bộ đám mây",
+  "syncPrivacy": "Dữ liệu được mã hoá trên máy bằng mật khẩu sao lưu trước khi gửi đi. Nhà cung cấp lưu trữ và HiTechCloud không đọc được.",
+  "syncNow": "Đồng bộ ngay",
+  "waiting": "Đang chờ",
+  "lastSync": "Lần cuối: {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connect": "Kết nối",
+  "connected": "Đã kết nối và đồng bộ",
+  "disconnect": "Ngắt kết nối",
+  "disconnectBody": "Tài khoản trên máy này vẫn giữ nguyên. Bản mã hoá trên đám mây không bị xoá.",
+  "localFolder": "Thư mục trên máy tính",
+  "localFolderBody": "Thư mục của iCloud Drive, Google Drive, Syncthing hoặc ổ mạng",
+  "notConfigured": "Chưa khả dụng trong bản này",
+  "signedIn": "Đã đăng nhập. Bạn có thể đóng trang này và quay lại ứng dụng.",
+  "existingCloudTitle": "Đã có dữ liệu trên đám mây",
+  "existingCloudBody": "Nhập mật khẩu sao lưu bạn đã dùng trên thiết bị khác. Máy này sẽ dùng chung mật khẩu đó.",
+  "webdavUrl": "Địa chỉ thư mục WebDAV",
+  "username": "Tên đăng nhập",
+  "appPasswordHelp": "Nên tạo mật khẩu ứng dụng riêng trong Nextcloud thay vì dùng mật khẩu chính",
+  "regionOptional": "Region (không bắt buộc)",
+  "prefixOptional": "Thư mục trong bucket (không bắt buộc)",
+  "urlInvalid": "Địa chỉ không hợp lệ",
+  "httpsRequired": "Cần dùng https:// để không lộ mật khẩu",
+  "security": "Bảo mật",
+  "appPassword": "Mật khẩu ứng dụng",
+  "appPasswordBody": "Dùng để mở ứng dụng và mã hoá dữ liệu trên máy. Nếu quên, bạn chỉ có thể khôi phục từ bản sao lưu.",
+  "deviceUnlock": "Mở bằng khoá của máy",
+  "deviceUnlockBody": "Vân tay, khuôn mặt, Windows Hello hoặc mã PIN của máy",
+  "autoLock": "Tự khoá sau khi rời ứng dụng",
+  "immediately": "Ngay lập tức",
+  "seconds": "{n} giây",
+  "@seconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes": "{n} phút",
+  "@minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blockScreenshots": "Chặn chụp màn hình",
+  "blockScreenshotsBody": "Đồng thời che nội dung ở danh sách ứng dụng gần đây",
+  "clearClipboard": "Xoá mã khỏi bộ nhớ tạm",
+  "display": "Hiển thị",
+  "theme": "Giao diện",
+  "themeSystem": "Theo hệ thống",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
+  "language": "Ngôn ngữ",
+  "languageSystem": "Theo hệ thống",
+  "hideCodes": "Ẩn mã",
+  "hideCodesBody": "Chạm vào tài khoản để xem mã",
+  "showNext": "Hiện mã kế tiếp",
+  "showNextBody": "Khi mã hiện tại còn dưới 10 giây",
+  "tools": "Công cụ",
+  "fixClock": "Chỉnh giờ cho mã",
+  "fixClockBody": "Dùng khi dịch vụ báo mã sai. Cần kết nối mạng.",
+  "clockOk": "Đồng hồ của máy chính xác",
+  "clockFixed": "Đã bù {seconds} giây do đồng hồ máy bị lệch",
+  "@clockFixed": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "clockFailed": "Không lấy được giờ chuẩn. Hãy kiểm tra kết nối mạng.",
+  "wipe": "Xoá mọi dữ liệu trên máy này",
+  "wipeBody": "Xoá toàn bộ tài khoản, cấu hình đồng bộ và khoá trên máy này. Bản sao lưu và bản trên đám mây vẫn còn.",
+  "about": "Giới thiệu",
+  "version": "Phiên bản",
+  "website": "Trang web",
+  "licenses": "Giấy phép mã nguồn mở",
+  "password": "Mật khẩu",
+  "passwordAgain": "Nhập lại mật khẩu",
+  "passwordTooShort": "Cần ít nhất {n} ký tự",
+  "@passwordTooShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMismatch": "Hai lần nhập không khớp",
+  "wrongPassword": "Sai mật khẩu",
+  "showPassword": "Hiện mật khẩu",
+  "hidePassword": "Ẩn mật khẩu",
+  "confirmItsYou": "Xác nhận là bạn",
+  "authReason": "Mở mã xác thực của bạn",
+  "locked": "Đang khoá",
+  "lockedBody": "Mở khoá để xem mã xác thực.",
+  "unlock": "Mở khoá",
+  "useDeviceUnlock": "Dùng khoá của máy",
+  "welcomeBody": "Mã xác thực hai lớp cho mọi tài khoản. Lưu mã hoá trên máy, không cần đăng ký, chỉ đồng bộ khi bạn bật.",
+  "start": "Bắt đầu",
+  "startNew": "Bắt đầu mới",
+  "restoreFromFile": "Khôi phục từ tệp sao lưu",
+  "restoreFound": "Khôi phục bản ngày {date}",
+  "@restoreFound": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lostTitle": "Cần khôi phục dữ liệu",
+  "lostBody": "Khoá mở dữ liệu không còn trên máy, thường do vừa cài lại ứng dụng hoặc chuyển máy. Hãy khôi phục từ bản sao lưu.",
+  "keystoreNeedsPassword": "Máy này không có nơi cất khoá an toàn nên cần đặt mật khẩu cho ứng dụng.",
+  "keystoreUnavailable": "Máy này không có nơi cất khoá an toàn nên không bỏ mật khẩu được",
+  "errorUnknown": "Có lỗi xảy ra: {detail}",
+  "@errorUnknown": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFailed": "Lần gần nhất không thành công. {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show PlatformException, MissingPluginException;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as fss;
+import 'package:local_auth/local_auth.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'bridge.dart';
+
+/// Khoá kho cất trong kho khoá của hệ điều hành.
+class StoredKey {
+  StoredKey(this.key, {required this.requireAuth});
+  final Uint8List key;
+
+  /// Phải qua vân tay, khuôn mặt hoặc khoá màn hình trước khi dùng.
+  final bool requireAuth;
+}
+
+/// Mọi thứ ứng dụng cần từ thiết bị. Kiểm thử thay bằng bản giả.
+abstract interface class Device {
+  Future<Directory> filesDir();
+
+  /// Null khi chưa lưu. Ném lỗi khi kho khoá của máy không dùng được.
+  Future<StoredKey?> readKey();
+  Future<void> writeKey(StoredKey key);
+  Future<void> deleteKey();
+  Future<bool> canAuthenticate();
+  Future<bool> authenticate(String reason);
+  Future<Uint8List?> pickFile({bool image = false});
+
+  /// Trả về false khi người dùng huỷ.
+  Future<bool> saveFile(String name, Uint8List bytes);
+  Future<String?> pickFolder();
+  Future<void> openUrl(String url);
+}
+
+class RealDevice implements Device {
+  static const _name = 'vault_key';
+  static const _storage = fss.FlutterSecureStorage(
+    // Mặc định thư viện sẽ xoá khoá khi đọc lỗi, tức là mất kho. Thà báo lỗi để thử lại.
+    aOptions: fss.AndroidOptions(resetOnError: false),
+    iOptions: fss.IOSOptions(accessibility: fss.KeychainAccessibility.unlocked_this_device),
+    // Kho khoá kiểu mới đòi hồ sơ cấp phép của Apple, bản phát hành ngoài App Store không có.
+    mOptions: fss.MacOsOptions(usesDataProtectionKeychain: false),
+  );
+
+  @override
+  Future<Directory> filesDir() async =>
+      isOhos ? Directory(await Bridge.filesDir()) : getApplicationSupportDirectory();
+
+  @override
+  Future<StoredKey?> readKey() async {
+    final text = isOhos ? await Bridge.keyRead() : await _storage.read(key: _name);
+    if (text == null) return null;
+    final j = jsonDecode(text) as Map;
+    return StoredKey(base64.decode(j['key'] as String), requireAuth: j['auth'] as bool);
+  }
+
+  @override
+  Future<void> writeKey(StoredKey k) async {
+    final text = jsonEncode({'key': base64.encode(k.key), 'auth': k.requireAuth});
+    await (isOhos ? Bridge.keyWrite(text) : _storage.write(key: _name, value: text));
+  }
+
+  @override
+  Future<void> deleteKey() => isOhos ? Bridge.keyDelete() : _storage.delete(key: _name);
+
+  @override
+  Future<bool> canAuthenticate() async {
+    if (isOhos) return Bridge.canAuthenticate();
+    if (Platform.isLinux) return false;
+    try {
+      return await LocalAuthentication().isDeviceSupported();
+    } on Exception {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    if (isOhos) return Bridge.authenticate(reason);
+    try {
+      return await LocalAuthentication().authenticate(
+        localizedReason: reason,
+        persistAcrossBackgrounding: true,
+      );
+    } on LocalAuthException {
+      return false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<Uint8List?> pickFile({bool image = false}) async {
+    if (isOhos) return Bridge.pickFile(image: image);
+    final f = await FilePicker.pickFile(type: image ? FileType.image : FileType.any);
+    return f?.readAsBytes();
+  }
+
+  @override
+  Future<bool> saveFile(String name, Uint8List bytes) async {
+    if (isOhos) return Bridge.saveFile(name, bytes);
+    return await FilePicker.saveFile(fileName: name, bytes: bytes) != null;
+  }
+
+  @override
+  Future<String?> pickFolder() async => (await FilePicker.pickDirectory())?.toFilePath();
+
+  @override
+  Future<void> openUrl(String url) async {
+    if (isOhos) return Bridge.openUrl(url);
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+}
