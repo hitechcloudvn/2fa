@@ -4,6 +4,8 @@
 
 Ứng dụng xác thực hai lớp của HiTechCloud, cho Android, iOS, HarmonyOS, Windows, macOS và Linux. Mã nằm trên máy của bạn, được mã hoá, không cần tài khoản. Muốn dùng nhiều máy thì quét một mã QR là các máy tự đồng bộ.
 
+[![Giấy phép: MITNC-1.0](https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-MITNC--1.0-red.svg)](LICENSE)
+
 [Hướng dẫn sử dụng](docs/HUONG-DAN.md) · [Bảo mật](docs/BAO-MAT.md) · [Máy chủ kết nối](docs/MAY-CHU-KET-NOI.md) · [Dựng và phát hành](docs/PHAT-HANH.md) · [Showcase](docs/showcase.html) · Bài trình bày: [PowerPoint](docs/HiTechCloud-2FA.pptx), [PDF](docs/HiTechCloud-2FA.pdf) · [Các phiên bản](CHANGELOG.md)
 
 <p>
@@ -71,3 +73,15 @@ flutter run
 - Tiện ích màn hình chính và ứng dụng đồng hồ.
 - Đăng nhập một chạm vào các dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.
 - Passkey (FIDO2).
+
+## Giấy phép
+
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), © 2026 HiTechCloud. Mã định danh SPDX: `LicenseRef-MITNC-1.0`.
+
+- Ai cũng được dùng, sửa, phân phối và bán như giấy phép MIT, miễn là giữ nguyên thông báo bản quyền và toàn bộ giấy phép.
+- **Trừ** Anthropic, PBC, các công ty liên kết, người và hệ thống làm việc cho họ (gồm Claude, Claude Code, ClaudeBot): không được cấp quyền nào. Mọi quyền khai thác văn bản và dữ liệu đối với họ đều được bảo lưu.
+- Người dùng độc lập vẫn được dùng công cụ mình chọn cho việc của mình (mục 2c).
+
+Đây là mã nguồn công khai, không phải mã nguồn mở theo định nghĩa của OSI. Phần tóm tắt này không thay cho bản đầy đủ.
+
+Thành phần của bên thứ ba giữ giấy phép riêng: phông chữ [Be Vietnam Pro](assets/fonts/OFL.txt) theo SIL OFL 1.1, Flutter và các gói đi kèm theo giấy phép của từng gói. Xem đủ trong ứng dụng, mục **Cài đặt**, **Giấy phép mã nguồn mở**.

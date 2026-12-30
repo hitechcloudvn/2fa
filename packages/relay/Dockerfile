@@ -7,6 +7,8 @@ FROM scratch
 COPY --from=build /runtime/ /
 COPY --from=build /server /server
 COPY --from=build --chown=65532:65532 /data /data
+COPY LICENSE /LICENSE
+LABEL org.opencontainers.image.licenses="LicenseRef-MITNC-1.0"
 USER 65532:65532
 ENV PORT=8080 DATA_DIR=/data
 EXPOSE 8080
