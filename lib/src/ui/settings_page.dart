@@ -133,7 +133,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ('${mod}L', l.lockNow),
           ('$mod,', l.settings),
           ('Esc', l.clear),
-          if (hasTray && context.services.settings.tray) (Platform.isMacOS ? '⌥⌘2' : 'Ctrl+Shift+F2', l.hotkeyOpen),
+          if (hasGlobalKey && context.services.settings.tray) (Platform.isMacOS ? '⌥⌘2' : 'Ctrl+Shift+F2', l.hotkeyOpen),
         ])
           ListTile(title: Text(text), trailing: Text(k, style: TextStyle(fontWeight: FontWeight.w600, color: c.colors.primary))),
       ]),

@@ -2,13 +2,21 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'linux_autostart.dart';
+
 /// HarmonyOS NEXT chạy bằng nhánh Flutter-OH, ở đó `Platform.operatingSystem` là `ohos`.
 final isOhos = Platform.operatingSystem == 'ohos';
 final isMobile = Platform.isAndroid || Platform.isIOS || isOhos;
 final isDesktop = !isMobile;
 
-/// Chạy nền được: biểu tượng ở khay của Windows hoặc trên thanh menu của Mac.
-final hasTray = Platform.isWindows || Platform.isMacOS;
+/// Chạy nền được: biểu tượng ở khay của Windows và Linux, hoặc trên thanh menu của Mac.
+final hasTray = Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+
+/// Có phím tắt mở ứng dụng từ bất cứ đâu. Linux thì tự đặt trong cài đặt bàn phím của máy.
+final hasGlobalKey = Platform.isWindows || Platform.isMacOS;
+
+/// Đổi được biểu tượng ứng dụng.
+final hasAppIcons = Platform.isAndroid || Platform.isIOS;
 
 /// Đưa được tài khoản hay dùng ra ngoài ứng dụng trên điện thoại.
 final hasHomeShortcuts = Platform.isAndroid || Platform.isIOS;
@@ -32,7 +40,7 @@ class Bridge {
   /// Chép [text] và báo hệ điều hành đây là dữ liệu nhạy cảm: không hiện nội dung, không lưu vào lịch
   /// sử, không đồng bộ sang máy khác. iOS tự xoá sau [seconds] giây kể cả khi ứng dụng đang ngủ.
   static Future<void> copySecret(String text, int seconds) async {
-    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS || Platform.isWindows) {
+    if (Platform.isAndroid || Platform.isIOS || isDesktop) {
       try {
         return await _channel.invokeMethod('copySecret', {'text': text, 'seconds': seconds});
       } on PlatformException {
@@ -44,7 +52,7 @@ class Bridge {
     await Clipboard.setData(ClipboardData(text: text));
   }
 
-  /// Đưa ứng dụng xuống nền, trở lại ứng dụng trước đó. Android, Windows và macOS.
+  /// Đưa ứng dụng xuống nền, trở lại ứng dụng trước đó. Android và máy tính.
   static Future<void> minimize() => _channel.invokeMethod('minimize');
 
   static Future<void> excludeFromBackup(String path) => _channel.invokeMethod('excludeFromBackup', path);
@@ -86,9 +94,9 @@ class Bridge {
   /// Báo ngắn ở khay, khi không có cửa sổ nào để hiện.
   static Future<void> notice(String text) => _quiet('notice', text);
 
-  /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Ba chuỗi là chữ trong bảng chọn.
-  static Future<void> setTray(bool on, {required String show, required String lock, required String quit}) =>
-      _quiet('setTray', {'on': on, 'show': show, 'lock': lock, 'quit': quit});
+  /// Có khay thì đóng cửa sổ chỉ là ẩn đi. Các chuỗi là chữ trong bảng chọn.
+  static Future<void> setTray(bool on, {required String show, required String scan, required String lock, required String quit}) =>
+      _quiet('setTray', {'on': on, 'show': show, 'scan': scan, 'lock': lock, 'quit': quit});
   static Future<void> showWindow() => _quiet('showWindow');
   static Future<void> quit() => _channel.invokeMethod('quit');
 
@@ -97,16 +105,30 @@ class Bridge {
     if (Platform.isMacOS) await _quiet('keepFolder', path);
   }
 
-  // Các hàm còn lại chỉ có trên Windows.
-
-  /// Ảnh BMP của mọi màn hình, trừ cửa sổ ứng dụng. Null khi không chụp được.
+  /// Ảnh của mọi màn hình, trừ cửa sổ ứng dụng. Null khi không chụp được. Ném [PlatformException] khi hệ điều
+  /// hành hoặc người dùng không cho chụp.
   static Future<Uint8List?> captureScreen() async {
     final b = await _channel.invokeMethod<Uint8List>('captureScreen');
     return b == null || b.isEmpty ? null : b;
   }
 
-  static Future<bool> autostart() async => await _channel.invokeMethod<bool>('autostart') ?? false;
-  static Future<bool> setAutostart(bool on) async => await _channel.invokeMethod<bool>('setAutostart', on) ?? false;
+  /// Khởi động cùng máy. Null là hệ điều hành này không làm được, ví dụ macOS 12.
+  static Future<bool?> autostart() async => Platform.isLinux ? LinuxAutostart().on : _channel.invokeMethod<bool>('autostart');
+  static Future<bool> setAutostart(bool on) async =>
+      Platform.isLinux ? LinuxAutostart().set(on) : await _channel.invokeMethod<bool>('setAutostart', on) ?? false;
+
+  // Phần dưới đây chỉ có trên điện thoại.
+
+  /// Việc hay làm khi nhấn giữ biểu tượng, chỉ có trên iOS. Android khai sẵn ở res/xml/shortcuts.xml.
+  static Future<void> setActions(List<({String link, String title, String icon})> items) async {
+    if (Platform.isIOS) {
+      await _quiet('setActions', [for (final x in items) {'link': x.link, 'title': x.title, 'icon': x.icon}]);
+    }
+  }
+
+  /// Tên biểu tượng ứng dụng đang dùng, xem `appIcons`. Chuỗi rỗng là biểu tượng gốc.
+  static Future<String> appIcon() async => await _channel.invokeMethod<String>('appIcon') ?? '';
+  static Future<void> setAppIcon(String name) => _channel.invokeMethod('setAppIcon', name);
 
   static Future<void> _quiet(String method, [Object? args]) async {
     if (!hasTray && !hasHomeShortcuts) return;
