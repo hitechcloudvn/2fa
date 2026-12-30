@@ -262,7 +262,7 @@ Cách lấy từng mã ở [Kho đám mây](../OAUTH.md). Thiếu mã nào thì 
 | Android | `cd android && ./gradlew :app:testDebugUnitTest` | Tiện ích màn hình chính, lối tắt, NFC |
 | Phân tích tĩnh | `flutter analyze` | Toàn bộ mã Dart |
 
-Mã nguồn khai báo 133 ca trong `test`, 130 ca trong `packages/authcore/test`, 17 ca đi trọn luồng và 10 ca Kotlin. Bluetooth và NFC được kiểm thử bằng thiết bị giả lập trong `test/fake_radio.dart`.
+Mã nguồn khai báo 134 ca trong `test`, 130 ca trong `packages/authcore/test`, 17 ca đi trọn luồng và 10 ca Kotlin. Bluetooth và NFC được kiểm thử bằng thiết bị giả lập trong `test/fake_radio.dart`.
 
 ## CI và phát hành
 
