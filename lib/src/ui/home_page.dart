@@ -13,6 +13,7 @@ import 'account_menu.dart';
 import 'add_flow.dart';
 import 'browser_page.dart';
 import 'check_page.dart';
+import 'backup_page.dart';
 import 'common.dart';
 import 'directory_page.dart';
 import 'edit_page.dart';
@@ -351,6 +352,7 @@ class _HomePageState extends State<HomePage> {
             ]),
           ),
         ),
+      if (all.isNotEmpty) const SliverToBoxAdapter(child: ReminderCard()),
       if (all.isNotEmpty && !s.backup.enabled && !s.settings.hideBackupHint)
         const SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 10), sliver: SliverToBoxAdapter(child: _BackupHint())),
@@ -512,6 +514,9 @@ class _SyncButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: sync,
       builder: (context, _) {
+        if (sync.enabled && sync.paused) {
+          return IconButton(tooltip: l.synPaused, icon: Icon(Icons.pause_circle_outline, color: context.colors.onSurfaceVariant), onPressed: () => context.push(const SyncPage()));
+        }
         if (!sync.enabled) {
           return IconButton(
               tooltip: l.syncOff,

@@ -8,10 +8,13 @@ import '../data/oauth_apps.dart';
 import '../data/sync.dart';
 import '../platform/bridge.dart';
 import '../data/activity.dart';
+import 'backup_page.dart';
 import 'common.dart';
 import 'devices_page.dart';
 import 'history_page.dart';
+import 'kit_page.dart';
 import 'shares_page.dart';
+import 'sync_details_page.dart';
 
 class _Provider {
   const _Provider(this.id, this.name, this.icon, {this.oauth = false});
@@ -38,6 +41,51 @@ const _pairedProviders = [
 (IconData, String) syncProvider(BuildContext context, String id) {
   final p = [..._providers, ..._pairedProviders].firstWhere((p) => p.id == id), l = context.l10n;
   return (p.icon, switch (id) { 'folder' => l.localFolder, 'relay' => l.syncRelay, 'hub' => l.syncHub, _ => p.name });
+}
+
+/// Hỏi thông tin máy chủ [provider]. Có [initial] là đang sửa: ô mật khẩu để trống thì giữ mật khẩu cũ.
+Future<Map<String, Object?>?> askServer(BuildContext context, String provider, {Map<String, Object?>? initial}) =>
+    showDialog<Map<String, Object?>>(
+        context: context, builder: (_) => _ServerDialog(_providers.firstWhere((p) => p.id == provider), initial: initial));
+
+/// Đồng bộ thử với [config], được thì mới lưu lại. Trả về false nếu người dùng bỏ giữa chừng.
+Future<bool> connectSync(BuildContext context, Map<String, Object?> config, String password) async {
+  final s = context.services, l = context.l10n;
+  try {
+    await s.sync.connect(config, password);
+    return true;
+  } on WrongPasswordException {
+    // Nơi lưu đã có dữ liệu từ thiết bị khác, khoá bằng mật khẩu khác.
+    if (!context.mounted) return false;
+    return await askPassword(context, title: l.existingCloudTitle, body: l.existingCloudBody, check: (p) async {
+          try {
+            await s.sync.connect(config, p);
+            return null;
+          } on WrongPasswordException {
+            return l.wrongPassword;
+          } on Exception catch (e) {
+            return '$e';
+          }
+        }) !=
+        null;
+  }
+}
+
+/// Đặt mật khẩu sao lưu mới. Không hỏi mật khẩu cũ, vì đây cũng là lối ra cho người đã quên.
+Future<void> changeBackupPassword(BuildContext context) async {
+  final s = context.services, l = context.l10n;
+  if (!await reauthenticate(context) || !context.mounted) return;
+  final p = await askPassword(context, title: l.changeBackupPassword, body: l.changeBackupPasswordBody, create: true);
+  if (p == null) return;
+  try {
+    await s.sync.changePassword(p);
+    s.backup.remembered();
+    await s.vault.record(Event.backupPassword);
+    await s.backup.run();
+    if (context.mounted) context.toast(l.saved);
+  } on Object catch (e) {
+    if (context.mounted) context.toast(describeError(context, e));
+  }
 }
 
 /// Sao lưu tự động và đồng bộ đám mây.
@@ -100,42 +148,11 @@ class _SyncPageState extends State<SyncPage> {
       });
 
   Future<void> _finish(Map<String, Object?> config, String password) async {
+    if (!await connectSync(context, config, password) || !mounted) return;
     final s = context.services, l = context.l10n;
-    try {
-      await s.sync.connect(config, password);
-    } on WrongPasswordException {
-      // Nơi lưu đã có dữ liệu từ thiết bị khác, khoá bằng mật khẩu khác.
-      if (!mounted) return;
-      final done = await askPassword(context, title: l.existingCloudTitle, body: l.existingCloudBody, check: (p) async {
-        try {
-          await s.sync.connect(config, p);
-          return null;
-        } on WrongPasswordException {
-          return l.wrongPassword;
-        } on Exception catch (e) {
-          return '$e';
-        }
-      });
-      if (done == null) return;
-    }
-    if (!mounted) return;
     final (_, name) = syncProvider(context, config['provider']! as String);
     await s.vault.record(Event.syncOn, name);
     if (mounted) context.toast(l.connected);
-  }
-
-  Future<void> _changePassword() async {
-    final s = context.services, l = context.l10n;
-    if (!await reauthenticate(context) || !mounted) return;
-    final p = await askPassword(context, title: l.changeBackupPassword, body: l.changeBackupPasswordBody, create: true);
-    if (p != null) {
-      await _guard(() async {
-        await s.sync.changePassword(p);
-        await s.vault.record(Event.backupPassword);
-        await s.backup.run();
-        if (mounted) context.toast(l.saved);
-      });
-    }
   }
 
   Future<void> _toggleBackup(bool on) => _guard(() async {
@@ -145,6 +162,7 @@ class _SyncPageState extends State<SyncPage> {
           final p = await _password();
           if (p == null) return;
           await s.sync.changePassword(p);
+          s.backup.remembered();
           await s.backup.run();
         } else if (s.sync.enabled) {
           context.toast(l.backupNeededForSync);
@@ -203,6 +221,18 @@ class _SyncPageState extends State<SyncPage> {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(const HistoryPage())),
                 ListTile(
+                    title: Text(l.bakOptions),
+                    subtitle: Text(l.bakOptionsBody),
+                    leading: const Icon(Icons.tune),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(const BackupOptionsPage())),
+                ListTile(
+                    title: Text(l.kitTitle),
+                    subtitle: Text(l.kitBody),
+                    leading: const Icon(Icons.medical_information_outlined),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(const KitPage())),
+                ListTile(
                     title: Text(l.shares),
                     subtitle: Text(l.sharesBody),
                     leading: const Icon(Icons.extension_outlined),
@@ -210,7 +240,7 @@ class _SyncPageState extends State<SyncPage> {
                     onTap: () async {
                       if (await reauthenticate(context) && context.mounted) await context.push<void>(const SharesPage());
                     }),
-                ListTile(title: Text(l.changeBackupPassword), leading: const Icon(Icons.key_outlined), onTap: _changePassword),
+                ListTile(title: Text(l.changeBackupPassword), leading: const Icon(Icons.key_outlined), onTap: () => _guard(() => changeBackupPassword(context))),
               ],
             ]),
             if (s.sync.enabled)
@@ -221,8 +251,10 @@ class _SyncPageState extends State<SyncPage> {
                   subtitle: Text(switch (s.sync.state) {
                     SyncState.running => l.syncing,
                     SyncState.failed => describeError(context, s.sync.error!),
-                    SyncState.idle => s.sync.lastSync == null ? l.waiting : l.lastSync(formatTime(context, s.sync.lastSync!)),
+                    SyncState.idle => s.sync.paused ? l.synPaused : s.sync.lastSync == null ? l.waiting : l.lastSync(formatTime(context, s.sync.lastSync!)),
                   }),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(const SyncDetailsPage()),
                 ),
                 ListTile(
                     leading: const Icon(Icons.sync),
@@ -293,8 +325,9 @@ const _s3Presets = [
 
 /// Nhập thông tin máy chủ WebDAV hoặc S3.
 class _ServerDialog extends StatefulWidget {
-  const _ServerDialog(this.provider);
+  const _ServerDialog(this.provider, {this.initial});
   final _Provider provider;
+  final Map<String, Object?>? initial;
 
   @override
   State<_ServerDialog> createState() => _ServerDialogState();
@@ -303,6 +336,40 @@ class _ServerDialog extends StatefulWidget {
 class _ServerDialogState extends State<_ServerDialog> {
   final _form = GlobalKey<FormState>();
   final _values = <String, TextEditingController>{};
+  bool _testing = false;
+
+  /// Kết quả lần thử gần nhất: chữ, và có phải lỗi không.
+  (String, bool)? _result;
+
+  Map<String, Object?> get _config => {
+        'provider': widget.provider.id,
+        for (final e in _values.entries)
+          e.key: !_isSecret(e.key) ? e.value.text.trim() : (e.value.text.isEmpty ? (widget.initial?[e.key]) : e.value.text),
+      };
+
+  static bool _isSecret(String key) => key == 'password' || key == 'secretKey';
+
+  Future<void> _test() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() {
+      _testing = true;
+      _result = null;
+    });
+    final l = context.l10n;
+    (String, bool) result;
+    try {
+      result = (await context.services.sync.test(_config) ? l.synTestFound : l.synTestOk, false);
+    } on Object catch (e) {
+      if (!mounted) return;
+      result = (describeError(context, e), true);
+    }
+    if (mounted) {
+      setState(() {
+        _testing = false;
+        _result = result;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -324,15 +391,15 @@ class _ServerDialogState extends State<_ServerDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n, dav = widget.provider.id == 'webdav';
     Widget field(String key, String label, {String? hint, String? help, bool secret = false, bool optional = false, bool url = false}) {
-      final c = _values.putIfAbsent(key, TextEditingController.new);
+      final c = _values.putIfAbsent(key, () => TextEditingController(text: secret ? null : widget.initial?[key] as String?)), keep = secret && widget.initial != null;
       return TextFormField(
         controller: c,
         obscureText: secret,
         autocorrect: false,
         enableSuggestions: false,
         keyboardType: url ? TextInputType.url : null,
-        decoration: InputDecoration(labelText: label, hintText: hint, helperText: help, helperMaxLines: 3),
-        validator: (s) => url ? _checkUrl(s) : (!optional && s!.trim().isEmpty ? l.required : null),
+        decoration: InputDecoration(labelText: label, hintText: hint, helperText: keep ? l.synKeepSecret : help, helperMaxLines: 3),
+        validator: (s) => url ? _checkUrl(s) : (!optional && !keep && s!.trim().isEmpty ? l.required : null),
       );
     }
 
@@ -369,6 +436,15 @@ class _ServerDialogState extends State<_ServerDialog> {
                 field('region', l.regionOptional, hint: 'us-east-1', optional: true),
                 field('prefix', l.prefixOptional, optional: true),
               ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                    onPressed: _testing ? null : _test,
+                    icon: _testing ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.network_check, size: 18),
+                    label: Text(l.synTest)),
+              ),
+              if (_result case (final text, final bad))
+                Align(alignment: AlignmentDirectional.centerStart, child: Text(text, style: TextStyle(color: bad ? context.colors.error : context.colors.primary))),
             ]),
           ),
         ),
@@ -378,13 +454,9 @@ class _ServerDialogState extends State<_ServerDialog> {
         FilledButton(
           onPressed: () {
             if (!_form.currentState!.validate()) return;
-            Navigator.pop(context, <String, Object?>{
-              'provider': widget.provider.id,
-              for (final e in _values.entries)
-                e.key: e.key.toLowerCase().contains('pass') || e.key == 'secretKey' ? e.value.text : e.value.text.trim(),
-            });
+            Navigator.pop(context, _config);
           },
-          child: Text(l.connect),
+          child: Text(widget.initial == null ? l.connect : l.save),
         ),
       ],
     );
