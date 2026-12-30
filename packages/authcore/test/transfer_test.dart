@@ -240,7 +240,8 @@ void main() {
   test('mức suy khoá mạnh hơn cho tệp sao lưu vẫn nằm trong giới hạn của bản 1.x', () async {
     final k = Kdf.strong();
     // Các số này là trần của Kdf.fromJson từ bản 1.0 tới 1.5.0. Vượt qua là bản cũ không mở được bản sao lưu.
-    expect(k.memory <= 131072 && k.iterations <= 4 && k.lanes <= 4, isTrue);
+    expect(k.memory <= 131072 && k.iterations <= 4, isTrue);
+    expect(k.lanes, 1, reason: 'bản cũ có thể sập khi mở tệp nhiều làn');
     expect(k.memory * k.iterations, greaterThan(Kdf.fresh().memory * Kdf.fresh().iterations));
     final b = await BackupEnvelope.encrypt([acc('A')], await DerivedKey.create(pw, k));
     expect((await BackupEnvelope.decrypt(b, pw)).$1.single.issuer, 'A');

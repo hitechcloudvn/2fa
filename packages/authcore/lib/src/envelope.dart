@@ -21,10 +21,11 @@ class Kdf {
   /// 64 MiB, 2 vòng: gấp hơn ba lần mức tối thiểu OWASP khuyến nghị (19 MiB, 2 vòng).
   factory Kdf.fresh() => Kdf(salt: randomBytes(16));
 
-  /// Cho tệp sao lưu và tệp xuất, thứ nằm ngoài máy và có thể bị dò mật khẩu mãi mãi: 64 MiB, 3 vòng, 4 làn, đúng mức RFC
-  /// 9106 khuyên dùng cho máy ít bộ nhớ. Tham số ghi trong tệp và nằm trong giới hạn [Kdf.fromJson] của mọi bản đã phát
-  /// hành (131072 KiB, 4 vòng, 4 làn), nên bản cũ vẫn mở được. Mở kho và đồng bộ giữ mức thường vì người dùng phải chờ.
-  factory Kdf.strong() => Kdf(salt: randomBytes(16), iterations: 3, lanes: 4);
+  /// Cho tệp sao lưu và tệp xuất, thứ nằm ngoài máy và có thể bị dò mật khẩu mãi mãi: 64 MiB, 3 vòng, đúng bộ nhớ và số
+  /// vòng RFC 9106 khuyên dùng cho máy ít bộ nhớ. Tham số ghi trong tệp và nằm trong giới hạn [Kdf.fromJson] của mọi bản
+  /// đã phát hành (131072 KiB, 4 vòng, 4 làn). Chỉ dùng một làn, vì bản 1.5.0 trở về trước có thể sập khi mở tệp nhiều làn,
+  /// xem [argon2id]. Mở kho và đồng bộ giữ mức thường vì người dùng phải chờ.
+  factory Kdf.strong() => Kdf(salt: randomBytes(16), iterations: 3);
 
   final Uint8List salt;
 
