@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "Điền mã 2FA vào trang này"
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "theme": {
+    "message": "Giao diện"
+  },
+  "themeLight": {
+    "message": "Sáng"
+  },
+  "themeDark": {
+    "message": "Tối"
+  },
+  "shortcuts": {
+    "message": "Phím tắt"
+  },
+  "disconnect": {
+    "message": "Ngắt kết nối"
+  },
+  "notConnected": {
+    "message": "Chưa kết nối"
+  },
+  "themeAuto": {
+    "message": "Theo máy"
+  },
+  "bigText": {
+    "message": "Chữ to hơn"
+  },
+  "submit": {
+    "message": "Bấm gửi luôn sau khi điền mã"
+  },
+  "submitBody": {
+    "message": "Tắt đi nếu trang cần bạn chọn thêm gì đó trước khi gửi."
+  },
+  "changeShortcuts": {
+    "message": "Đổi phím tắt"
+  },
+  "openPopup": {
+    "message": "Mở bảng của tiện ích"
+  },
+  "app": {
+    "message": "Ứng dụng trên máy này"
+  },
+  "connected": {
+    "message": "Đã kết nối"
+  },
+  "forget": {
+    "message": "Quên lựa chọn cho trang này"
+  },
+  "expired": {
+    "message": "Mã đã hết hạn."
   }
 }

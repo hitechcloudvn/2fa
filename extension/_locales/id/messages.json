@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "Isi kode 2FA di halaman ini"
+  },
+  "settings": {
+    "message": "Setelan"
+  },
+  "theme": {
+    "message": "Tema"
+  },
+  "themeLight": {
+    "message": "Terang"
+  },
+  "themeDark": {
+    "message": "Gelap"
+  },
+  "shortcuts": {
+    "message": "Pintasan keyboard"
+  },
+  "disconnect": {
+    "message": "Putuskan koneksi"
+  },
+  "notConnected": {
+    "message": "Belum terhubung"
+  },
+  "themeAuto": {
+    "message": "Ikuti sistem"
+  },
+  "bigText": {
+    "message": "Teks lebih besar"
+  },
+  "submit": {
+    "message": "Langsung kirim setelah kode diisi"
+  },
+  "submitBody": {
+    "message": "Matikan jika situs meminta pilihan lain sebelum dikirim."
+  },
+  "changeShortcuts": {
+    "message": "Ubah pintasan"
+  },
+  "openPopup": {
+    "message": "Buka ekstensi"
+  },
+  "app": {
+    "message": "Aplikasi di komputer ini"
+  },
+  "connected": {
+    "message": "Terhubung"
+  },
+  "forget": {
+    "message": "Lupakan pilihan untuk situs ini"
+  },
+  "expired": {
+    "message": "Kode sudah kedaluwarsa."
   }
 }

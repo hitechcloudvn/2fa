@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "Bu sayfaya 2FA kodunu doldur"
+  },
+  "settings": {
+    "message": "Ayarlar"
+  },
+  "theme": {
+    "message": "Tema"
+  },
+  "themeLight": {
+    "message": "Açık"
+  },
+  "themeDark": {
+    "message": "Koyu"
+  },
+  "shortcuts": {
+    "message": "Klavye kısayolları"
+  },
+  "disconnect": {
+    "message": "Bağlantıyı kes"
+  },
+  "notConnected": {
+    "message": "Henüz bağlı değil"
+  },
+  "themeAuto": {
+    "message": "Sistemle aynı"
+  },
+  "bigText": {
+    "message": "Daha büyük yazı"
+  },
+  "submit": {
+    "message": "Kodu doldurduktan sonra hemen gönder"
+  },
+  "submitBody": {
+    "message": "Site göndermeden önce başka bir seçim istiyorsa kapatın."
+  },
+  "changeShortcuts": {
+    "message": "Kısayolları değiştir"
+  },
+  "openPopup": {
+    "message": "Uzantıyı aç"
+  },
+  "app": {
+    "message": "Bu bilgisayardaki uygulama"
+  },
+  "connected": {
+    "message": "Bağlı"
+  },
+  "forget": {
+    "message": "Bu site için seçimi unut"
+  },
+  "expired": {
+    "message": "Kodun süresi doldu."
   }
 }

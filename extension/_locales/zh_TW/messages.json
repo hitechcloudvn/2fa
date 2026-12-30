@@ -70,5 +70,56 @@
   },
   "quickFill": {
     "message": "在此頁面填入 2FA 驗證碼"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "theme": {
+    "message": "主題"
+  },
+  "themeLight": {
+    "message": "淺色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "shortcuts": {
+    "message": "鍵盤快速鍵"
+  },
+  "disconnect": {
+    "message": "中斷連接"
+  },
+  "notConnected": {
+    "message": "尚未連線"
+  },
+  "themeAuto": {
+    "message": "跟隨系統"
+  },
+  "bigText": {
+    "message": "放大文字"
+  },
+  "submit": {
+    "message": "填入驗證碼後立即送出"
+  },
+  "submitBody": {
+    "message": "如果網站在送出前還需要您做其他選擇，請關閉此項。"
+  },
+  "changeShortcuts": {
+    "message": "變更快速鍵"
+  },
+  "openPopup": {
+    "message": "開啟擴充功能"
+  },
+  "app": {
+    "message": "這部電腦上的應用程式"
+  },
+  "connected": {
+    "message": "已連線"
+  },
+  "forget": {
+    "message": "忘記此網站的選擇"
+  },
+  "expired": {
+    "message": "驗證碼已過期。"
   }
 }
