@@ -10,7 +10,7 @@ Future<String?> decodeQrImage(Uint8List bytes) => Isolate.run(() {
       final img.Image? source;
       try {
         source = img.decodeImage(bytes);
-      } on Exception {
+      } on Object {
         return null;
       }
       if (source == null) return null;
@@ -45,7 +45,8 @@ String? _decode(img.Image im) {
         return QRCodeReader()
             .decode(BinaryBitmap(b), hints: DecodeHints()..put(DecodeHintType.tryHarder))
             .text;
-      } on Exception {
+      } on Object {
+        // Mã bị che một phần làm thư viện ném cả ArgumentError, không chỉ Exception.
         continue;
       }
     }

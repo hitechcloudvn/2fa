@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:authcore/authcore.dart';
 import 'package:flutter/gestures.dart';
@@ -18,7 +19,9 @@ import 'package:hitechcloud_2fa/src/platform/qr_image.dart';
 import 'package:hitechcloud_2fa/src/ui/common.dart';
 import 'package:hitechcloud_2fa/src/ui/edit_page.dart';
 import 'package:hitechcloud_2fa/src/ui/home_page.dart';
+import 'package:image/image.dart' as img;
 
+import 'browser_test.dart' show qrPng;
 import 'fake_device.dart';
 
 Account acc(String issuer, [int seed = 1, OtpType type = OtpType.totp]) =>
@@ -153,6 +156,15 @@ void main() {
       expect(await makeIcon(Uint8List.fromList(head)), isNull);
     }
     expect(iconBytes('png:@@'), isNull);
+  });
+
+  test('mã QR dày bị che một phần báo là không thấy mã, không im lặng', () async {
+    final im = img.decodePng(await qrPng('x' * 400))!.convert(numChannels: 3), r = Random(159);
+    for (var k = 0; k < 8; k++) {
+      final x = r.nextInt(im.width), y = r.nextInt(im.height), w = r.nextInt(im.width ~/ 6), v = r.nextBool() ? 0 : 255;
+      img.fillRect(im, x1: x, y1: y, x2: x + w, y2: y + w, color: img.ColorRgb8(v, v, v));
+    }
+    expect(await decodeQrImage(img.encodePng(im)), isNull);
   });
 
   group('giao diện', () {
