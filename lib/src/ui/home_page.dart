@@ -11,6 +11,7 @@ import '../platform/bridge.dart';
 import 'account_card.dart';
 import 'account_menu.dart';
 import 'add_flow.dart';
+import 'art.dart';
 import 'browser_page.dart';
 import 'check_page.dart';
 import 'common.dart';
@@ -359,7 +360,10 @@ class _HomePageState extends State<HomePage> {
       else if (list.isEmpty)
         SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text(l.noMatch, style: TextStyle(color: context.colors.onSurfaceVariant))))
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 14, children: [
+              const Art(ArtKind.search, size: 156),
+              Text(l.noMatch, textAlign: TextAlign.center, style: TextStyle(color: context.colors.onSurfaceVariant)),
+            ]))
       else ...[
         for (final (title, group) in groups) ...[
           if (title != null)
@@ -677,8 +681,8 @@ class _Empty extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Image.asset('assets/mark.png', height: 96),
-            const SizedBox(height: 20),
+            const Art(ArtKind.empty),
+            const SizedBox(height: 16),
             Text(l.emptyTitle, textAlign: TextAlign.center, style: context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(l.emptyBody, textAlign: TextAlign.center, style: TextStyle(color: context.colors.onSurfaceVariant)),

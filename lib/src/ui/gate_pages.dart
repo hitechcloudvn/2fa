@@ -10,15 +10,17 @@ import '../data/backup.dart';
 import '../data/activity.dart';
 import '../data/settings.dart';
 import '../data/vault.dart';
+import 'art.dart';
 import 'common.dart';
 import 'devices_page.dart';
 import 'shares_page.dart';
 
 /// Khung chung cho màn hình chào và màn hình khoá.
 class _Gate extends StatelessWidget {
-  const _Gate({required this.title, required this.body, required this.children});
+  const _Gate({required this.title, required this.body, required this.children, this.art});
   final String title, body;
   final List<Widget> children;
+  final ArtKind? art;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -38,7 +40,7 @@ class _Gate extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 380),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Image.asset('assets/mark.png', height: 104),
+                  art == null ? Image.asset('assets/mark.png', height: 104) : Center(child: Art(art!, size: 196)),
                   const SizedBox(height: 22),
                   Text(title, textAlign: TextAlign.center, style: context.texts.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
@@ -152,6 +154,7 @@ class _WelcomePageState extends State<WelcomePage> {
     final l = context.l10n, v = context.services.vault;
     final failed = v.status == VaultStatus.failed, lost = v.status == VaultStatus.lost || failed;
     return _Gate(
+      art: lost ? null : ArtKind.welcome,
       title: failed ? l.failedTitle : (lost ? l.lostTitle : 'HiTechCloud 2FA'),
       body: failed ? l.failedBody(describeError(context, v.error!)) : (lost ? l.lostBody : l.welcomeShort),
       children: [
@@ -296,7 +299,7 @@ class _LockPageState extends State<LockPage> {
   Widget build(BuildContext context) {
     final v = context.services.vault, l = context.l10n, wait = context.services.settings.retryIn;
     final error = wait > Duration.zero ? l.retryIn(formatWait(wait)) : _error;
-    return _Gate(title: l.locked, body: l.lockedBody, children: [
+    return _Gate(art: ArtKind.lock, title: l.locked, body: l.lockedBody, children: [
       if (v.hasPassword) ...[
         PasswordField(controller: _password, label: l.password, error: error, autofocus: !v.deviceAuth, onSubmitted: (_) => _submit()),
         const SizedBox(height: 14),
