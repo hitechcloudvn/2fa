@@ -18,9 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/flutter
+      # Tải gói của lõi trước, vì flutter analyze soát cả thư mục packages/.
+      - run: cd packages/authcore && dart pub get
       - run: flutter analyze
       - run: flutter test test
-      - run: cd packages/authcore && dart pub get && dart test
+      - run: cd packages/authcore && dart test
       - name: Đồng bộ với máy chủ WebDAV và S3 thật
         run: |
           curl -fsSL --retry 5 -o "$RUNNER_TEMP/r.zip" https://downloads.rclone.org/v1.71.0/rclone-v1.71.0-linux-amd64.zip
@@ -51,6 +53,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: ./.github/actions/flutter
+      - name: Bản phát hành phải ký bằng khoá phát hành
+        if: startsWith(github.ref, 'refs/tags/') && env.KEYSTORE == ''
+        run: |
+          echo "::error::Chưa khai báo HTC_KEYSTORE_BASE64. APK ký bằng khoá gỡ lỗi không cập nhật đè lên được bản ký thật."
+          exit 1
       - name: Khoá ký phát hành, nếu kho mã đã khai báo
         if: env.KEYSTORE != ''
         run: |
@@ -65,7 +72,7 @@ jobs:
           HTC_KEY_PASSWORD: ${{ secrets.HTC_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: android
+          name: ${{ env.KEYSTORE != '' && 'android' || 'android-ky-thu' }}
           path: |
             build/app/outputs/flutter-apk/*-release.apk
             build/app/outputs/bundle/release/*.aab
@@ -94,3 +101,24 @@ jobs:
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app hitechcloud-2fa-ios-unsigned.zip
       - uses: actions/upload-artifact@v4
         with: { name: apple, path: "*.zip" }
+  release:
+    name: Bản nháp trên trang Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, linux, android, windows, apple]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: tai-ve }
+      - name: Gom tệp, tính mã SHA-256
+        run: |
+          mkdir phat-hanh
+          (cd tai-ve/windows && zip -qr ../../phat-hanh/hitechcloud-2fa-windows-x64.zip .)
+          find tai-ve/linux tai-ve/android tai-ve/apple -type f -exec cp {} phat-hanh/ \;
+          (cd phat-hanh && sha256sum * > SHA256SUMS)
+      # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
+      - run: gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft --title "HiTechCloud 2FA $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
