@@ -42,6 +42,20 @@ h1{font-size:22px}svg{width:260px;height:260px}code{font:16px/1.7 ui-monospace,C
 ''';
 }
 
+/// Trang in riêng mã dự phòng của một tài khoản. Không có khoá, nên mất tờ giấy không lộ mã theo giờ.
+String buildRecoverySheet(Account a, {required String title, required String help}) {
+  final e = const HtmlEscape().convert;
+  return '''<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width"><title>${e(title)}</title><style>
+body{font:15px/1.5 system-ui,sans-serif;color:#131a26;max-width:620px;margin:40px auto;padding:0 20px}
+h1{font-size:21px;margin:0}p{color:#4a5568}ul{list-style:none;padding:0;columns:2;column-gap:28px}
+li{font:17px/2.1 ui-monospace,Consolas,monospace;break-inside:avoid;overflow-wrap:anywhere}li::before{content:"\\2610\\a0\\a0"}
+</style></head><body><h1>${e(a.title)} · ${e(title)}</h1><p>${a.name == a.title ? '' : '${e(a.name)}<br>'}${e(help)}</p>
+<ul>${[for (final r in a.recovery) if (!r.used) '<li>${e(r.code)}</li>'].join()}</ul></body></html>
+''';
+}
+
 String _svg(String data) {
   final qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.M)), n = qr.moduleCount;
   final path = StringBuffer();
