@@ -40,7 +40,8 @@ String base32Encode(List<int> bytes) {
 }
 
 Uint8List hexDecode(String hex) {
-  if (hex.length.isOdd) throw FormatException(tr('Khoá hex không hợp lệ', 'Invalid hex key'));
+  // int.parse nhận cả "-1" và "+a" nên phải soát chữ trước.
+  if (!RegExp(r'^([0-9a-fA-F]{2})*$').hasMatch(hex)) throw FormatException(tr('Khoá hex không hợp lệ', 'Invalid hex key'));
   return Uint8List.fromList([
     for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
   ]);
