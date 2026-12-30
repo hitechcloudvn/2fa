@@ -26,6 +26,7 @@ class BackupService {
   /// Lỗi của lần sao lưu gần nhất, null nếu lần đó thành công.
   final error = ValueNotifier<Object?>(null);
   int _seen = 0;
+  bool _opened = false;
   Timer? _timer;
   DerivedKey? _derived;
 
@@ -66,9 +67,14 @@ class BackupService {
     if (vault.status != VaultStatus.unlocked) {
       _timer?.cancel();
       _derived = null;
+      _opened = false;
       return;
     }
-    if (!enabled || vault.revision == _seen) return;
+    final opened = !_opened;
+    _opened = true;
+    if (!enabled) return;
+    // Vừa mở khoá: lần trước có thể khoá hoặc tắt trước khi kịp sao lưu, hoặc sao lưu bị lỗi, nên soát theo mốc sửa.
+    if (vault.revision == _seen && !(opened && vault.everything.any((a) => a.updatedAt > settings.lastBackup))) return;
     _seen = vault.revision;
     _timer?.cancel();
     _timer = Timer(const Duration(seconds: 3), () => unawaited(_quietly()));
@@ -112,7 +118,9 @@ class BackupService {
     settings.lastBackup = now.millisecondsSinceEpoch;
     // Tệp không mang dấu là của bản trước 1.5.0.
     final own = RegExp('^hitechcloud-2fa-\\d{8}(-$mark)?\\.htc2fa\$');
-    for (final old in [for (final f in await list(folder)) if (own.hasMatch(p.basename(f.path))) f].skip(keep)) {
+    // Bản vừa ghi luôn được giữ, kể cả khi đồng hồ từng chạy sai và để lại các bản mang ngày tương lai.
+    bool extra(File f) => own.hasMatch(p.basename(f.path)) && p.basename(f.path) != p.basename(file.path);
+    for (final old in (await list(folder)).where(extra).skip(keep - 1)) {
       await old.delete();
     }
     return file;
