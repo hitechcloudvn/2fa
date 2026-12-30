@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 trở xuống. Chỉ sao lưu các tệp đã mã hoá bằng mật khẩu của người dùng. -->
+<full-backup-content>
+    <include domain="file" path="backups/" />
+</full-backup-content>

@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "HiTechCloud 2FA" },
+    { "name": "EntryAbility_desc", "value": "Mã xác thực hai lớp" },
+    { "name": "EntryAbility_label", "value": "HiTechCloud 2FA" }
+  ]
+}

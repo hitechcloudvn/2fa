@@ -1,0 +1,73 @@
+import java.util.Base64
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    // Plugin của Flutter phải đứng sau plugin của Android và Kotlin.
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Các giá trị --dart-define, Flutter truyền sang dạng Base64 cách nhau bằng dấu phẩy.
+val dartDefines: Map<String, String> = (findProperty("dart-defines") as String? ?: "")
+    .split(",").filter { it.isNotEmpty() }
+    .associate { String(Base64.getDecoder().decode(it)).run { substringBefore("=") to substringAfter("=") } }
+
+// Khoá ký phát hành: tệp android/key.properties, hoặc biến môi trường trên máy dựng tự động.
+val keyProperties = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun signing(name: String, env: String): String? = keyProperties.getProperty(name) ?: System.getenv(env)?.ifEmpty { null }
+val keystore = signing("storeFile", "HTC_KEYSTORE")
+
+android {
+    namespace = "vn.hitechcloud.authenticator"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "vn.hitechcloud.authenticator"
+        minSdk = maxOf(24, flutter.minSdkVersion)
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+
+        // Google quy định địa chỉ trả về là mã ứng dụng viết ngược; Dropbox là db-<khoá>.
+        val google = dartDefines["GOOGLE_CLIENT_ID_ANDROID"].orEmpty()
+        val dropbox = dartDefines["DROPBOX_APP_KEY"].orEmpty()
+        manifestPlaceholders["googleScheme"] =
+            if (google.isEmpty()) "vn.hitechcloud.authenticator.google" else google.split(".").reversed().joinToString(".")
+        manifestPlaceholders["dropboxScheme"] =
+            if (dropbox.isEmpty()) "vn.hitechcloud.authenticator.dropbox" else "db-$dropbox"
+    }
+
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = signing("storePassword", "HTC_KEYSTORE_PASSWORD")
+            keyAlias = signing("keyAlias", "HTC_KEY_ALIAS")
+            keyPassword = signing("keyPassword", "HTC_KEY_PASSWORD") ?: storePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            // Không có khoá phát hành thì ký bằng khoá gỡ lỗi, chỉ để cài thử.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}
