@@ -103,7 +103,15 @@ class Account {
       digits == o.digits &&
       period == o.period &&
       pin == o.pin &&
-      base64.encode(secret) == base64.encode(o.secret);
+      _sameBytes(secret, o.secret);
+
+  static bool _sameBytes(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   Account copyWith({
     String? id,

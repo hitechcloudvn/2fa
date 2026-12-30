@@ -156,17 +156,23 @@ class _HomePageState extends State<HomePage> {
     if (await trashWithUndo(context, _chosen) && mounted) setState(_picked.clear);
   }
 
+  /// Tên và phần để tìm, đã bỏ dấu. Nhớ theo từng bản tài khoản: danh sách dựng lại sau mỗi lần chép mã, bỏ dấu lại cả
+  /// nghìn tài khoản thì khựng thấy rõ.
+  static final _folded = Expando<(String, String)>();
+  static (String, String) _fold(Account a) =>
+      _folded[a] ??= (foldText(a.title), foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}'));
+
   List<Account> _visible(List<Account> all, Settings s) {
-    final words = foldText(_query.text).split(' ').where((w) => w.isNotEmpty);
+    final words = foldText(_query.text).split(' ').where((w) => w.isNotEmpty).toList();
     final list = [
       for (final a in all)
         if (!a.hidden && (_tag == null || a.tags.contains(_tag)) &&
-            words.every(foldText('${a.issuer} ${a.name} ${a.note} ${a.tags.join(' ')}').contains))
+            words.every(_fold(a).$2.contains))
           a
     ];
     int by(Account a, Account b) => switch (s.sort) {
           SortMode.manual => a.order.compareTo(b.order),
-          SortMode.name => foldText(a.title).compareTo(foldText(b.title)),
+          SortMode.name => _fold(a).$1.compareTo(_fold(b).$1),
           SortMode.recent => b.lastUsed.compareTo(a.lastUsed),
           SortMode.mostUsed => b.usageCount.compareTo(a.usageCount),
         };
@@ -301,7 +307,7 @@ class _HomePageState extends State<HomePage> {
     final now = clockOf(s.settings);
     // Thẻ gọn chỉ một hàng nên cần rộng hơn mới chia cột.
     final cardWidth = s.settings.compact ? 440 : 400, gap = s.settings.compact ? 8.0 : 12.0;
-    _picked.removeWhere((id) => !all.any((a) => a.id == id));
+    if (_picked.isNotEmpty) _picked.retainAll({for (final a in all) a.id});
     return CustomScrollView(slivers: [
       // Luôn ở trên cùng, để thao tác chọn nhiều và ô tìm kiếm không trôi mất khi cuộn.
       PinnedHeaderSliver(
@@ -426,8 +432,8 @@ class _SearchBar extends StatelessWidget {
     return Material(
       color: c.surfaceContainerLow,
       shape: StadiumBorder(side: BorderSide(color: c.outlineVariant)),
-      child: SizedBox(
-        height: 54,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
         child: Row(children: [
           const SizedBox(width: 6),
           if (showMenu)
@@ -475,8 +481,8 @@ class _PickBar extends StatelessWidget {
     return Material(
       color: Color.alphaBlend(c.primary.withValues(alpha: .12), c.surfaceContainerLow),
       shape: StadiumBorder(side: BorderSide(color: c.primary.withValues(alpha: .35))),
-      child: SizedBox(
-        height: 54,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
         child: Row(children: [
           const SizedBox(width: 6),
           IconButton(tooltip: l.close, icon: const Icon(Icons.close), onPressed: onClose),
