@@ -254,7 +254,7 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBinding
       if (left >= _lockAfter && _vault.hasLock) {
         unawaited(_vault.lock());
       } else if (left > const Duration(minutes: 1)) {
-        unawaited(_sync.run());
+        unawaited(_sync.auto());
       }
     }
   }

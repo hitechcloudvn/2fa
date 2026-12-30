@@ -35,7 +35,9 @@ class Settings extends ChangeNotifier {
     notifyListeners();
     final text = jsonEncode(_m);
     _writing = _writing
-        .then((_) => _file.writeAsString(text, flush: true))
+        // Ghi ra tệp tạm trước: mất điện giữa chừng không được làm mất thư mục sao lưu và các tuỳ chọn khác.
+        .then((_) => File('${_file.path}.tmp').writeAsString(text, flush: true))
+        .then((f) => f.rename(_file.path))
         .then((_) {}, onError: (Object e) => debugPrint('Không lưu được tuỳ chọn: $e'));
   }
 
@@ -128,6 +130,39 @@ class Settings extends ChangeNotifier {
   /// Thư mục sao lưu tự chọn trên máy tính. Null là thư mục riêng của ứng dụng.
   String? get backupFolder => _get<String?>('backupFolder', null);
   set backupFolder(String? v) => _set('backupFolder', v);
+
+  /// Thư mục thứ hai, nhận cùng một bản. Null là không dùng.
+  String? get backupFolder2 => _get<String?>('backupFolder2', null);
+  set backupFolder2(String? v) => _set('backupFolder2', v);
+
+  int get lastBackup2 => _get('lastBackup2', 0);
+  set lastBackup2(int v) => _set('lastBackup2', v);
+
+  /// Số bản sao lưu tự động được giữ.
+  int get backupKeep => _get('backupKeep', 10);
+  set backupKeep(int v) => _set('backupKeep', v);
+
+  /// Số ngày giữa hai lần tự sao lưu. 0 là mỗi khi có thay đổi.
+  int get backupDays => _get('backupDays', 0);
+  set backupDays(int v) => _set('backupDays', v);
+
+  /// Số ngày trước khi nhắc xuất lại bản sao ra nơi khác. 0 là không nhắc.
+  int get copyRemind => _get('copyRemind', 90);
+  set copyRemind(int v) => _set('copyRemind', v);
+
+  /// Số ngày giữa hai lần hỏi còn nhớ mật khẩu sao lưu không. 0 là không hỏi.
+  int get passwordRemind => _get('passwordRemind', 90);
+  set passwordRemind(int v) => _set('passwordRemind', v);
+
+  /// Lần cuối người dùng gõ đúng mật khẩu sao lưu.
+  int get passwordKnown => _get('passwordKnown', 0);
+  set passwordKnown(int v) => _set('passwordKnown', v);
+
+  /// Mốc để đếm ngày nhắc khi chưa từng xuất tệp, và mốc hoãn khi bấm Để sau.
+  int get remindFrom => _get('remindFrom', 0);
+  set remindFrom(int v) => _set('remindFrom', v);
+  int get remindSnooze => _get('remindSnooze', 0);
+  set remindSnooze(int v) => _set('remindSnooze', v);
 
   /// Số lần nhập sai mật khẩu liên tiếp. Lưu lại để tắt mở ứng dụng không xoá được.
   int get failures => _get('failures', 0);
