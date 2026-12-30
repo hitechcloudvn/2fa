@@ -17,8 +17,19 @@ class MigrationBatch {
 
 bool isMigrationUri(String text) => text.trim().toLowerCase().startsWith('otpauth-migration://');
 
-/// Đọc `otpauth-migration://offline?data=...`.
+/// Đọc `otpauth-migration://offline?data=...`. Mọi kiểu dữ liệu hỏng đều ra [FormatException], vì mã QR là của người lạ.
 MigrationBatch parseMigration(String text) {
+  try {
+    return _parseMigration(text);
+  } on TypeError {
+    // Trường có số hiệu đúng mà sai kiểu.
+    throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
+  } on ArgumentError {
+    throw FormatException(tr('Dữ liệu bị hỏng', 'The data is corrupted'));
+  }
+}
+
+MigrationBatch _parseMigration(String text) {
   final raw = Uri.parse(text.trim()).query.split('&').firstWhere(
       (p) => p.startsWith('data='),
       orElse: () => throw FormatException(tr('Mã chuyển tài khoản thiếu dữ liệu', 'The transfer code has no data')));
