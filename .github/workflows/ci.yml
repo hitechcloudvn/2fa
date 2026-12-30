@@ -133,8 +133,15 @@ jobs:
           fi
           (cd phat-hanh && sha256sum * > SHA256SUMS)
       # Để ở dạng nháp: người phát hành xem lại rồi mới công bố.
-      # Thẻ sinh ra khi công bố một bản nháp soạn từ trước thì giữ nguyên bản đó.
+      # Nếu người phát hành đã tạo bản này trên web thì chỉ bổ sung tệp và ghi chú còn thiếu, không ghi đè.
       - run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" phat-hanh/* --draft $LOAI --title "HiTechCloud 2FA ${GITHUB_REF_NAME#v}" --notes-file ghi-chu.md
+          elif [ "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')" = 0 ]; then
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file ghi-chu.md
+            fi
+            gh release upload "$GITHUB_REF_NAME" phat-hanh/*
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

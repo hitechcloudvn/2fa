@@ -63,6 +63,8 @@ Chưa có khoá thì APK ký bằng khoá thử, tên tệp có chữ `ky-thu`. 
 3. Gắn thẻ `v` cùng số phiên bản rồi đẩy lên. GitHub Actions kiểm thử, dựng, tính `SHA256SUMS` và soạn **bản nháp** ở trang Releases.
 4. Xem lại bản nháp rồi công bố.
 
+Không có máy để gắn thẻ thì tạo bản phát hành ngay trên trang Releases, đặt tên thẻ mới và để trống phần ghi chú. GitHub Actions sẽ tự gắn tệp và ghi chú vào sau khi dựng xong.
+
 Bản dựng không có khoá ký Android tự được đánh dấu là bản thử nghiệm.
 
 ## Còn phải có để lên các chợ
