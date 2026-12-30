@@ -18,6 +18,7 @@ import 'directory_page.dart';
 import 'edit_page.dart';
 import 'export_page.dart';
 import 'health_page.dart';
+import 'key_tools_page.dart';
 import 'import_page.dart';
 import 'reorder_page.dart';
 import 'service_icon.dart';
@@ -25,6 +26,7 @@ import 'hidden_page.dart';
 import 'devices_page.dart';
 import 'password_page.dart';
 import 'settings_page.dart';
+import 'stats_page.dart';
 import 'sync_page.dart';
 import 'tags_page.dart';
 import 'trash_page.dart';
@@ -622,6 +624,8 @@ class _Menu extends StatelessWidget {
         item(Icons.verified_user_outlined, l.health, () => context.push(const HealthPage())),
         item(Icons.fact_check_outlined, l.checkCode, () => context.push(const CheckPage())),
         item(Icons.password, l.passwordMaker, () => context.push(const PasswordPage())),
+        item(Icons.qr_code_2, l.ctKeyTools, () => context.push(const KeyToolsPage())),
+        item(Icons.bar_chart, l.ctStats, () => context.push(const StatsPage())),
         item(Icons.visibility_off_outlined, l.hiddenAccounts, () async {
           if (await reauthenticate(context) && context.mounted) await context.push<void>(const HiddenPage());
         }),
