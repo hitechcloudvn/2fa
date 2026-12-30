@@ -9,7 +9,10 @@ import '../otpauth_uri.dart';
 import 'csv.dart';
 import 'encrypted.dart';
 import 'json_formats.dart';
+import 'keepass.dart';
+import 'managers.dart';
 import 'sqlite_formats.dart';
+import 'zip.dart';
 
 /// Tệp được khoá bằng mật khẩu và người gọi chưa truyền mật khẩu.
 class PasswordRequired implements Exception {
@@ -56,6 +59,11 @@ Future<ImportResult> importBytes(Uint8List bytes, {String? password}) async {
   if (looksLikeAndOtpEncrypted(bytes)) {
     return importAndOtp(jsonDecode(await openAndOtp(bytes, _need(password, 'andOTP'))) as List);
   }
+  if (looksLikeStratumEncrypted(bytes)) {
+    return importStratum(jsonDecode(await openStratum(bytes, _need(password, 'Stratum'))) as Map);
+  }
+  if (looksLikeKdbx(bytes)) return openKdbx(bytes, _need(password, 'KeePass'));
+  if (looksLikeZip(bytes)) return _importZip(bytes, password);
   final String text;
   try {
     text = utf8.decode(bytes).replaceFirst('\uFEFF', '').trim();
@@ -63,6 +71,27 @@ Future<ImportResult> importBytes(Uint8List bytes, {String? password}) async {
     throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
   }
   return importText(text, password: password);
+}
+
+/// Tệp ZIP của trình quản lý mật khẩu: đọc các tệp dữ liệu bên trong, bỏ qua ảnh và tệp đính kèm.
+Future<ImportResult> _importZip(Uint8List bytes, String? password) async {
+  final files = readZip(bytes, want: (n) => RegExp(r'\.(json|data|csv|txt|xml|2fas)$', caseSensitive: false).hasMatch(n));
+  final accounts = <Account>[], errors = <String>[], sources = <String>{};
+  FormatException? bad;
+  for (final MapEntry(key: name, value: data) in files.entries) {
+    try {
+      if (looksLikeZip(data)) continue;
+      final r = await importBytes(data, password: password);
+      accounts.addAll(r.accounts);
+      errors.addAll(r.errors);
+      sources.add(r.source);
+    } on FormatException catch (e) {
+      // Trong tệp của Dashlane có cả danh sách thẻ, ghi chú: không có mã 2FA thì thôi. Chỉ báo khi không đọc được tệp nào.
+      bad ??= FormatException('$name: ${e.message}');
+    }
+  }
+  if (sources.isEmpty) throw bad ?? FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
+  return ImportResult(sources.join(', '), accounts, errors);
 }
 
 String _need(String? password, String source) =>
@@ -88,6 +117,7 @@ Future<ImportResult> importText(String text, {String? password}) async {
       !text.split('\n').first.contains(',')) {
     return importUriList(text);
   }
+  if (looksLikeKeePassXml(text)) return importKeePassXml(text);
   final csv = importCsv(text);
   if (csv != null) return csv;
   throw FormatException(tr('Không nhận ra định dạng tệp này', 'This file format is not recognised'));
@@ -167,6 +197,11 @@ Future<ImportResult> _importJson(Object? j, String? password) async {
     }
     return importBitwarden(j);
   }
+  if ('${j['app']}'.startsWith('2fauth') && j['data'] is List) return import2FAuth(j);
+  if (j['accounts'] case final List a when a.any((x) => x is Map && x['vaults'] is List)) return import1Password(j);
+  if (j['vaults'] is Map) return importProtonPass(j);
+  if (j['records'] is List) return importKeeper(j);
+  if (j['items'] is List) return importEnpass(j);
   if (j.containsKey('Authenticators')) return importStratum(j);
   if (j.containsKey('tokens') && j.containsKey('tokenOrder')) return importFreeOtp(j);
   if (j['accounts'] is List) return importLastPass(j);

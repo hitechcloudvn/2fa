@@ -1,7 +1,7 @@
 import 'importer.dart';
 import 'json_formats.dart';
 
-const _totpColumns = ['login_totp', 'otpauth', 'totp', 'otp', 'otp_auth', 'otpurl', 'otp secret'];
+const _totpColumns = ['login_totp', 'otpauth', 'totp', 'otp', 'otp_auth', 'otpurl', 'otpsecret', 'otp secret'];
 const _nameColumns = ['name', 'title', 'issuer'];
 const _userColumns = ['login_username', 'username', 'user', 'account', 'email', 'login'];
 
@@ -14,11 +14,13 @@ ImportResult? importCsv(String text) {
   int find(List<String> names) => names.map(header.indexOf).firstWhere((i) => i >= 0, orElse: () => -1);
   final totp = find(_totpColumns), name = find(_nameColumns), user = find(_userColumns);
   if (totp < 0) return null;
+  final tags = find(const ['tags']);
   final c = ImportCollector();
   for (final row in rows.skip(1)) {
     String at(int i) => i >= 0 && i < row.length ? row[i].trim() : '';
     if (at(totp).isEmpty) continue;
-    c.add(at(name), () => accountFromTotpField(at(totp), issuer: at(name), name: at(user)));
+    c.add(at(name), () => accountFromTotpField(at(totp), issuer: at(name), name: at(user)).copyWith(
+        tags: [for (final t in at(tags).split(RegExp('[;,]'))) if (t.trim().isNotEmpty) t.trim()]));
   }
   return c.finish('CSV');
 }
