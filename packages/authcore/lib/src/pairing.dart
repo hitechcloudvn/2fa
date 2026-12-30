@@ -8,7 +8,9 @@ import 'package:http/http.dart' as http;
 import 'account.dart';
 import 'base32.dart';
 import 'envelope.dart';
+import 'mailbox.dart';
 import 'messages.dart';
+import 'mlkem.dart';
 import 'remote/remote_store.dart';
 
 /// Ghép hai máy bằng một mã QR, hoặc bằng [PairingCode] gõ tay khi máy kia không có camera.
@@ -17,17 +19,32 @@ import 'remote/remote_store.dart';
 /// mã mới nói chuyện được, và không ai đứng giữa thay khoá được. Hai máy cùng tính ra một mã số ngắn;
 /// người dùng so mã rồi mới bấm đồng ý, phòng khi có người khác chụp trộm mã QR.
 ///
-///     chủ -> khách   offer: chính nội dung mã QR, cho máy gõ mã tay
-///     khách -> chủ   hello: khoá công khai, tên máy
+///     chủ -> khách   offer: chính nội dung mã QR cho máy gõ mã tay, và khoá công khai ML-KEM
+///     khách -> chủ   hello: khoá công khai, bản mã ML-KEM, tên máy
 ///     chủ -> khách   reply: dữ liệu, hoặc từ chối
 ///     khách -> chủ   data:  dữ liệu của khách
+///
+/// Khoá phiên trộn X25519 với ML-KEM-768: ai ghi lại gói tin hôm nay để chờ máy tính lượng tử cũng không mở được,
+/// và một trong hai cách hỏng thì cách kia vẫn giữ. Khoá ML-KEM dài 1184 byte, nhét vào mã QR thì khó quét, nên mã QR
+/// chỉ mang dấu SHA-256 của nó. Gặp bản ứng dụng trước 1.6.0 thì tự lùi về X25519; người đứng giữa không ép lùi
+/// được, vì khi đó hai máy ra hai khoá khác nhau.
 class PairingOffer {
-  PairingOffer({required this.id, required this.psk, required this.publicKey, required this.urls, required this.name});
+  PairingOffer(
+      {required this.id, required this.psk, required this.publicKey, required this.urls, required this.name, this.kemMark, this.kemKey, this.bluetooth = false});
   final String id, name;
   final Uint8List psk, publicKey;
 
+  /// Dấu SHA-256 của khoá công khai ML-KEM. Null khi máy mời là bản cũ.
+  final Uint8List? kemMark;
+
+  /// Khoá ML-KEM, khi đã lấy được từ hộp thư.
+  final Uint8List? kemKey;
+
   /// Các đường tới máy mời: địa chỉ trong mạng Wi-Fi trước, máy chủ trên Internet sau.
   final List<String> urls;
+
+  /// Tới được qua Bluetooth.
+  final bool bluetooth;
 
   static const _scheme = 'htc2fa';
   static bool looksLike(String text) => text.trim().toLowerCase().startsWith('$_scheme://pair?');
@@ -39,6 +56,8 @@ class PairingOffer {
       'i=$id',
       'k=${base64Url.encode(psk).replaceAll('=', '')}',
       'p=${base64Url.encode(publicKey).replaceAll('=', '')}',
+      if (kemMark != null) 'm=${base64Url.encode(kemMark!).replaceAll('=', '')}',
+      if (bluetooth) 'b=1',
       for (final u in urls) 'u=${Uri.encodeQueryComponent(u)}',
       'n=${Uri.encodeQueryComponent(name)}',
     ];
@@ -52,18 +71,40 @@ class PairingOffer {
         throw FormatException(tr('Mã được tạo bởi phiên bản mới hơn, hãy cập nhật ứng dụng', 'The code was made by a newer version, please update the app'));
       }
       final id = q['i']!.single;
-      final [psk, publicKey] = [for (final k in ['k', 'p']) base64Url.decode(base64Url.normalize(q[k]!.single))];
-      final urls = q['u'] ?? const [];
-      if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id) || psk.length != 32 || publicKey.length != 32 || urls.isEmpty || urls.length > 8 || !urls.every(_allowed)) {
+      Uint8List bytes(String k) => base64Url.decode(base64Url.normalize(q[k]!.single));
+      final psk = bytes('k'), publicKey = bytes('p'), mark = q.containsKey('m') ? bytes('m') : null;
+      final urls = q['u'] ?? const <String>[], bluetooth = q['b']?.single == '1';
+      if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id) || psk.length != 32 || publicKey.length != 32 || (mark != null && mark.length != 32) || (urls.isEmpty && !bluetooth) || urls.length > 8 || !urls.every(_allowed)) {
         throw const FormatException();
       }
-      return PairingOffer(id: id, psk: psk, publicKey: publicKey, urls: urls, name: _short(q['n']?.single ?? ''));
+      return PairingOffer(
+          id: id, psk: psk, publicKey: publicKey, urls: urls, name: _short(q['n']?.single ?? ''), kemMark: mark, bluetooth: bluetooth);
     } on FormatException catch (e) {
       if (e.message.isNotEmpty) rethrow;
     } on Object {
       // Thiếu trường hoặc sai kiểu.
     }
     throw FormatException(tr('Mã ghép nối không hợp lệ', 'The pairing code is not valid'));
+  }
+
+  /// Gắn khoá ML-KEM đọc từ hộp thư. Khoá không khớp dấu trong mã QR thì từ chối.
+  Future<PairingOffer> _withKem(Map<Object?, Object?> box) async {
+    if (kemMark == null) return this;
+    final text = box['kem'], key = text is String ? base64.decode(text) : null;
+    if (key == null || !_same((await Sha256().hash(key)).bytes, kemMark!)) {
+      throw FormatException(tr('Mã ghép nối không hợp lệ', 'The pairing code is not valid'));
+    }
+    return PairingOffer(
+        id: id, psk: psk, publicKey: publicKey, urls: urls, name: name, kemMark: kemMark, kemKey: key, bluetooth: bluetooth);
+  }
+
+  static bool _same(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
   }
 
   static bool _allowed(String url) {
@@ -158,63 +199,46 @@ class PairingRefused implements Exception {
   String toString() => tr('Máy kia đã từ chối kết nối', 'The other device refused the connection');
 }
 
-class PairingExpired implements Exception {
-  @override
-  String toString() => tr('Mã ghép nối đã hết hạn, hãy tạo mã mới', 'The pairing code has expired, please create a new one');
-}
-
 final _x25519 = X25519();
 
 class _Keys {
-  _Keys(this.guest, this.host, this.code);
+  _Keys(this.guest, this.host, this.code, this.quantumSafe);
   final Uint8List guest, host;
 
   /// Sáu chữ số để người dùng so hai màn hình.
   final String code;
 
-  static Future<_Keys> derive(PairingOffer o, SimpleKeyPair mine, Uint8List theirs, Uint8List guestPublic) async {
+  /// Khoá phiên có phần ML-KEM.
+  final bool quantumSafe;
+
+  static Future<_Keys> derive(PairingOffer o, SimpleKeyPair mine, Uint8List theirs, Uint8List guestPublic, {Uint8List? kemShared, Uint8List? kemCipher}) async {
     final shared = await _x25519.sharedSecretKey(
         keyPair: mine, remotePublicKey: SimplePublicKey(theirs, type: KeyPairType.x25519));
+    final hybrid = kemShared != null;
     final out = await (await Hkdf(hmac: Hmac.sha256(), outputLength: 72).deriveKey(
-            secretKey: shared,
+            secretKey: hybrid ? SecretKey([...await shared.extractBytes(), ...kemShared]) : shared,
             nonce: o.psk,
-            info: [...utf8.encode('htc2fa-pair-1|${o.id}|'), ...o.publicKey, ...guestPublic]))
+            info: [
+          ...utf8.encode('htc2fa-pair-${hybrid ? 2 : 1}|${o.id}|'),
+          ...o.publicKey,
+          ...guestPublic,
+          if (hybrid) ...[...o.kemMark!, ...(await Sha256().hash(kemCipher!)).bytes],
+        ]))
         .extractBytes();
     final b = Uint8List.fromList(out);
     final n = ByteData.sublistView(b, 64).getUint32(0);
-    return _Keys(b.sublist(0, 32), b.sublist(32, 64), (n % 1000000).toString().padLeft(6, '0'));
+    return _Keys(b.sublist(0, 32), b.sublist(32, 64), (n % 1000000).toString().padLeft(6, '0'), hybrid);
   }
 }
 
-class _Mail {
-  _Mail(this.url, this.id, this.client);
-  final String url, id;
-  final http.Client client;
-
-  Uri _uri(String slot, [int wait = 0]) => Uri.parse('$url/v1/box/$id/$slot${wait == 0 ? '' : '?wait=$wait'}');
-
-  Future<void> put(String slot, Uint8List bytes) async {
-    try {
-      await send(client, bodyRequest('PUT', _uri(slot), const {}, bytes));
-    } on RemoteConflict {
-      throw PairingExpired(); // Mã này đã có máy khác dùng.
-    }
+/// Chờ một gói tới hết [limit].
+Future<Uint8List> waitFor(Mailbox mail, String slot, Duration limit) async {
+  final clock = Stopwatch()..start();
+  while (clock.elapsed < limit) {
+    final b = await mail.take(slot);
+    if (b != null) return b;
   }
-
-  /// Null khi hết lượt chờ.
-  Future<Uint8List?> take(String slot, {int wait = 20}) async {
-    final r = await send(client, bodyRequest('GET', _uri(slot, wait), const {}));
-    return r.statusCode == 204 ? null : r.bodyBytes;
-  }
-
-  Future<Uint8List> wait(String slot, Duration limit) async {
-    final clock = Stopwatch()..start();
-    while (clock.elapsed < limit) {
-      final b = await take(slot);
-      if (b != null) return b;
-    }
-    throw PairingExpired();
-  }
+  throw PairingExpired();
 }
 
 Future<Uint8List> _seal(Uint8List key, String slot, Map<String, Object?> json) =>
@@ -225,45 +249,69 @@ Future<Map<Object?, Object?>> _open(Uint8List key, String slot, Uint8List sealed
 
 /// Máy mời: hiện mã QR và chờ.
 class PairingHost {
-  PairingHost._(this.offer, this.code, this._listen, this._pair, this._client);
+  PairingHost._(this.offer, this.code, this._listen, this._pair, this._kemSecret, this._client);
   final PairingOffer offer;
 
   /// Mã gõ tay, dẫn tới cùng một lời mời.
   final PairingCode code;
-  final List<String> _listen;
+  final List<Mailbox> _listen;
   final SimpleKeyPair _pair;
+  final Uint8List _kemSecret;
   final http.Client _client;
   bool _closed = false;
 
-  /// [urls] là các đường máy khách đi tới, [listen] là các đường chính máy này dùng để nghe.
+  /// [urls] là các đường máy khách đi tới, [listen] là các đường chính máy này dùng để nghe. [bluetooth] mở hộp thư
+  /// qua Bluetooth cho lời mời mang mã số này, null nếu máy không có.
   static Future<PairingHost> create(
-      {required List<String> urls, List<String>? listen, required String name, http.Client? client}) async {
+      {required List<String> urls,
+      List<String>? listen,
+      required String name,
+      http.Client? client,
+      Future<Mailbox?> Function(String id)? bluetooth}) async {
     final code = PairingCode.create(urls.where((u) => u.startsWith('http://')).firstOrNull);
     final (id, psk) = await code.derive();
     final pair = await _x25519.newKeyPair();
     final public = Uint8List.fromList((await pair.extractPublicKey()).bytes);
-    return PairingHost._(PairingOffer(id: id, psk: psk, publicKey: public, urls: urls, name: _short(name)), code,
-        listen ?? urls, pair, client ?? http.Client());
+    final (kemKey, kemSecret) = MlKem768.newKeyPair();
+    final near = await bluetooth?.call(id), web = client ?? http.Client();
+    final offer = PairingOffer(
+        id: id,
+        psk: psk,
+        publicKey: public,
+        urls: urls,
+        name: _short(name),
+        kemMark: Uint8List.fromList((await Sha256().hash(kemKey)).bytes),
+        kemKey: kemKey,
+        bluetooth: near != null);
+    return PairingHost._(offer, code, [?near, for (final u in listen ?? urls) HttpMailbox(u, id, web)], pair, kemSecret, web);
+  }
+
+  Future<PairingGuest> _greet(Mailbox mail, Uint8List hello) async {
+    final public = hello.sublist(0, 32);
+    // Bản cũ không gửi bản mã ML-KEM. Phần tên máy niêm phong không bao giờ dài tới cỡ đó.
+    const cipherEnd = 32 + MlKem768.cipherLength;
+    final hybrid = hello.length > cipherEnd, cipher = hybrid ? hello.sublist(32, cipherEnd) : null;
+    final keys = await _Keys.derive(offer, _pair, public, public,
+        kemShared: cipher == null ? null : MlKem768.decapsulate(_kemSecret, cipher), kemCipher: cipher);
+    final name = (await _open(keys.guest, 'hello', hello.sublist(hybrid ? cipherEnd : 32)))['name'] as String;
+    return PairingGuest._(mail, keys, _short(name));
   }
 
   /// Chờ máy khách trên mọi đường cùng lúc. Null nếu hết [limit] hoặc đã [close].
   Future<PairingGuest?> waitForGuest(Duration limit) {
     final found = Completer<PairingGuest?>(), clock = Stopwatch()..start();
-    Future<void> listen(String url) async {
-      final mail = _Mail(url, offer.id, _client);
+    Future<void> listen(Mailbox mail) async {
       var published = false;
       while (!found.isCompleted && !_closed && clock.elapsed < limit) {
         try {
           if (!published) {
-            await mail.put('offer', await _seal(offer.psk, 'offer', {'offer': '$offer'}));
+            await mail.put('offer', await _seal(offer.psk, 'offer', {'offer': '$offer', 'kem': base64.encode(offer.kemKey!)}));
             published = true;
           }
           final hello = await mail.take('hello');
           if (hello == null) continue;
-          final public = hello.sublist(0, 32);
-          final keys = await _Keys.derive(offer, _pair, public, public);
-          final name = (await _open(keys.guest, 'hello', hello.sublist(32)))['name'] as String;
-          if (!found.isCompleted) found.complete(PairingGuest._(mail, keys, _short(name)));
+          final guest = await _greet(mail, hello);
+          if (!found.isCompleted) found.complete(guest);
         } on Object {
           // Đường này không thông hoặc lời chào giả: nghỉ một chút rồi thử lại.
           if (!_closed) await Future<void>.delayed(const Duration(seconds: 2));
@@ -279,6 +327,9 @@ class PairingHost {
 
   void close() {
     _closed = true;
+    for (final m in _listen) {
+      m.close();
+    }
     _client.close();
   }
 }
@@ -286,10 +337,11 @@ class PairingHost {
 /// Máy khách, nhìn từ phía máy mời.
 class PairingGuest {
   PairingGuest._(this._mail, this._keys, this.name);
-  final _Mail _mail;
+  final Mailbox _mail;
   final _Keys _keys;
   final String name;
   String get code => _keys.code;
+  bool get quantumSafe => _keys.quantumSafe;
 
   Future<void> refuse() async => _mail.put('reply', await _seal(_keys.host, 'reply', {'refused': true}));
 
@@ -297,7 +349,7 @@ class PairingGuest {
   Future<PairingPayload> exchange(PairingPayload mine) async {
     await _mail.put('reply', await _seal(_keys.host, 'reply', mine._toJson()));
     if (mine.oneWay) return PairingPayload(const []);
-    final data = await _mail.wait('data', const Duration(minutes: 3));
+    final data = await waitFor(_mail, 'data', const Duration(minutes: 3));
     return PairingPayload._fromJson(await _open(_keys.guest, 'data', data));
   }
 }
@@ -305,46 +357,69 @@ class PairingGuest {
 /// Máy quét mã.
 class PairingClient {
   PairingClient._(this._mail, this._keys);
-  final _Mail _mail;
+  final Mailbox _mail;
   final _Keys _keys;
   String get code => _keys.code;
+  bool get quantumSafe => _keys.quantumSafe;
 
-  static Future<PairingClient> connect(PairingOffer offer, {required String name, http.Client? client}) async {
+  /// [bluetooth] tìm máy đang phát lời mời có mã số cho trước, dùng khi không đường mạng nào thông.
+  static Future<PairingClient> connect(PairingOffer offer,
+      {required String name, http.Client? client, Future<Mailbox?> Function(String id)? bluetooth}) async {
     final c = client ?? http.Client();
-    final url = await _reachable(offer.urls, c);
-    if (url == null) throw _unreachable();
+    final url = offer.urls.isEmpty ? null : await _reachable(offer.urls, c);
+    final mail = url != null ? HttpMailbox(url, offer.id, c) : (offer.bluetooth ? await bluetooth?.call(offer.id) : null);
+    if (mail == null) throw _unreachable();
+    if (offer.kemMark != null && offer.kemKey == null) {
+      final sealed = await mail.take('offer') ?? (throw PairingExpired());
+      final Map<Object?, Object?> box;
+      try {
+        box = await _open(offer.psk, 'offer', sealed);
+      } on WrongPasswordException {
+        throw FormatException(tr('Mã ghép nối không hợp lệ', 'The pairing code is not valid'));
+      }
+      offer = await offer._withKem(box);
+    }
     final pair = await _x25519.newKeyPair();
     final public = Uint8List.fromList((await pair.extractPublicKey()).bytes);
-    final keys = await _Keys.derive(offer, pair, offer.publicKey, public);
-    final mail = _Mail(url, offer.id, c);
-    await mail.put('hello', Uint8List.fromList([...public, ...await _seal(keys.guest, 'hello', {'name': _short(name)})]));
+    final (kemShared, kemCipher) = offer.kemKey == null ? (null, null) : MlKem768.encapsulate(offer.kemKey!);
+    final keys = await _Keys.derive(offer, pair, offer.publicKey, public, kemShared: kemShared, kemCipher: kemCipher);
+    await mail.put('hello', Uint8List.fromList([...public, ...?kemCipher, ...await _seal(keys.guest, 'hello', {'name': _short(name)})]));
     return PairingClient._(mail, keys);
   }
 
   /// Tìm lời mời theo mã gõ tay. [mine] là các địa chỉ của máy này, [relay] là máy chủ trên Internet.
-  static Future<PairingOffer> lookup(PairingCode code, {required List<String> mine, String? relay, http.Client? client}) async {
+  static Future<PairingOffer> lookup(PairingCode code,
+      {required List<String> mine, String? relay, http.Client? client, Future<Mailbox?> Function(String id)? bluetooth}) async {
     final c = client ?? http.Client();
     try {
       final (id, psk) = await code.derive();
       final found = Completer<PairingOffer?>();
       var reached = false;
+      Future<PairingOffer> read(Uint8List sealed) async {
+        final box = await _open(psk, 'offer', sealed);
+        return PairingOffer.parse(box['offer'] as String)._withKem(box);
+      }
+
       unawaited(Future.wait([
         for (final u in [...code.urls(mine), ?relay])
           () async {
-            final sealed = await _Mail(u, id, c).take('offer', wait: 0).timeout(const Duration(seconds: 8));
+            final sealed = await HttpMailbox(u, id, c).take('offer', wait: 0).timeout(const Duration(seconds: 8));
             reached = true;
             if (sealed == null) return;
-            final offer = PairingOffer.parse((await _open(psk, 'offer', sealed))['offer'] as String);
+            final offer = await read(sealed);
             if (!found.isCompleted) found.complete(offer);
           }()
               .catchError((Object _) {}),
       ]).then((_) {
         if (!found.isCompleted) found.complete(null);
       }));
-      return await found.future ??
-          (throw reached
-              ? FormatException(tr('Không có máy nào đang chờ với mã này. Mã có thể đã hết hạn.', 'No device is waiting with this code. It may have expired.'))
-              : _unreachable());
+      final offer = await found.future;
+      if (offer != null) return offer;
+      final near = await bluetooth?.call(id), sealed = await near?.take('offer');
+      if (sealed != null) return await read(sealed);
+      throw reached
+          ? FormatException(tr('Không có máy nào đang chờ với mã này. Mã có thể đã hết hạn.', 'No device is waiting with this code. It may have expired.'))
+          : _unreachable();
     } finally {
       if (client == null) c.close();
     }
@@ -368,12 +443,12 @@ class PairingClient {
 
   /// Chờ người dùng đồng ý ở máy mời.
   Future<PairingPayload> receive() async {
-    final j = await _open(_keys.host, 'reply', await _mail.wait('reply', const Duration(minutes: 4)));
+    final j = await _open(_keys.host, 'reply', await waitFor(_mail, 'reply', const Duration(minutes: 4)));
     if (j['refused'] == true) throw PairingRefused();
     return PairingPayload._fromJson(j);
   }
 
   Future<void> send(PairingPayload mine) async => _mail.put('data', await _seal(_keys.guest, 'data', mine._toJson()));
 
-  void close() => _mail.client.close();
+  void close() => _mail.close();
 }

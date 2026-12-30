@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -9,6 +10,19 @@ import 'package:test/test.dart';
 
 Account acc(String issuer, int seed) =>
     Account(issuer: issuer, name: 'an', secret: Uint8List.fromList([seed, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+
+class _Pipe implements PartLink {
+  _Pipe(this.parts, this._out);
+  @override
+  final Stream<Uint8List> parts;
+  final StreamController<Uint8List> _out;
+  @override
+  int get partSize => 180;
+  @override
+  Future<void> send(Uint8List part) async => _out.add(part);
+  @override
+  void close() => _out.close();
+}
 
 void main() {
   late RelayServer relay;
@@ -35,6 +49,7 @@ void main() {
       final guest = (await waiting)!;
       expect([guest.name, guest.code], ['Điện thoại B', client.code]);
       expect(client.code, matches(r'^\d{6}$'));
+      expect([guest.quantumSafe, client.quantumSafe], [true, true]);
       final (fromB, fromA) = await (
         guest.exchange(PairingPayload([acc('GitHub', 1)], sync: {'provider': 'relay'}, password: 'mk')),
         client.receive().then((p) async {
@@ -69,6 +84,63 @@ void main() {
       host.close();
       client.close();
       await near.close();
+    });
+
+    test('gặp bản cũ không có ML-KEM thì vẫn ghép được; khoá ML-KEM bị tráo thì không', () async {
+      final host = await PairingHost.create(urls: [url], name: 'A');
+      final waiting = host.waitForGuest(const Duration(seconds: 20));
+      final old = PairingOffer.parse('${host.offer}'.replaceFirst(RegExp('&m=[^&]+'), ''));
+      final client = await PairingClient.connect(old, name: 'B'), guest = (await waiting)!;
+      expect([guest.code, guest.quantumSafe, client.quantumSafe], [client.code, false, false]);
+      host.close();
+      final other = await PairingHost.create(urls: [url], name: 'A');
+      unawaited(other.waitForGuest(const Duration(seconds: 3)));
+      final swapped = PairingOffer.parse('${other.offer}'.replaceFirst(RegExp('&m=[^&]+'), '&m=${base64Url.encode(randomBytes(32)).replaceAll('=', '')}'));
+      await expectLater(PairingClient.connect(swapped, name: 'B'), throwsFormatException);
+      other.close();
+    });
+
+    test('ghép qua đường truyền chỉ chở mẩu nhỏ, như Bluetooth', () async {
+      final a = StreamController<Uint8List>(), b = StreamController<Uint8List>();
+      final box = MemoryMailbox();
+      final host = await PairingHost.create(urls: const [], name: 'A', bluetooth: (id) async {
+        serveMailbox(_Pipe(a.stream, b), box, id);
+        return box;
+      });
+      final waiting = host.waitForGuest(const Duration(seconds: 20));
+      Future<Mailbox?> find(String id) async => LinkMailbox(_Pipe(b.stream, a), id);
+      expect(host.offer.bluetooth, isTrue);
+      final client = await PairingClient.connect(PairingOffer.parse('${host.offer}'), name: 'B', bluetooth: find), guest = (await waiting)!;
+      expect([client.code, client.quantumSafe], [guest.code, true]);
+      final many = [for (var i = 0; i < 200; i++) acc('Dịch vụ $i', i)];
+      final (fromB, fromA) = await (
+        guest.exchange(PairingPayload(many)),
+        client.receive().then((p) async {
+          await client.send(PairingPayload([acc('Google', 2)]));
+          return p;
+        }),
+      ).wait;
+      expect([fromA.accounts.length, fromB.accounts.length], [200, 1]);
+      host.close();
+      client.close();
+    });
+
+    test('mẩu bị mất, lặp hoặc khai quá lớn thì báo lỗi', () {
+      final message = randomBytes(100), parts = PartCodec.split(message, 20).toList();
+      Uint8List? join(Iterable<Uint8List> p) {
+        final c = PartCodec();
+        Uint8List? out;
+        for (final x in p) {
+          out = c.add(x);
+        }
+        return out;
+      }
+
+      expect(join(parts), message);
+      expect(join(PartCodec.split(Uint8List(0), 20)), isEmpty);
+      expect(() => join([...parts]..removeAt(2)), throwsFormatException);
+      expect(() => join([parts[0], parts[1], ...parts.skip(1)]), throwsFormatException);
+      expect(() => join([Uint8List.fromList([0x80, 0x7F, 0, 0, 0])]), throwsFormatException);
     });
 
     test('từ chối; mã chỉ dùng được một lần', () async {
