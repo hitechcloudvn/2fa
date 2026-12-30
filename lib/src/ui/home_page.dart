@@ -357,6 +357,8 @@ class _HomePageState extends State<HomePage> {
     final all = _folded;
     if (!all.remove(key)) all.add(key);
     unawaited(context.services.vault.setLocal('foldedGroups', all.isEmpty ? null : all.toList()));
+    // Kho chỉ báo thay đổi sau khi ghi xong. Đĩa chậm thì bấm mà chưa thấy gập.
+    setState(() {});
   }
 
   @override

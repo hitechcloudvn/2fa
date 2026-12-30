@@ -152,6 +152,7 @@ void main() {
     await tap(t, find.text('Lưu'));
     expect(find.textContaining('Khoá không đúng'), findsOneWidget);
     await type(t, 'Khoá bí mật', 'jbsw y3dp ehpk 3pxp');
+    await wait(t);
     expect(find.textContaining('Khoá không đúng'), findsNothing);
     await shot(t, '04-nhap-khoa');
     await tap(t, find.text('Lưu'));

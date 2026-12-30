@@ -173,9 +173,13 @@ void main() {
 
     /// Tệp và phép tính khoá chạy thật, nên phải xen giờ thật vào giữa các nhịp vẽ.
     Future<void> settle(WidgetTester t, [int rounds = 12]) async {
-      for (var i = 0; i < rounds; i++) {
+      var saved = false;
+      unawaited(vault.saved.then((_) => saved = true));
+      // Đĩa chậm thì chờ thêm, nhưng vẫn phải vẽ: kho ghi trong cùng luồng với đồng hồ giả.
+      for (var i = 0, after = 0; after < rounds && i < 400; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
         await t.pump(const Duration(milliseconds: 100));
+        if (saved) after++;
       }
     }
 
