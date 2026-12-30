@@ -6,16 +6,16 @@ import 'package:http/http.dart' as http;
 import 'remote_store.dart';
 
 /// WebDAV: Nextcloud, ownCloud, Synology, Koofr, pCloud...
-class WebDavStore implements RemoteStore {
-  WebDavStore({required String folder, required this.user, required this.password, http.Client? client})
+class WebDavStore implements ProbeStore {
+  WebDavStore({required String folder, required this.user, required this.password, this.fileName = remoteFileName, http.Client? client})
       : _folder = Uri.parse(folder.endsWith('/') ? folder : '$folder/'),
         _client = client ?? http.Client();
 
   final Uri _folder;
-  final String user, password;
+  final String user, password, fileName;
   final http.Client _client;
 
-  Uri get _file => _folder.resolve(remoteFileName);
+  Uri get _file => _folder.resolve(fileName);
   Map<String, String> get _auth =>
       {'authorization': 'Basic ${base64.encode(utf8.encode('$user:$password'))}'};
 
@@ -41,6 +41,9 @@ class WebDavStore implements RemoteStore {
           if (etag != null && !etag.startsWith('W/')) 'if-match': etag,
         }, bytes));
   }
+
+  @override
+  Future<void> delete() => send(_client, bodyRequest('DELETE', _file, _auth), accept: {404});
 
   /// Tạo lần lượt từng cấp thư mục. Bỏ qua lỗi: nếu thiếu thật, lệnh ghi sau đó sẽ báo.
   Future<void> _makeFolders() async {

@@ -70,7 +70,8 @@ ImportResult importAegis(Map db) {
           return _make(
               issuer: e['issuer'],
               name: e['name'],
-              secret: info['secret'],
+              // Aegis ghi khoá mOTP bằng Base32, còn lõi đọc mOTP dạng hex. Bản 1.5.0 trở về trước của chính ứng dụng này lại xuất ra hex chữ thường.
+              secret: e['type'] != 'motp' || RegExp(r'^[0-9a-f]+$').hasMatch(_s(info['secret'])) ? info['secret'] : hexEncode(base32Decode(_s(info['secret']))),
               type: e['type'],
               algorithm: info['algo'],
               digits: info['digits'],
@@ -225,6 +226,7 @@ ImportResult importStratum(Map j) {
                 2 => 'totp',
                 3 => 'motp',
                 4 => 'steam',
+                5 => 'yandex',
                 _ => throw FormatException(tr('Loại mã không được hỗ trợ', 'Unsupported code type')),
               },
               algorithm: switch (e['Algorithm']) { 1 => 'SHA256', 2 => 'SHA512', _ => 'SHA1' },
@@ -236,6 +238,26 @@ ImportResult importStratum(Map j) {
             ));
   }
   return c.finish('Stratum');
+}
+
+/// 2FAuth, `schema` 1: https://docs.2fauth.app.
+ImportResult import2FAuth(Map j) {
+  final c = ImportCollector();
+  for (final e in c.maps(j['data'])) {
+    c.add(
+        '${_s(e['service'])} ${_s(e['account'])}',
+        () => _make(
+              issuer: e['service'],
+              name: e['account'],
+              secret: e['secret'],
+              type: _s(e['otp_type']) == 'steamtotp' ? 'steam' : e['otp_type'],
+              algorithm: e['algorithm'],
+              digits: e['digits'],
+              period: e['period'],
+              counter: e['counter'],
+            ));
+  }
+  return c.finish('2FAuth');
 }
 
 ImportResult importFreeOtp(Map j) {

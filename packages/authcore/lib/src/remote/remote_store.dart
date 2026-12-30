@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../account.dart';
 import '../messages.dart';
 
 const remoteFileName = 'hitechcloud-2fa.htc2fa';
@@ -41,6 +43,28 @@ abstract interface class RemoteStore {
 
   /// Ghi tệp. [previous] là kết quả [read] ngay trước đó; ném [RemoteConflict] nếu đã bị ghi xen.
   Future<void> write(Uint8List bytes, {RemoteBlob? previous});
+}
+
+/// Nơi lưu thử được bằng một tệp nháp, xem [probeStore].
+abstract interface class ProbeStore implements RemoteStore {
+  Future<void> delete();
+}
+
+/// Thử ghi, đọc lại rồi xoá một tệp nhỏ tên lạ, không đụng tới tệp đồng bộ. Trả về true nếu ở đó đã có dữ liệu đồng bộ.
+Future<bool> probeStore(ProbeStore Function(String fileName) open) async {
+  final bytes = randomBytes(32), draft = open('hitechcloud-2fa-${newId().substring(0, 8)}.tmp');
+  final exists = await open(remoteFileName).read() != null;
+  await draft.write(bytes);
+  try {
+    final back = await draft.read();
+    if (back == null || base64.encode(back.bytes) != base64.encode(bytes)) {
+      throw RemoteException(tr('Máy chủ nhận tệp nhưng trả lại nội dung khác', 'The server took the file but returned different content'));
+    }
+  } finally {
+    // Không xoá được thì còn lại một tệp 32 byte vô hại, không đáng báo là hỏng.
+    await draft.delete().catchError((Object _) {});
+  }
+  return exists;
 }
 
 const requestTimeout = Duration(seconds: 30);

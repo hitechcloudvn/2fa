@@ -8,7 +8,10 @@ import 'package:path/path.dart' as p;
 import 'settings.dart';
 import 'vault.dart';
 
-/// Tự ghi bản sao lưu đã mã hoá mỗi khi dữ liệu đổi, giữ [keep] ngày gần nhất.
+/// Điều nên nhắc ở màn hình chính.
+enum Reminder { copy, password }
+
+/// Tự ghi bản sao lưu đã mã hoá khi dữ liệu đổi, theo lịch và số bản người dùng chọn.
 ///
 /// Trên Android, thư mục `backups/` nằm trong bản sao lưu của hệ điều hành, nên khi cài lại ứng
 /// dụng các tệp này tự trở về và màn hình chào sẽ mời khôi phục.
@@ -17,16 +20,18 @@ class BackupService {
     vault.addListener(_onChange);
   }
 
-  static const keep = 10;
-  static const passwordKey = 'backupPassword', _markKey = 'backupMark';
+  static const passwordKey = 'backupPassword', _markKey = 'backupMark', _stateKey = 'backupState';
 
   final Vault vault;
   final Settings settings;
 
   /// Lỗi của lần sao lưu gần nhất, null nếu lần đó thành công.
   final error = ValueNotifier<Object?>(null);
-  int _seen = 0;
-  bool _opened = false;
+
+  /// Lỗi riêng của thư mục thứ hai: ổ USB rút ra không được che mất việc bản chính vẫn ổn.
+  final secondError = ValueNotifier<Object?>(null);
+  List<Account>? _seen;
+  Future<File>? _active;
   Timer? _timer;
   DerivedKey? _derived;
 
@@ -66,65 +71,160 @@ class BackupService {
   void _onChange() {
     if (vault.status != VaultStatus.unlocked) {
       _timer?.cancel();
-      _derived = null;
-      _opened = false;
+      _derived = _seen = null;
       return;
     }
-    final opened = !_opened;
-    _opened = true;
     if (!enabled) return;
-    // Vừa mở khoá: lần trước có thể khoá hoặc tắt trước khi kịp sao lưu, hoặc sao lưu bị lỗi, nên soát theo mốc sửa.
-    if (vault.revision == _seen && !(opened && vault.everything.any((a) => a.updatedAt > settings.lastBackup))) return;
-    _seen = vault.revision;
-    _timer?.cancel();
-    _timer = Timer(const Duration(seconds: 3), () => unawaited(_quietly()));
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (settings.passwordKnown == 0) settings.passwordKnown = now;
+    if (settings.remindFrom == 0) settings.remindFrom = now;
+    if (identical(vault.everything, _seen)) return;
+    _seen = vault.everything;
+    _plan();
   }
+
+  /// Đặt lại giờ sao lưu, gọi khi dữ liệu hoặc lịch đổi.
+  void _plan() {
+    _timer?.cancel();
+    final due = settings.lastBackup + settings.backupDays * Duration.millisecondsPerDay - DateTime.now().millisecondsSinceEpoch;
+    // Kho chưa có dấu là chưa sao lưu lần nào, kể cả khi tuỳ chọn trên máy còn nhớ lần sao lưu của kho cũ.
+    final wait = settings.backupDays == 0 || vault.localValue(_markKey) == null ? 0 : due.clamp(0, settings.backupDays * Duration.millisecondsPerDay);
+    _timer = Timer(Duration(milliseconds: wait < 3000 ? 3000 : wait), () => unawaited(_quietly()));
+  }
+
+  void setSchedule(int days) {
+    settings.backupDays = days;
+    if (enabled && vault.status == VaultStatus.unlocked) _plan();
+  }
+
+  Map get _state => vault.localValue(_stateKey) as Map? ?? const {};
+
+  /// Số tài khoản trong tệp [name], null nếu tệp có từ trước khi ứng dụng ghi lại số này.
+  int? countOf(String name) => (_state['counts'] as Map?)?[name] as int?;
 
   Future<void> _quietly() async {
     // Xoá hết tài khoản rồi mới nhận ra mình nhầm: bản sao lưu cuối cùng còn nội dung phải còn đó.
-    if (vault.accounts.isEmpty) return;
+    if (vault.status != VaultStatus.unlocked || !enabled || vault.accounts.isEmpty) return;
     try {
-      await run();
+      final state = _state, age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(settings.lastBackup));
+      // Nội dung như cũ thì thôi, trừ khi tệp đã mất hoặc quá cũ.
+      if (state['print'] == contentFingerprint(vault.accounts) &&
+          age < const Duration(days: 25) &&
+          await File(p.join(folder.path, state['file'] as String? ?? '')).exists()) {
+        return;
+      }
+      if (vault.status == VaultStatus.unlocked && enabled) await run();
     } on Object catch (e) {
       error.value = e;
     }
   }
 
-  Future<Uint8List> encrypt(String password) async {
+  /// [only] là các tài khoản cần có trong tệp, null là tất cả.
+  Future<Uint8List> encrypt(String password, {List<Account>? only}) async {
     // Lấy danh sách trước khi chờ tính khoá: kho mà khoá giữa chừng thì danh sách thành rỗng, và bản
     // sao lưu tốt sẽ bị đè bằng một bản trống.
     if (vault.status != VaultStatus.unlocked) throw StateError('Kho đang khoá');
-    final accounts = vault.accounts;
+    final accounts = only ?? vault.accounts;
     var key = _derived;
-    if (key == null || key.password != password) key = await DerivedKey.create(password);
+    if (key == null || key.password != password) key = await DerivedKey.create(password, Kdf.strong());
     if (vault.status == VaultStatus.unlocked) _derived = key;
     return BackupEnvelope.encrypt(accounts, key);
   }
 
-  /// Ghi ngay một bản vào thư mục sao lưu.
+  /// Ghi ngay một bản vào thư mục sao lưu. Lần lượt từng cái, để bấm tay và lịch tự động không cùng ghi một tệp.
   Future<File> run() async {
-    final now = DateTime.now(), secret = password!;
+    while (_active != null) {
+      await _active!.then((_) {}, onError: (_) {});
+    }
+    final job = _active = _run();
+    try {
+      return await job;
+    } finally {
+      _active = null;
+    }
+  }
+
+  Future<File> _run() async {
+    final now = DateTime.now(), secret = password!, accounts = vault.accounts, state = _state;
     // Mỗi kho ghi tệp mang dấu riêng: hai máy dùng chung một thư mục, hay kho mới tạo sau khi cài lại, không được đè
     // bản sao lưu của nhau. Lấy dấu trước khi chờ, vì kho có thể khoá giữa chừng.
     var mark = vault.localValue(_markKey) as String?;
     final marking = mark == null ? vault.setLocal(_markKey, mark = _newMark()) : Future<void>.value();
     final (bytes, _) = await (encrypt(secret), marking).wait;
     await folder.create(recursive: true);
-    final file = File(p.join(folder.path, fileName(now, mark)));
-    final tmp = File('${file.path}.tmp');
-    await tmp.writeAsBytes(bytes, flush: true);
-    await tmp.rename(file.path);
+    final name = fileName(now, mark), file = await _put(folder, name, bytes);
     error.value = null;
     settings.lastBackup = now.millisecondsSinceEpoch;
-    // Tệp không mang dấu là của bản trước 1.5.0.
-    final own = RegExp('^hitechcloud-2fa-\\d{8}(-$mark)?\\.htc2fa\$');
-    // Bản vừa ghi luôn được giữ, kể cả khi đồng hồ từng chạy sai và để lại các bản mang ngày tương lai.
-    bool extra(File f) => own.hasMatch(p.basename(f.path)) && p.basename(f.path) != p.basename(file.path);
-    for (final old in (await list(folder)).where(extra).skip(keep - 1)) {
-      await old.delete();
+    final counts = {...?(state['counts'] as Map?)?.cast<String, int>(), name: accounts.length};
+    final left = await _prune(folder, mark, counts, name);
+    await _second(name, bytes, mark, counts);
+    if (vault.status == VaultStatus.unlocked) {
+      await vault.setLocal(_stateKey, {
+        'print': contentFingerprint(accounts),
+        'file': name,
+        'counts': {for (final f in left) p.basename(f.path): ?counts[p.basename(f.path)]},
+      });
     }
     return file;
   }
+
+  /// Ghi ra tệp tạm, đọc lại cho chắc rồi mới đổi tên đè lên bản cũ cùng ngày.
+  static Future<File> _put(Directory folder, String name, Uint8List bytes) async {
+    final file = File(p.join(folder.path, name)), tmp = File('${file.path}.tmp');
+    await tmp.writeAsBytes(bytes, flush: true);
+    if (!listEquals(await tmp.readAsBytes(), bytes)) {
+      throw FileSystemException(tr('Tệp vừa ghi đọc lại không giống', 'The file just written reads back differently'), tmp.path);
+    }
+    await tmp.rename(file.path);
+    return file;
+  }
+
+  /// Xoá các bản cũ quá số được giữ, trả về các bản còn lại. Chỉ gọi khi bản mới đã nằm trên đĩa.
+  Future<List<File>> _prune(Directory folder, String mark, Map<String, int> counts, String fresh) async {
+    // Tệp không mang dấu là của bản trước 1.5.0.
+    final own = RegExp('^hitechcloud-2fa-\\d{8}(-$mark)?\\.htc2fa\$');
+    final mine = [for (final f in await list(folder)) if (own.hasMatch(p.basename(f.path))) f];
+    int count(File f) => counts[p.basename(f.path)] ?? 0;
+    // Lỡ xoá phần lớn tài khoản mà vài tuần sau mới biết: bản đầy đủ nhất trong 90 ngày không bị dọn.
+    final limit = DateTime.now().subtract(const Duration(days: 90));
+    final fullest = mine.where((f) => dateOf(f).isAfter(limit)).fold<File?>(null, (m, f) => m == null || count(f) > count(m) ? f : m);
+    final left = <File>[];
+    for (final (i, f) in mine.indexed) {
+      // Bản vừa ghi luôn được giữ, kể cả khi đồng hồ từng chạy sai và để lại các bản mang ngày tương lai.
+      p.basename(f.path) == fresh || i < settings.backupKeep || (f == fullest && count(f) > 0) ? left.add(f) : await f.delete();
+    }
+    return left;
+  }
+
+  Future<void> _second(String name, Uint8List bytes, String mark, Map<String, int> counts) async {
+    final path = settings.backupFolder2;
+    if (path == null) return secondError.value = null;
+    try {
+      final to = Directory(path);
+      // Không tự tạo: ổ rời chưa cắm mà tạo thư mục thì bản sao lưu nằm nhầm trên ổ chính.
+      if (!await to.exists()) throw RemoteException(tr('Không thấy thư mục {0}', 'Folder not found: {0}', [path]));
+      await _put(to, name, bytes);
+      await _prune(to, mark, counts, name);
+      settings.lastBackup2 = DateTime.now().millisecondsSinceEpoch;
+      secondError.value = null;
+    } on Object catch (e) {
+      secondError.value = e;
+    }
+  }
+
+  /// Điều nên nhắc lúc này. Hỏi mật khẩu trước, vì quên mật khẩu thì bản sao nào cũng vô dụng.
+  Reminder? get reminder {
+    if (vault.status != VaultStatus.unlocked || !enabled || vault.accounts.isEmpty) return null;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    bool old(int since, int days) => days > 0 && since > 0 && now - since > days * Duration.millisecondsPerDay;
+    if (now < settings.remindSnooze) return null;
+    if (old(settings.passwordKnown, settings.passwordRemind)) return Reminder.password;
+    final copied = [settings.remindFrom, settings.lastExport, settings.lastBackup2].reduce((a, b) => a > b ? a : b);
+    return vault.localValue('sync') == null && old(copied, settings.copyRemind) ? Reminder.copy : null;
+  }
+
+  void snooze() => settings.remindSnooze = DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch;
+  void remembered() => settings.passwordKnown = DateTime.now().millisecondsSinceEpoch;
 
   static DateTime dateOf(File f) {
     final d = RegExp(r'(\d{4})(\d\d)(\d\d)').firstMatch(p.basename(f.path))!;
@@ -151,5 +251,6 @@ class BackupService {
     _timer?.cancel();
     vault.removeListener(_onChange);
     error.dispose();
+    secondError.dispose();
   }
 }

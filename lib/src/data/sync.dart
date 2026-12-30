@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:authcore/authcore.dart';
 import 'package:flutter/foundation.dart';
@@ -40,6 +41,9 @@ class FolderStore implements RemoteStore {
 
 enum SyncState { idle, running, failed }
 
+/// Một dòng trong lịch sử đồng bộ. [times] là số lần giống hệt liền nhau.
+typedef SyncEntry = ({DateTime time, bool pulled, bool pushed, String? error, int times});
+
 /// Đồng bộ kho với nơi lưu người dùng đã chọn. Cấu hình nằm trong phần mã hoá của kho.
 class SyncService extends ChangeNotifier {
   SyncService(this.vault) {
@@ -47,11 +51,13 @@ class SyncService extends ChangeNotifier {
   }
 
   static const _configKey = 'sync', _pendingKey = 'pendingBackupPassword';
+
+  /// Tuỳ chọn và lịch sử của riêng máy này. Để ngoài [_configKey] vì cấu hình đó được gửi sang máy khác khi ghép nối.
+  static const _optionsKey = 'syncOptions', _logKey = 'syncLog', _logMax = 20;
   final Vault vault;
 
   SyncState state = SyncState.idle;
   Object? error;
-  DateTime? lastSync;
   DerivedKey? _key;
   Timer? _timer;
   int _seen = 0;
@@ -68,6 +74,60 @@ class SyncService extends ChangeNotifier {
   Map<String, Object?>? get config => (vault.localValue(_configKey) as Map?)?.cast();
   String? get provider => config?['provider'] as String?;
   bool get enabled => config != null;
+
+  Map get _options => vault.localValue(_optionsKey) as Map? ?? const {};
+
+  /// Tạm dừng thì chỉ đồng bộ khi người dùng bấm.
+  bool get paused => _options['paused'] == true;
+
+  /// Số phút giữa hai lần. 0 là ngay khi có thay đổi.
+  int get every => _options['every'] as int? ?? 0;
+  DateTime? get lastSync => switch (_options['last']) { final int t => DateTime.fromMillisecondsSinceEpoch(t), _ => null };
+
+  Future<void> setOptions({bool? paused, int? every}) async {
+    await vault.setLocal(_optionsKey, {..._options, 'paused': paused ?? this.paused, 'every': every ?? this.every});
+    // Vòng nghe đang chạy theo tuỳ chọn cũ thì dừng lại.
+    _session++;
+    _timer?.cancel();
+    notifyListeners();
+    unawaited(auto());
+  }
+
+  /// Mới nhất trước.
+  List<SyncEntry> get log => [
+        for (final e in (vault.localValue(_logKey) as List? ?? const []).reversed)
+          if (e case {'t': final int t})
+            (
+              time: DateTime.fromMillisecondsSinceEpoch(t),
+              pulled: e['in'] == true,
+              pushed: e['out'] == true,
+              error: e['e'] as String?,
+              times: e['n'] as int? ?? 1
+            ),
+      ];
+
+  Future<void> _log({bool pulled = false, bool pushed = false, String? error}) async {
+    if (vault.status != VaultStatus.unlocked) return;
+    final list = [...vault.localValue(_logKey) as List? ?? const []], last = list.lastOrNull as Map?;
+    final entry = {'t': DateTime.now().millisecondsSinceEpoch, if (pulled) 'in': true, if (pushed) 'out': true, 'e': ?error};
+    // Những lần không có gì mới, hoặc cùng một lỗi lặp lại, gộp thành một dòng.
+    if (last != null && !pulled && !pushed && last['in'] == null && last['out'] == null && last['e'] == error) {
+      list.removeLast();
+      entry['n'] = (last['n'] as int? ?? 1) + 1;
+    }
+    list.add(entry);
+    await vault.setLocal(_logKey, list.length > _logMax ? list.sublist(list.length - _logMax) : list);
+  }
+
+  /// Đồng bộ nếu tới lượt theo tuỳ chọn. Gọi khi mở khoá, khi có thay đổi và khi quay lại ứng dụng.
+  Future<void> auto() async {
+    if (!enabled || vault.status != VaultStatus.unlocked || paused) return;
+    final gap = Duration(minutes: every), since = lastSync == null ? gap : DateTime.now().difference(lastSync!);
+    // Đồng hồ bị chỉnh lùi thì lần cuối nằm ở tương lai: cứ đồng bộ.
+    if (since < gap && !since.isNegative) return _schedule(gap - since);
+    await run();
+    if (every > 0) _schedule(state == SyncState.failed ? Duration(minutes: every > 15 ? 15 : every) : gap);
+  }
 
   void _onVault() {
     final unlocked = vault.status == VaultStatus.unlocked;
@@ -88,10 +148,10 @@ class SyncService extends ChangeNotifier {
   void _schedule(Duration delay) {
     if (!enabled) return;
     _timer?.cancel();
-    _timer = Timer(delay, () => unawaited(run()));
+    _timer = Timer(delay, () => unawaited(auto()));
   }
 
-  RemoteStore _open(Map<String, Object?> c) {
+  RemoteStore _open(Map<String, Object?> c, {String fileName = remoteFileName}) {
     String s(String k) => c[k] as String? ?? '';
     final provider = s('provider');
     var mine = jsonEncode(c);
@@ -112,20 +172,24 @@ class SyncService extends ChangeNotifier {
       'google' => GoogleDriveStore(session()),
       'onedrive' => OneDriveStore(session()),
       'dropbox' => DropboxStore(session()),
-      'webdav' => WebDavStore(folder: s('url'), user: s('user'), password: s('password')),
+      'webdav' => WebDavStore(folder: s('url'), user: s('user'), password: s('password'), fileName: fileName),
       's3' => S3Store(
           endpoint: s('endpoint'),
           region: s('region').isEmpty ? 'us-east-1' : s('region'),
           bucket: s('bucket'),
           accessKey: s('accessKey'),
           secretKey: s('secretKey'),
-          prefix: s('prefix')),
+          prefix: s('prefix'),
+          fileName: fileName),
       'relay' => RelayStore(url: s('url'), id: s('id'), secret: s('secret'), key: s('key')),
       'hub' => RelayStore(url: 'http://127.0.0.1:$hubPort', id: s('id'), secret: s('secret'), key: s('key')),
       'folder' => FolderStore(s('path')),
       _ => throw RemoteException('provider: $provider'),
     };
   }
+
+  /// Kiểm tra máy chủ WebDAV hoặc S3 có đọc, ghi, xoá được không. Trả về true nếu ở đó đã có dữ liệu đồng bộ.
+  Future<bool> test(Map<String, Object?> c) => probeStore((name) => _open(c, fileName: name) as ProbeStore);
 
   /// Thử đồng bộ với cấu hình mới, thành công mới lưu. Ném [WrongPasswordException] nếu trên đó đã
   /// có dữ liệu khoá bằng mật khẩu khác.
@@ -156,7 +220,7 @@ class SyncService extends ChangeNotifier {
   /// Máy chủ chuyển tiếp báo ngay khi máy khác vừa ghi, nên không phải đợi tới lượt đồng bộ sau.
   Future<void> _listen() async {
     final c = config;
-    if (_listening || c == null || !const {'relay', 'hub'}.contains(c['provider'])) return;
+    if (_listening || c == null || paused || every > 0 || !const {'relay', 'hub'}.contains(c['provider'])) return;
     _listening = true;
     final session = _session, store = _open(c) as RelayStore;
     String? seen;
@@ -193,8 +257,10 @@ class SyncService extends ChangeNotifier {
     await _hub?.close();
     _hub = null;
     await vault.setLocal(_configKey, null);
+    await vault.setLocal(_optionsKey, null);
+    await vault.setLocal(_logKey, null);
     state = SyncState.idle;
-    error = lastSync = null;
+    error = null;
     notifyListeners();
   }
 
@@ -215,6 +281,7 @@ class SyncService extends ChangeNotifier {
       error = e;
       state = SyncState.failed;
       notifyListeners();
+      await _log(error: e is FormatException ? e.message : '$e'.substring(0, min(300, '$e'.length))).catchError((Object _) {});
     }
     if (_again) {
       _again = false;
@@ -245,7 +312,8 @@ class SyncService extends ChangeNotifier {
     }
     _key = r.key;
     await vault.applySync(r.accounts);
-    lastSync = DateTime.now();
+    await vault.setLocal(_optionsKey, {..._options, 'last': DateTime.now().millisecondsSinceEpoch});
+    await _log(pulled: r.pulled, pushed: r.pushed);
     error = null;
     state = SyncState.idle;
     notifyListeners();

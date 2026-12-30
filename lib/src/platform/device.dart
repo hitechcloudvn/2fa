@@ -28,6 +28,9 @@ abstract interface class Device {
   Future<bool> authenticate(String reason);
   Future<Uint8List?> pickFile({bool image = false});
 
+  /// Tên và nội dung của một hoặc nhiều tệp. Rỗng khi người dùng huỷ.
+  Future<List<(String, Uint8List)>> pickFiles();
+
   /// Một hoặc nhiều ảnh. Rỗng khi người dùng huỷ.
   Future<List<Uint8List>> pickImages();
 
@@ -125,6 +128,12 @@ class RealDevice implements Device {
     if (isOhos) return Bridge.pickFile(image: image);
     final f = await FilePicker.pickFile(type: image ? FileType.image : FileType.any);
     return f?.readAsBytes();
+  }
+
+  @override
+  Future<List<(String, Uint8List)>> pickFiles() async {
+    if (isOhos) return [if (await Bridge.pickFile() case final b?) ('', b)];
+    return [for (final f in await FilePicker.pickFiles()) (f.name, await f.readAsBytes())];
   }
 
   @override

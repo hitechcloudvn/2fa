@@ -35,6 +35,9 @@ class FakeDevice implements Device {
 
   @override
   Future<Uint8List?> pickFile({bool image = false}) async => nextFile;
+  List<(String, Uint8List)>? nextFiles;
+  @override
+  Future<List<(String, Uint8List)>> pickFiles() async => nextFiles ?? [if (nextFile case final b?) ('', b)];
   List<Uint8List>? nextImages;
   @override
   Future<List<Uint8List>> pickImages() async => nextImages ?? [?nextFile];

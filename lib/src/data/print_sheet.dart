@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:authcore/authcore.dart';
+import 'package:image/image.dart' as img;
 import 'package:qr/qr.dart';
 
 /// Trang HTML để in ra giấy: mỗi tài khoản một mã QR, khoá và mã dự phòng còn dùng được. Tự đủ, không
@@ -56,8 +58,65 @@ li{font:17px/2.1 ui-monospace,Consolas,monospace;break-inside:avoid;overflow-wra
 ''';
 }
 
+/// Phiếu khôi phục khẩn cấp. Không có khoá hay mã nào; mật khẩu chỉ có khi người dùng tự chọn, còn không là một dòng trống
+/// để viết tay.
+String buildKit({
+  required String title,
+  required String date,
+  required (String, List<String>) steps,
+  required (String, List<String>) places,
+  required (String, String?) password,
+  required (String, List<String>) services,
+  required String note,
+  String? warning,
+}) {
+  final e = const HtmlEscape().convert;
+  const blank = '<p class="l"></p>';
+  final names = {...services.$2}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  return '''<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width"><title>${e(title)}</title><style>
+body{font:15px/1.55 system-ui,sans-serif;color:#131a26;max-width:680px;margin:32px auto;padding:0 20px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:26px 0 6px}.w{color:#b3261e}.l{border-bottom:1px solid #8b95a5;height:30px;margin:0}
+ol,ul{margin:0;padding-left:22px}.s{columns:3;overflow-wrap:anywhere}code{font:18px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}li{overflow-wrap:anywhere}
+</style></head><body><h1>HiTechCloud 2FA · ${e(title)}</h1><p>${e(date)}</p>${warning == null ? '' : '<p class="w">${e(warning)}</p>'}
+<h2>${e(steps.$1)}</h2><ol>${[for (final x in steps.$2) '<li>${e(x)}</li>'].join()}</ol>
+<h2>${e(places.$1)}</h2>${places.$2.isEmpty ? '' : '<ul>${[for (final x in places.$2) '<li>${e(x)}</li>'].join()}</ul>'}$blank
+<h2>${e(password.$1)}</h2>${password.$2 == null ? '$blank$blank' : '<code>${e(password.$2!)}</code>'}
+${names.isEmpty ? '' : '<h2>${e(services.$1)}</h2><ul class="s">${[for (final x in names) '<li>${e(x)}</li>'].join()}</ul>'}
+<h2>${e(note)}</h2>$blank$blank$blank</body></html>
+''';
+}
+
+QrImage _qr(String data) => QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.M));
+
+/// Tệp ZIP, mỗi tài khoản một ảnh PNG. KHÔNG mã hoá.
+Uint8List buildQrZip(List<Account> accounts) {
+  const scale = 8, margin = 4;
+  final width = '${accounts.length}'.length;
+  return writeZip({
+    for (final (i, a) in accounts.indexed)
+      // Số thứ tự đứng đầu nên không bao giờ trùng tên, kể cả khi hai tài khoản giống hệt nhau.
+      '${'${i + 1}'.padLeft(width, '0')} ${_safeName(a.name.isEmpty || a.name == a.title ? a.title : '${a.title} - ${a.name}')}.png': () {
+        final qr = _qr(toOtpAuth(a)), n = qr.moduleCount, size = (n + 2 * margin) * scale;
+        final out = img.Image(width: size, height: size, numChannels: 1);
+        for (final p in out) {
+          final x = p.x ~/ scale - margin, y = p.y ~/ scale - margin;
+          p.r = x >= 0 && y >= 0 && x < n && y < n && qr.isDark(y, x) ? 0 : 255;
+        }
+        return img.encodePng(out);
+      }(),
+  });
+}
+
+/// Bỏ các ký tự Windows không cho đặt tên tệp.
+String _safeName(String s) {
+  final clean = s.replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1f]'), '_').trim();
+  return clean.length > 80 ? String.fromCharCodes(clean.runes.take(80)) : clean;
+}
+
 String _svg(String data) {
-  final qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.M)), n = qr.moduleCount;
+  final qr = _qr(data), n = qr.moduleCount;
   final path = StringBuffer();
   for (var y = 0; y < n; y++) {
     for (var x = 0; x < n; x++) {

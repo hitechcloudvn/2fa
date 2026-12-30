@@ -8,7 +8,7 @@ import '../messages.dart';
 import 'remote_store.dart';
 
 /// Lưu trữ đối tượng tương thích S3: HiTechCloud Object Storage, MinIO, AWS, Cloudflare R2...
-class S3Store implements RemoteStore {
+class S3Store implements ProbeStore {
   S3Store({
     required String endpoint,
     required this.region,
@@ -16,6 +16,7 @@ class S3Store implements RemoteStore {
     required this.accessKey,
     required this.secretKey,
     this.prefix = '',
+    this.fileName = remoteFileName,
     http.Client? client,
     DateTime Function()? clock,
   })  : _endpoint = Uri.parse(endpoint),
@@ -23,7 +24,7 @@ class S3Store implements RemoteStore {
         _clock = clock ?? DateTime.now;
 
   final Uri _endpoint;
-  final String region, bucket, accessKey, secretKey, prefix;
+  final String region, bucket, accessKey, secretKey, prefix, fileName;
   final http.Client _client;
   final DateTime Function() _clock;
 
@@ -31,7 +32,7 @@ class S3Store implements RemoteStore {
         ..._endpoint.pathSegments.where((s) => s.isNotEmpty),
         bucket,
         ...prefix.split('/').where((s) => s.isNotEmpty),
-        remoteFileName,
+        fileName,
       ]);
 
   @override
@@ -58,9 +59,12 @@ class S3Store implements RemoteStore {
     if (r.statusCode == 501) await send(_client, _signed('PUT', bytes));
   }
 
+  @override
+  Future<void> delete() => send(_client, _signed('DELETE', const []), accept: {404});
+
   http.Request _signed(String method, List<int> body, [Map<String, String> extra = const {}]) {
     final url = _url;
-    return bodyRequest(method, url, signV4(method, url, body, extra), method == 'GET' ? null : body);
+    return bodyRequest(method, url, signV4(method, url, body, extra), method == 'PUT' ? body : null);
   }
 
   /// Ký theo AWS Signature V4.
