@@ -860,5 +860,6 @@
   "impFiles": "{count} 个文件",
   "how1Password": "在电脑上选择“文件”“导出”，再选择账号。支持 .1pux 和 .csv。仅读取两步验证码，不读取密码。完成后请删除文件。",
   "howKeePass": "无需导出，直接选择 .kdbx 文件并输入密码。须为不带密钥文件的 KDBX 4，否则请导出为 XML 或 CSV。回收站中的条目会被跳过。",
-  "howManagers": "在该应用的设置中找到导出，选择未加密格式：Proton Pass、Enpass、Keeper 和 2FAuth 选 JSON，Dashlane 选 ZIP 或 CSV。ZIP 无需解压即可选择。完成后请删除文件。"
+  "howManagers": "在该应用的设置中找到导出，选择未加密格式：Proton Pass、Enpass、Keeper 和 2FAuth 选 JSON，Dashlane 选 ZIP 或 CSV。ZIP 无需解压即可选择。完成后请删除文件。",
+  "updateStoreBody": "Microsoft Store 会自动更新此应用"
 }

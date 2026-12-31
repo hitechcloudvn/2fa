@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -12,12 +13,14 @@ import 'src/data/settings.dart';
 import 'src/data/vault.dart';
 import 'src/platform/bridge.dart';
 import 'src/platform/device.dart';
+import 'src/platform/store.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Be Vietnam Pro'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
+  if (Platform.isWindows) await useStore(await Bridge.packageFamily());
   final device = RealDevice();
   final dir = await device.filesDir();
   await dir.create(recursive: true);
@@ -29,6 +32,7 @@ Future<void> main(List<String> args) async {
   if (Platform.isIOS) {
     await BackupService.showIn(Directory(p.join((await getApplicationDocumentsDirectory()).path, 'Backups')), dir);
   }
+  if (isStore) unawaited(storeExtension(bundledExtension, dir, always: false));
   final vault = Vault(device, dir);
   runApp(AuthenticatorApp(device: device, vault: vault, settings: settings, links: AuthenticatorApp.systemLinks(args)));
   await vault.init();

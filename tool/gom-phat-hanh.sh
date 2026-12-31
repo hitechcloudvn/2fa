@@ -4,6 +4,8 @@ set -eu
 mkdir -p phat-hanh/tep
 T=$PWD/phat-hanh/tep
 find tai-ve/windows tai-ve/linux tai-ve/apple -type f -exec cp {} "$T" \;
+# Gói Microsoft Store chỉ có khi windows/store/danh-tinh.json đã điền.
+[ ! -d tai-ve/microsoft-store ] || cp tai-ve/microsoft-store/*.msixupload "$T"
 # Ghi chú là phần của phiên bản này trong nhật ký.
 v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
 grep -q "\"version\": \"$v\"" extension/manifest.json || { echo "extension/manifest.json chưa phải phiên bản $v" >&2; exit 1; }

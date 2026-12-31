@@ -860,5 +860,6 @@
   "impFiles": "{count} berkas",
   "how1Password": "Di komputer, pilih File, Export, lalu akun Anda. Berkas .1pux dan .csv didukung. Hanya kode 2FA yang dibaca, bukan kata sandi. Hapus berkas setelahnya.",
   "howKeePass": "Pilih langsung berkas .kdbx dan masukkan kata sandinya, tanpa ekspor. Harus KDBX 4 tanpa berkas kunci. Jika tidak, ekspor ke XML atau CSV. Isi keranjang sampah dilewati.",
-  "howManagers": "Di pengaturan aplikasi itu, cari Ekspor dan pilih format tanpa enkripsi: JSON untuk Proton Pass, Enpass, Keeper, dan 2FAuth, ZIP atau CSV untuk Dashlane. Berkas ZIP bisa langsung dipilih. Hapus berkas setelahnya."
+  "howManagers": "Di pengaturan aplikasi itu, cari Ekspor dan pilih format tanpa enkripsi: JSON untuk Proton Pass, Enpass, Keeper, dan 2FAuth, ZIP atau CSV untuk Dashlane. Berkas ZIP bisa langsung dipilih. Hapus berkas setelahnya.",
+  "updateStoreBody": "Microsoft Store memperbarui aplikasi ini secara otomatis"
 }

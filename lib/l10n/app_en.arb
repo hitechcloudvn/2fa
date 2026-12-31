@@ -861,5 +861,6 @@
   "impFiles": "{count} files",
   "how1Password": "On a computer, choose File, Export, then your account. Both .1pux and .csv work. Only 2FA codes are read, not passwords. Delete the file afterwards.",
   "howKeePass": "Choose the .kdbx file itself and enter its password; no export needed. It must be KDBX 4 without a key file. Otherwise export to XML or CSV. Entries in the recycle bin are skipped.",
-  "howManagers": "In that app’s settings, find Export and choose the unencrypted format: JSON for Proton Pass, Enpass, Keeper and 2FAuth, ZIP or CSV for Dashlane. ZIP files can be chosen as they are. Delete the file afterwards."
+  "howManagers": "In that app’s settings, find Export and choose the unencrypted format: JSON for Proton Pass, Enpass, Keeper and 2FAuth, ZIP or CSV for Dashlane. ZIP files can be chosen as they are. Delete the file afterwards.",
+  "updateStoreBody": "Microsoft Store keeps this app up to date"
 }

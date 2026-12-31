@@ -53,6 +53,10 @@ class Desktop {
   // Toàn bộ màn hình ở dạng tệp BMP, trừ cửa sổ của ứng dụng. Rỗng khi lỗi.
   std::vector<uint8_t> Capture();
 
+  // Tên họ gói khi chạy từ Microsoft Store, rỗng với bản cài thường.
+  static std::string PackageFamily();
+  // Gói Store do Windows mở lúc đăng nhập, không kèm được tham số --hidden.
+  static bool OpenedAtLogin();
   static bool Autostart();
   static bool SetAutostart(bool on);
 

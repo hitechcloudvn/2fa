@@ -1,11 +1,17 @@
 #include "desktop.h"
 
+#include <appmodel.h>
 #include <propsys.h>
 #include <shlobj.h>
 #include <windowsx.h>
 #include <wtsapi32.h>
 
+#include <winrt/Windows.ApplicationModel.Activation.h>
+#include <winrt/Windows.ApplicationModel.h>
+#include <winrt/Windows.Foundation.h>
+
 #include <cstring>
+#include <thread>
 
 namespace {
 
@@ -14,6 +20,8 @@ constexpr wchar_t kWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 constexpr wchar_t kRunKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kAppKey[] = L"Software\\vn.hitechcloud.authenticator";
+// Trùng với TaskId trong windows/store/AppxManifest.xml.
+constexpr wchar_t kStartupTask[] = L"KhoiDongCungMay";
 constexpr UINT kTrayMessage = WM_APP + 1;
 constexpr UINT kIconId = 1;
 constexpr int kHotkeyId = 1;
@@ -50,6 +58,31 @@ std::wstring Self() {
 std::wstring RunCommand() {
   const std::wstring self = Self();
   return self.empty() ? L"" : L"\"" + self + L"\" --hidden";
+}
+
+// Bản trên Microsoft Store: registry của gói là bản riêng, Windows không đọc
+// khoá Run ở đó, nên phải bật tắt mục khởi động đã khai trong gói. Chờ ở luồng
+// khác vì luồng giao diện không được chặn khi gọi WinRT.
+bool StartupTaskIs(const bool* want) {
+  bool on = false;
+  std::thread([&] {
+    try {
+      winrt::init_apartment();
+      using winrt::Windows::ApplicationModel::StartupTask;
+      using winrt::Windows::ApplicationModel::StartupTaskState;
+      auto task = StartupTask::GetAsync(kStartupTask).get();
+      if (want && *want) {
+        task.RequestEnableAsync().get();
+      } else if (want) {
+        task.Disable();
+      }
+      const auto state = task.State();
+      on = state == StartupTaskState::Enabled ||
+           state == StartupTaskState::EnabledByPolicy;
+    } catch (const winrt::hresult_error&) {
+    }
+  }).join();
+  return on;
 }
 
 // Tự trả lại đối tượng COM khi ra khỏi khối.
@@ -372,12 +405,36 @@ std::vector<uint8_t> Desktop::Capture() {
   return out;
 }
 
+std::string Desktop::PackageFamily() {
+  wchar_t name[PACKAGE_FAMILY_NAME_MAX_LENGTH + 1] = {};
+  UINT32 n = ARRAYSIZE(name);
+  if (::GetCurrentPackageFamilyName(&n, name) != ERROR_SUCCESS) return "";
+  // Tên gói chỉ có chữ cái, chữ số, dấu chấm, gạch ngang và gạch dưới.
+  std::string text;
+  for (const wchar_t* c = name; *c; ++c) text += static_cast<char>(*c);
+  return text;
+}
+
+bool Desktop::OpenedAtLogin() {
+  if (PackageFamily().empty()) return false;
+  try {
+    const auto args =
+        winrt::Windows::ApplicationModel::AppInstance::GetActivatedEventArgs();
+    return args && args.Kind() == winrt::Windows::ApplicationModel::Activation::
+                                      ActivationKind::StartupTask;
+  } catch (const winrt::hresult_error&) {
+    return false;
+  }
+}
+
 bool Desktop::Autostart() {
+  if (!PackageFamily().empty()) return StartupTaskIs(nullptr);
   return ::RegGetValueW(HKEY_CURRENT_USER, kRunKey, kTitle, RRF_RT_REG_SZ,
                         nullptr, nullptr, nullptr) == ERROR_SUCCESS;
 }
 
 bool Desktop::SetAutostart(bool on) {
+  if (!PackageFamily().empty()) return StartupTaskIs(&on) == on;
   if (!on) {
     const LSTATUS r =
         ::RegDeleteKeyValueW(HKEY_CURRENT_USER, kRunKey, kTitle);

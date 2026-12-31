@@ -9,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../data/activity.dart';
 import '../data/settings.dart';
 import '../platform/bridge.dart';
+import '../platform/store.dart';
 import 'account_card.dart';
 import 'activity_page.dart';
 import 'app_icon_tile.dart';
@@ -413,9 +414,13 @@ class _SettingsPageState extends State<SettingsPage> {
             if (_version.isNotEmpty)
               ListTile(
                   title: Text(l.update),
-                  subtitle: Text(l.updateBody),
+                  subtitle: Text(isStore ? l.updateStoreBody : l.updateBody),
                   trailing: _asking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
-                  onTap: _asking ? null : _checkUpdate),
+                  onTap: _asking
+                      ? null
+                      : isStore
+                          ? () => unawaited(sv.device.openUrl(storeUpdates))
+                          : _checkUpdate),
             ListTile(
                 title: Text(l.website),
                 subtitle: const Text('hitechcloud.vn'),
