@@ -95,7 +95,7 @@ These documents are in Vietnamese.
 
 ## Status
 
-The current version is 1.6.0. Bluetooth and NFC were tested with simulated devices and not yet fully on real ones. These are not included:
+The current version is 1.6.1. Bluetooth and NFC were tested with simulated devices and not yet fully on real ones. These are not included:
 
 - Listings in the app and browser extension stores, code signing for Windows and macOS. They need developer accounts.
 - One-tap sign-in to HiTechCloud services, which needs support on the server side.

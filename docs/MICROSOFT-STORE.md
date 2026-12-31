@@ -2,20 +2,19 @@
 
 CI dựng sẵn tệp `hitechcloud-2fa-microsoft-store.msixupload` đúng chuẩn của Store. Bạn không phải mua chứng chỉ ký: Microsoft ký lại gói sau khi duyệt.
 
-## Làm một lần
+## Danh tính của ứng dụng
 
-1. Mở [Partner Center](https://partner.microsoft.com/dashboard), chọn **Apps and games**, rồi **New product**, **MSIX or PWA app**. Đăng ký tên **HiTechCloud 2FA**.
-2. Vào **Product management**, **Product identity**, chép ba giá trị vào [`windows/store/danh-tinh.json`](../windows/store/danh-tinh.json):
+[`windows/store/danh-tinh.json`](../windows/store/danh-tinh.json) giữ ba giá trị chép từ Partner Center, mục **Product management**, **Product identity**:
 
-   | Trên Partner Center | Trong tệp |
-   |---|---|
-   | Package/Identity/Name | `name` |
-   | Package/Identity/Publisher | `publisher` |
-   | Package/Properties/PublisherDisplayName | `publisherDisplayName` |
+| Trên Partner Center | Trong tệp |
+|---|---|
+| Package/Identity/Name | `name` |
+| Package/Identity/Publisher | `publisher` |
+| Package/Properties/PublisherDisplayName | `publisherDisplayName` |
 
-   Đây không phải bí mật: ai cài ứng dụng cũng đọc được. Phải chép đúng từng ký tự, sai là Store từ chối tệp.
+Đây không phải bí mật: ai cài ứng dụng cũng đọc được. Phải đúng từng ký tự, sai là Store từ chối tệp. Để trống cả ba thì CI vẫn đóng gói và cài thử, nhưng gói không vào bản phát hành.
 
-Khi tệp này còn trống, CI vẫn đóng gói và cài thử, nhưng gói mang tên `microsoft-store-thu` và không vào bản phát hành.
+Mã sản phẩm trên Store là `9NNX18RRPNFT`. Khi bài đăng được duyệt, trang tải về là <https://apps.microsoft.com/detail/9NNX18RRPNFT>.
 
 ## Mỗi lần có bản mới
 
