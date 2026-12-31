@@ -25,7 +25,7 @@ Phiên bản của gói là phiên bản ứng dụng thêm `.0`, ví dụ `1.6.
 
 ## Nội dung điền vào bài đăng
 
-**Hạng mục:** Security. **Trang chủ:** `https://hitechcloud.vn`. **Hỗ trợ:** `https://support.hitechcloud.vn`. **Ảnh chụp:** `docs/images/may-tinh.png`, `may-tinh-sang.png`, `tim-nhanh.png`. Chính sách quyền riêng tư là bắt buộc: điền địa chỉ trang chính sách của HiTechCloud.
+**Hạng mục:** Security. **Trang chủ:** `https://hitechcloud.vn`. **Hỗ trợ:** `https://support.hitechcloud.vn`. **Ảnh chụp:** `docs/images/may-tinh.png`, `may-tinh-sang.png`, `tim-nhanh.png`. **Chính sách quyền riêng tư** (bắt buộc): `https://github.com/hitechcloudvn/2fa/blob/main/docs/QUYEN-RIENG-TU.md`.
 
 **Vì sao cần `runFullTrust`** (Store hỏi khi gửi):
 
