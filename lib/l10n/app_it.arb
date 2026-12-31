@@ -860,5 +860,6 @@
   "impFiles": "{count} file",
   "how1Password": "Sul computer scegli File, Esporta e il tuo account. Vanno bene .1pux e .csv. Vengono letti solo i codici 2FA, non le password. Poi elimina il file.",
   "howKeePass": "Scegli direttamente il file .kdbx e inserisci la password, senza esportare. Deve essere KDBX 4 senza file chiave. Altrimenti esporta in XML o CSV. Il cestino viene ignorato.",
-  "howManagers": "Nelle impostazioni dell’app trova Esporta e scegli il formato non cifrato: JSON per Proton Pass, Enpass, Keeper e 2FAuth, ZIP o CSV per Dashlane. Lo ZIP si può scegliere così com’è. Poi elimina il file."
+  "howManagers": "Nelle impostazioni dell’app trova Esporta e scegli il formato non cifrato: JSON per Proton Pass, Enpass, Keeper e 2FAuth, ZIP o CSV per Dashlane. Lo ZIP si può scegliere così com’è. Poi elimina il file.",
+  "updateStoreBody": "Microsoft Store aggiorna questa app automaticamente"
 }

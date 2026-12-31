@@ -122,6 +122,26 @@ jobs:
         run: sh tool/thu-cai-windows.sh ./hitechcloud-2fa-windows-setup.exe
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: hitechcloud-2fa-windows-setup.exe }
+      # Gói tải lên Microsoft Store. Không ký, nên không cài thẳng được.
+      - name: Đóng gói cho Microsoft Store
+        id: store
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pubspec.yaml -Pattern '^version: *([0-9.]+)').Matches[0].Groups[1].Value
+          $app = Join-Path $env:RUNNER_TEMP 'app'
+          Copy-Item build/windows/x64/runner/Release $app -Recurse
+          Copy-Item extension $app -Recurse
+          Copy-Item LICENSE "$app/LICENSE.txt"
+          windows/store/dong-goi.ps1 -Source $app -Version "$v.0" -Out "$PWD/hitechcloud-2fa-microsoft-store"
+      - name: Cài gói Store, mở, gửi liên kết rồi gỡ trên Windows thật
+        shell: pwsh
+        run: windows/store/thu-goi.ps1 -Package hitechcloud-2fa-microsoft-store.msix -Process hitechcloud_2fa -Link 'otpauth://totp/Thu?secret=JBSWY3DPEHPK3PXP' -Data LocalState/Kho
+      # Chưa có danh tính của Partner Center thì gói chỉ để thử, không đưa vào bản phát hành.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.store.outputs.ready == 'true' && 'microsoft-store' || 'microsoft-store-thu' }}
+          path: hitechcloud-2fa-microsoft-store.msixupload
+          if-no-files-found: error
   apple:
     name: macOS và iOS
     runs-on: macos-15

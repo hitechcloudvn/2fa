@@ -860,5 +860,6 @@
   "impFiles": "파일 {count}개",
   "how1Password": "컴퓨터에서 파일, 내보내기를 고른 뒤 계정을 선택합니다. .1pux와 .csv 모두 됩니다. 비밀번호가 아닌 2FA 코드만 읽습니다. 끝나면 파일을 삭제하세요.",
   "howKeePass": "내보낼 필요 없이 .kdbx 파일을 고르고 비밀번호를 입력하세요. 키 파일이 없는 KDBX 4여야 합니다. 아니면 XML이나 CSV로 내보내세요. 휴지통 항목은 건너뜁니다.",
-  "howManagers": "해당 앱 설정에서 내보내기를 찾아 암호화되지 않은 형식을 고르세요. Proton Pass, Enpass, Keeper, 2FAuth는 JSON, Dashlane은 ZIP 또는 CSV입니다. ZIP은 그대로 선택할 수 있습니다. 끝나면 파일을 삭제하세요."
+  "howManagers": "해당 앱 설정에서 내보내기를 찾아 암호화되지 않은 형식을 고르세요. Proton Pass, Enpass, Keeper, 2FAuth는 JSON, Dashlane은 ZIP 또는 CSV입니다. ZIP은 그대로 선택할 수 있습니다. 끝나면 파일을 삭제하세요.",
+  "updateStoreBody": "Microsoft Store에서 이 앱을 자동으로 업데이트합니다"
 }

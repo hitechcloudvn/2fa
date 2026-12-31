@@ -152,6 +152,8 @@ bool FlutterWindow::OnCreate() {
                      0, 0);
     } else if (method == "captureScreen") {
       result->Success(flutter::EncodableValue(desktop_->Capture()));
+    } else if (method == "packageFamily") {
+      result->Success(flutter::EncodableValue(Desktop::PackageFamily()));
     } else if (method == "autostart") {
       result->Success(flutter::EncodableValue(Desktop::Autostart()));
     } else if (method == "setAutostart") {

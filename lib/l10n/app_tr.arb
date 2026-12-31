@@ -860,5 +860,6 @@
   "impFiles": "{count} dosya",
   "how1Password": "Bilgisayarda Dosya, Dışa Aktar ve ardından hesabınızı seçin. .1pux ve .csv çalışır. Parolalar değil, yalnızca 2FA kodları okunur. Sonra dosyayı silin.",
   "howKeePass": "Dışa aktarmadan doğrudan .kdbx dosyasını seçip parolasını girin. Anahtar dosyasız KDBX 4 olmalı. Değilse XML veya CSV olarak dışa aktarın. Geri dönüşüm kutusu atlanır.",
-  "howManagers": "O uygulamanın ayarlarında Dışa Aktar’ı bulup şifresiz biçimi seçin: Proton Pass, Enpass, Keeper ve 2FAuth için JSON, Dashlane için ZIP veya CSV. ZIP dosyası olduğu gibi seçilebilir. Sonra dosyayı silin."
+  "howManagers": "O uygulamanın ayarlarında Dışa Aktar’ı bulup şifresiz biçimi seçin: Proton Pass, Enpass, Keeper ve 2FAuth için JSON, Dashlane için ZIP veya CSV. ZIP dosyası olduğu gibi seçilebilir. Sonra dosyayı silin.",
+  "updateStoreBody": "Microsoft Store bu uygulamayı otomatik olarak günceller"
 }

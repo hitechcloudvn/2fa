@@ -1,5 +1,15 @@
 # Các phiên bản
 
+## 1.6.1
+
+**Có bản cho Microsoft Store trên Windows.** Các hệ khác không đổi so với 1.6.0, đang dùng 1.6.0 thì không cần cập nhật.
+
+- **Gói MSIX cho Microsoft Store.** Cài và cập nhật qua Store, có chữ ký của Microsoft nên Windows không hiện cảnh báo khi cài.
+- **Chuyển từ bản cài thường sang bản Store không phải nhập lại mã.** Lần mở đầu tiên, ứng dụng chép kho đang có sang. Kho cũ để nguyên, thấy đủ mã rồi hãy gỡ bản cũ.
+- **Gỡ bản Store thì Windows xoá luôn dữ liệu của ứng dụng.** Hãy sao lưu trước khi gỡ.
+
+Tệp `hitechcloud-2fa-microsoft-store.msixupload` chỉ để tải lên Partner Center, không cài trực tiếp được. Cài tay thì dùng `hitechcloud-2fa-windows-setup.exe`.
+
 ## 1.6.0
 
 Hơn 50 tính năng mới, và **nên cập nhật ngay**: ở bản cũ, sửa tên một tài khoản có thể làm mất mã dự phòng của nó. Vài lỗi mất dữ liệu khác cũng đã được sửa, xem phần **Đã sửa**.

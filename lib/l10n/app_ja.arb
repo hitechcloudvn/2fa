@@ -860,5 +860,6 @@
   "impFiles": "{count}個のファイル",
   "how1Password": "パソコンで「ファイル」「エクスポート」からアカウントを選びます。.1puxと.csvに対応。読み込むのは2FAコードのみで、パスワードは保存しません。完了後はファイルを削除してください。",
   "howKeePass": "エクスポート不要で、.kdbxファイルを選んでパスワードを入力します。キーファイルなしのKDBX 4が必要です。それ以外はXMLかCSVに書き出してください。ごみ箱の項目は除外します。",
-  "howManagers": "各アプリの設定でエクスポートを開き、暗号化なしの形式を選びます。Proton Pass、Enpass、Keeper、2FAuthはJSON、DashlaneはZIPかCSVです。ZIPはそのまま選べます。完了後はファイルを削除してください。"
+  "howManagers": "各アプリの設定でエクスポートを開き、暗号化なしの形式を選びます。Proton Pass、Enpass、Keeper、2FAuthはJSON、DashlaneはZIPかCSVです。ZIPはそのまま選べます。完了後はファイルを削除してください。",
+  "updateStoreBody": "このアプリは Microsoft Store が自動で更新します"
 }

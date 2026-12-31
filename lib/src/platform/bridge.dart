@@ -131,6 +131,9 @@ class Bridge {
   static Future<String> appIcon() async => await _channel.invokeMethod<String>('appIcon') ?? '';
   static Future<void> setAppIcon(String name) => _channel.invokeMethod('setAppIcon', name);
 
+  /// Tên họ gói khi chạy từ Microsoft Store, rỗng với bản cài thường. Chỉ có trên Windows.
+  static Future<String> packageFamily() async => await _channel.invokeMethod<String>('packageFamily') ?? '';
+
   static Future<void> _quiet(String method, [Object? args]) async {
     if (!hasTray && !hasHomeShortcuts) return;
     try {

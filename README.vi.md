@@ -82,7 +82,7 @@ flutter run
 
 ## Tình trạng
 
-Phiên bản hiện tại: 1.6.0. Bluetooth và NFC mới kiểm thử bằng thiết bị giả lập, chưa thử hết trên máy thật. Những việc sau chưa có:
+Phiên bản hiện tại: 1.6.1. Bluetooth và NFC mới kiểm thử bằng thiết bị giả lập, chưa thử hết trên máy thật. Những việc sau chưa có:
 
 - Đưa lên các chợ ứng dụng và chợ tiện ích, ký số cho Windows và macOS. Cần tài khoản nhà phát triển.
 - Đăng nhập một chạm vào dịch vụ HiTechCloud, cần phía máy chủ hỗ trợ.

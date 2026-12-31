@@ -97,3 +97,7 @@ Gộp mà không tăng số phiên bản thì không phát hành gì. Chưa đ�
 | Windows | Chứng thư ký mã, để không bị SmartScreen cảnh báo |
 | Chrome Web Store, Edge Add-ons, Firefox Add-ons | Tài khoản nhà phát triển của từng nơi |
 | AppGallery | Tài khoản Huawei, và lần dựng HarmonyOS đầu tiên |
+
+## Microsoft Store
+
+Gói Store được dựng cùng lúc với các tệp khác, xem [MICROSOFT-STORE.md](MICROSOFT-STORE.md).

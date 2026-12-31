@@ -1,20 +1,16 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:authcore/authcore.dart';
 import 'package:flutter/material.dart';
-import 'package:path/path.dart' as p;
 
 import '../data/browser.dart';
 import '../platform/bridge.dart';
+import '../platform/store.dart';
 import 'background_tiles.dart';
 import 'common.dart';
 
 /// Trang có tiện ích để tải: tệp nằm cùng các bản cài đặt.
 const _extensionUrl = 'https://github.com/hitechcloudvn/2fa/blob/main/docs/TIEN-ICH-TRINH-DUYET.md';
-
-/// Bộ cài Windows và Linux đặt sẵn tiện ích cạnh ứng dụng.
-final _bundled = Directory(p.join(p.dirname(Platform.resolvedExecutable), 'extension'));
 
 /// Các trình duyệt được lấy mã từ máy này.
 class BrowserPage extends StatelessWidget {
@@ -31,6 +27,12 @@ class BrowserPage extends StatelessWidget {
     final name = await showDialog<String>(context: context, builder: (_) => _CodeDialog(s.browser));
     await s.browser.cancelInvite();
     if (name != null && context.mounted) context.toast(l.browserLinked(name));
+  }
+
+  Future<void> _openFolder(BuildContext context) async {
+    final device = context.services.device;
+    final dir = isStore ? await storeExtension(bundledExtension, await device.filesDir()) : bundledExtension;
+    await device.openUrl('${dir.uri}');
   }
 
   Future<void> _remove(BuildContext context, LinkedBrowser b) async {
@@ -82,9 +84,9 @@ class BrowserPage extends StatelessWidget {
                             icon: const Icon(Icons.file_download_outlined),
                             label: Text(l.browsersGet),
                           ),
-                          if (_bundled.existsSync())
+                          if (bundledExtension.existsSync())
                             OutlinedButton.icon(
-                              onPressed: () => unawaited(s.device.openUrl('${_bundled.uri}')),
+                              onPressed: () => unawaited(_openFolder(context)),
                               icon: const Icon(Icons.folder_open),
                               label: Text(l.browsersFolder),
                             ),

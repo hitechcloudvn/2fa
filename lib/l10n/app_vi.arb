@@ -1740,5 +1740,6 @@
   },
   "how1Password": "Trên máy tính, chọn Tệp (File), Xuất (Export), rồi chọn tài khoản. Nhận tệp .1pux và .csv. Ứng dụng chỉ lấy mã 2FA, không giữ mật khẩu. Nhớ xoá tệp sau khi nhập.",
   "howKeePass": "Chọn thẳng tệp .kdbx rồi nhập mật khẩu, không cần xuất gì. Tệp phải là KDBX 4 và không dùng kèm tệp khoá. Nếu không được, hãy xuất ra XML hoặc CSV. Mục trong thùng rác được bỏ qua.",
-  "howManagers": "Vào phần cài đặt của ứng dụng đó, tìm mục Xuất dữ liệu và chọn dạng không mã hoá: JSON với Proton Pass, Enpass, Keeper và 2FAuth, ZIP hoặc CSV với Dashlane. Chọn thẳng tệp ZIP, không cần giải nén. Nhớ xoá tệp sau khi nhập."
+  "howManagers": "Vào phần cài đặt của ứng dụng đó, tìm mục Xuất dữ liệu và chọn dạng không mã hoá: JSON với Proton Pass, Enpass, Keeper và 2FAuth, ZIP hoặc CSV với Dashlane. Chọn thẳng tệp ZIP, không cần giải nén. Nhớ xoá tệp sau khi nhập.",
+  "updateStoreBody": "Microsoft Store tự cập nhật ứng dụng này"
 }

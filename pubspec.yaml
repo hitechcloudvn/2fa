@@ -1,7 +1,7 @@
 name: hitechcloud_2fa
 description: HiTechCloud 2FA - ứng dụng xác thực hai lớp, lưu trên máy, đồng bộ mã hoá đầu cuối.
 publish_to: 'none'
-version: 1.6.0+8
+version: 1.6.1+9
 
 environment:
   sdk: ^3.13.0
@@ -22,6 +22,7 @@ dependencies:
   local_auth: ^3.0.4
   flutter_secure_storage: ^11.2.0
   path_provider: ^2.1.7
+  path_provider_platform_interface: ^2.1.2
   path: ^1.9.1
   zxing2: ^0.2.4
   image: ^4.15.1
